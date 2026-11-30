@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v33</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v34</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#eef3fa;--sf:#fff;--fg:#14213d;--mu:#5b6b85;--ln:#dbe4f1;--ac:#2f6bd8;--as:#e3edfc;--on:#fff;--wr:#b45f06;--ws:#fdf0d9;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 2px #1c2b4d14,0 4px 14px #1c2b4d12;--rd:14px}
@@ -243,9 +243,13 @@ const isyeri=String(pick(r,s=>(s.includes('iş yeri')||s.includes('is yeri')||s.
 const birim=String(pick(r,s=>s=='birim'||s.includes('birim'))||'').trim();
 const dgVal=pick(r,s=>(s.includes('doğum')||s.includes('dogum'))&&s.includes('tar'))||pick(r,s=>(s.includes('doğum')||s.includes('dogum'))&&!s.includes('yer'));
 const dyVal=pick(r,s=>(s.includes('doğum')||s.includes('dogum'))&&s.includes('yer'));
+const rawAy=pick(r,s=>s.includes('ayrılış')||s.includes('ayrilis'));
+const ayVal=findDate(rawAy)||(rawAy instanceof Date?dt(rawAy):String(rawAy??'').trim().replace(/^[\-–—.\s]+$/,''));
 const ham=Object.fromEntries(Object.entries(r).filter(([k])=>!skipCol(k)).map(([k,v])=>[k.trim(),v instanceof Date?dt(v):String(v??'').trim()]).filter(([,v])=>v!==''));
-n[tc]={tc,ad:String(col(r,'soyad')).trim(),isyeri,birim,meslek:String(pick(r,s=>s.includes('meslek'))||'').trim(),giris:findDate(pick(r,s=>s.includes('başlama')||s.includes('baslama')||s.includes('giriş')||s.includes('giris')))||dt(pick(r,s=>s.includes('başlama')||s.includes('baslama'))),ayrilis:findDate(pick(r,s=>s.includes('ayrılış')||s.includes('ayrilis')))||dt(pick(r,s=>s.includes('ayrılış')||s.includes('ayrilis'))),dogum:findDate(dgVal),dogumYeri:String(dyVal||'').trim(),babaAd:String(pick(r,s=>s.includes('baba'))||'').trim(),tel:String(pick(r,s=>s.includes('telefon')||s.includes('cep'))||'').trim(),adres:String(pick(r,s=>s.includes('adres'))||'').trim(),egitim:String(pick(r,s=>s.includes('eğitim')||s.includes('egitim')||s.includes('öğrenim')||s.includes('ogrenim'))||'').trim(),okul:String(pick(r,s=>s.includes('okul'))||'').trim(),bolum:String(pick(r,s=>s.includes('bölüm')||s.includes('bolum'))||'').trim(),cinsiyet:String(pick(r,s=>s.includes('cinsiyet'))||'').trim(),engelli:String(pick(r,s=>s.includes('engelli')&&s.includes('durum'))||pick(r,s=>s.includes('engelli')&&!s.includes('derece'))||'').trim(),engelliDerece:String(pick(r,s=>s.includes('engelli')&&s.includes('derece'))||'').trim(),ham}}
-const L=Object.values(n),bc={},iyk=x=>x.isyeri||x.birim||'(İş yeri boş)';L.forEach(x=>bc[iyk(x)]=(bc[iyk(x)]||0)+1);
+const rec={tc,ad:String(col(r,'soyad')).trim(),isyeri,birim,meslek:String(pick(r,s=>s.includes('meslek'))||'').trim(),giris:findDate(pick(r,s=>s.includes('başlama')||s.includes('baslama')||s.includes('giriş')||s.includes('giris')))||dt(pick(r,s=>s.includes('başlama')||s.includes('baslama'))),ayrilis:ayVal,dogum:findDate(dgVal),dogumYeri:String(dyVal||'').trim(),babaAd:String(pick(r,s=>s.includes('baba'))||'').trim(),tel:String(pick(r,s=>s.includes('telefon')||s.includes('cep'))||'').trim(),adres:String(pick(r,s=>s.includes('adres'))||'').trim(),egitim:String(pick(r,s=>s.includes('eğitim')||s.includes('egitim')||s.includes('öğrenim')||s.includes('ogrenim'))||'').trim(),okul:String(pick(r,s=>s.includes('okul'))||'').trim(),bolum:String(pick(r,s=>s.includes('bölüm')||s.includes('bolum'))||'').trim(),cinsiyet:String(pick(r,s=>s.includes('cinsiyet'))||'').trim(),engelli:String(pick(r,s=>s.includes('engelli')&&s.includes('durum'))||pick(r,s=>s.includes('engelli')&&!s.includes('derece'))||'').trim(),engelliDerece:String(pick(r,s=>s.includes('engelli')&&s.includes('derece'))||'').trim(),ham};
+const prevR=n[tc];
+if(!prevR||(prevR.ayrilis&&!rec.ayrilis)||((!!prevR.ayrilis==!!rec.ayrilis)&&(rec.giris||'')>=(prevR.giris||'')))n[tc]=rec}
+const L=Object.values(n),bc={},iyk=x=>x.isyeri||x.birim||'(İş yeri boş)';L.forEach(x=>{if(!x.ayrilis)bc[iyk(x)]=(bc[iyk(x)]||0)+1});
 const allKeys=Object.keys(bc).sort((a,b)=>bc[b]-bc[a]);
 let sb=new Set(),tm=false;
 const draw=()=>{const ilk=!Object.keys(P).length,hasSel=sb.size>0;
@@ -259,9 +263,9 @@ if(hasSel){
 }
 const sil=(tm&&hasSel)?Object.values(P).filter(p=>{const x=n[p.tc];const ky=x?iyk(x):(p.isyeri||p.birim||'');return ky&&!sb.has(ky)}):[];
 const allChk=allKeys.length>0&&sb.size==allKeys.length;
-$('#pv').innerHTML=`<div class="pv"><b>İK listesi: aktarılacak iş yerlerini seçin (İş Yeri Ad)</b>
+$('#pv').innerHTML=`<div class="pv"><b>İK listesi: aktarılacak iş yerlerini seçin (Sadece aktif çalışanı olan İş Yeri Ad)</b>
 <label class="chk" style="margin:8px 0 4px;font-weight:700"><input type="checkbox" id="ikall" ${allChk?'checked':''}> Tümünü seç / bırak <small>(${sb.size}/${allKeys.length})</small></label>
-<div style="margin:4px 0 8px;max-height:220px;overflow:auto;border:1px solid var(--ln);border-radius:10px;padding:8px;background:var(--sf)">${allKeys.map(b=>`<label class="chk" style="margin:3px 0"><input type="checkbox" data-b="${esc(b)}" ${sb.has(b)?'checked':''}> ${esc(b)} <small>(${bc[b]})</small></label>`).join('')}</div>
+<div style="margin:4px 0 8px;max-height:220px;overflow:auto;border:1px solid var(--ln);border-radius:10px;padding:8px;background:var(--sf)">${allKeys.length?allKeys.map(b=>`<label class="chk" style="margin:3px 0"><input type="checkbox" data-b="${esc(b)}" ${sb.has(b)?'checked':''}> ${esc(b)} <small>(${bc[b]} aktif)</small></label>`).join(''):'<small>Aktif çalışan (İşten Ayrılış Tarihi boş) bulunamadı.</small>'}</div>
 <label class="chk"><input type="checkbox" id="ik2" ${tm?'checked':''}> Seçili olmayan iş yerlerindeki kayıtlı kişileri sistemden sil</label>
 <p>${hasSel?`${yeni.length} yeni giriş · ${ek.length} kişi güncellenecek · ${cik.length} işten çıkış${nak.length?` · <span style="color:#6d28d9;font-weight:700">${nak.length} başka daireye geçiş (nakil)</span>`:''}${sil.length?` · <span class="wr">${sil.length} kişi silinecek</span>`:''}`:'<span class="wr">Aktarım için yukarıdan en az bir İş Yeri Ad seçin.</span>'}${bad?` · ${bad} geçersiz TC`:''}<br><small>Önce İşten Ayrılış Tarihi kontrol edilir; boşsa İş Yeri Ad ve Birim değişikliği "Başka daireye geçti" olarak işlenir. Mevcut yerleşke ve fiili görevler korunur.</small></p>
 <button class="p" id="ok"${hasSel?'':' disabled'}>Onayla</button> <button id="no">Vazgeç</button></div>`;
