@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v36</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v37</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#eef3fa;--sf:#fff;--fg:#14213d;--mu:#5b6b85;--ln:#dbe4f1;--ac:#2f6bd8;--as:#e3edfc;--on:#fff;--wr:#b45f06;--ws:#fdf0d9;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 2px #1c2b4d14,0 4px 14px #1c2b4d12;--rd:14px}
@@ -473,7 +473,7 @@ function eqOpen(id,defYer=''){eqid=id;const x=EQ[id]||{};$('#eq_yer').innerHTML=
 $('#eqx').onclick=()=>{if(eqid&&confirm('Ekipman silinsin mi?')){deleteDoc(doc(db,'users',uid,'ekipmanlar',eqid)).catch(e=>alert(e.message));$('#eqg').close();tst('Ekipman silindi')}};
 $('#eqf').onsubmit=e=>{e.preventDefault();const ad=$('#eq_ad').value.trim(),yer=$('#eq_yer').value;if(!ad||!yer)return alert('Yerleşke ve ekipman adı gerekli.');const id=eqid||'eq'+Date.now(),old=EQ[id]||{};setDoc(doc(db,'users',uid,'ekipmanlar',id),{yer,ad,adet:+$('#eq_adet').value||1,son:$('#eq_son').value,periyot:+$('#eq_per').value||0,not:$('#eq_not').value.trim(),olusturma:old.olusturma||new Date().toISOString()},{merge:true}).catch(x=>alert(x.message));$('#eqg').close();tst('Ekipman kaydedildi ✓')};
 function det(id){cur=id;dk='p';ydSahaF='all';$('#yd').hidden=!id;$('#yl').hidden=!!id;$('#yn').parentElement.hidden=!!id;$('#yg').close();renderD()}
-function renderD(){if(!cur||!Y[cur])return;const id=cur,y=Y[cur],s=son(id),a=ago(s),t=iso(new Date());
+function renderD(){if(!cur||!Y[cur])return;const id=cur,y=Y[cur],s=son(id),a=ago(s),t=iso(new Date()),gel=Object.keys(PR).filter(d=>d>=t&&PR[d].includes(id)).sort()[0];
 const ppl=act().filter(p=>ys(p).includes(id)).sort((p,q)=>tr(p.ad,q.ad));
 const buAll=Object.entries(BU).filter(([,x])=>x.yer==id).sort((p,q)=>(q[1].tarih||'').localeCompare(p[1].tarih||'')||bSort(p[1],q[1]));
 const buAc=buAll.filter(([,x])=>isAcik(x)),buGd=buAll.filter(([,x])=>x.durum=='giderildi');
