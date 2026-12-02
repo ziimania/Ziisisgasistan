@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v40</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v41</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#eef3fa;--sf:#fff;--fg:#14213d;--mu:#5b6b85;--ln:#dbe4f1;--ac:#2f6bd8;--as:#e3edfc;--on:#fff;--wr:#b45f06;--ws:#fdf0d9;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 2px #1c2b4d14,0 4px 14px #1c2b4d12;--rd:14px}
@@ -83,6 +83,20 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 .ydbtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0}.ydbtns button,.ydbtns .b{padding:5px 11px;font-size:.8rem;border-radius:8px;font-weight:600;box-shadow:none}
 .acgrp{margin-bottom:12px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--bg)}.acgh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 #aclg,#eglg{width:min(880px,96vw)}#egg{width:min(680px,96vw)}.egdoc{display:inline-flex;gap:4px;flex-wrap:wrap;margin-top:3px}.egdoc i{font-style:normal;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:6px}.egdoc i.v{background:var(--oks);color:var(--ok)}.egdoc i.e{background:var(--ws);color:var(--wr)}
+.pv{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.pv>div{flex:1;min-width:0}.pvx{border:0;background:none;box-shadow:none;padding:2px 7px;font-size:1.1rem;line-height:1;color:var(--mu);flex:none}
+.ddw{position:relative}.ddm{position:absolute;right:0;top:calc(100% + 5px);min-width:225px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;box-shadow:0 12px 32px #0003;padding:6px;z-index:35;display:grid;gap:2px}
+.ddm button,.ddm label.b{width:100%;justify-content:flex-start;border:0;box-shadow:none;background:none;color:var(--fg);padding:8px 10px;border-radius:8px;font-size:.86rem;font-weight:600}
+.ddm button:hover,.ddm label.b:hover{background:var(--as);color:var(--ac)}.ddm hr{border:0;border-top:1px solid var(--ln);margin:4px 0}
+.pseg{display:inline-flex;background:var(--sf);border:1px solid var(--ln);border-radius:11px;padding:3px;gap:3px;box-shadow:var(--sh)}
+.pseg button{border:0;box-shadow:none;background:none;color:var(--mu);padding:6px 13px;border-radius:8px;font-size:.85rem}.pseg button.on{background:var(--ac);color:var(--on)}
+.pbar{background:var(--sf);border:1px solid var(--ln);border-radius:13px;padding:8px 10px;margin-bottom:10px;box-shadow:var(--sh);display:grid;gap:7px}
+.pbar .row1{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pbar input,.pbar select{padding:7px 10px;font-size:.86rem;border-radius:9px}.pbar button,.pbar .b{padding:7px 11px;font-size:.84rem;border-radius:9px;box-shadow:none}
+.pbulk{background:var(--as);border:1px solid var(--ac);border-radius:12px;padding:7px 11px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pbulk select,.pbulk button{padding:6px 10px;font-size:.84rem}
+.egtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.egtabs button{padding:5px 11px;font-size:.8rem;border-radius:999px;box-shadow:none}.egtabs button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}.egtabs button.wrbtn{border-color:#e5a93c88;background:var(--ws);color:var(--wr)}.egtabs button.wrbtn.on{background:var(--wr);color:#fff;border-color:var(--wr)}
+.egwarnbox{border:1px solid #e5a93c88;border-left:4px solid var(--wr);background:var(--ws);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+
 .ydgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
 .ydtile{padding:13px 14px;border-radius:14px;background:var(--sf);border:2px solid var(--ln);box-shadow:var(--sh);cursor:pointer;transition:border-color .15s,background .15s,transform .12s}
 .ydtile:hover{border-color:var(--ac);transform:translateY(-1px)}
@@ -101,7 +115,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <header><b class="logo"><i></i>İSG Takip</b><span class="bar"><button id="gs">Ayarlar</button><button id="u" title="Çıkış"></button></span></header>
 <main>
 <div id="pv"></div>
-<section id="t-b"><div class="ph"><div><h2 id="bd"></h2><p>Bugünün programı ve bekleyen işler</p></div></div><div id="bp"></div><div class="sg" id="bs"></div><div id="bacw"></div>
+<section id="t-b"><div class="ph"><div><h2 id="bd"></h2><p>Bugünün programı ve bekleyen işler</p></div></div><div id="bp"></div><div class="sg" id="bs"></div><div id="bacw"></div><div id="begw"></div>
 <form id="if" class="bar"><input id="ib" placeholder="Yeni iş ekle" style="flex:1;min-width:160px"><select id="iy"></select><input type="date" id="idt"><button class="p">Ekle</button></form><div id="bl"></div><div id="bdue"></div><h2 style="margin-top:24px">Evrak ve imza takibi</h2><div id="be"></div></section>
 <section id="t-h" hidden><div class="bar"><button id="wp">◀</button><b id="wt"></b><button id="wn">▶</button><button id="wc">Geçen haftayı kopyala</button></div><div id="wxs" class="box"></div><div id="ws"></div><div class="wk" id="wg"></div></section>
 <section id="t-f" hidden><div class="ph"><div><h2>Saha</h2><div id="zpc" class="bar" style="padding:4px 0 0"></div></div><button class="p" id="zadd">＋ Tespit ekle</button></div>
@@ -122,12 +136,63 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div class="bar yspan"><label class="b">Yerleşke fotoğrafı seç<input type="file" id="f-ph" accept="image/*" hidden></label><div id="f-phv" class="bar" style="padding:0"></div></div>
 <div class="bar"><button class="p">Kaydet</button><button type="button" id="f-del" style="color:#dc2626;border-color:#dc262666">Sil</button><button type="button" id="f-x">Vazgeç</button></div></form></dialog>
 <div id="yl"></div></section>
-<section id="t-p" hidden><div class="ph"><div><h2>Personel</h2><div id="pc" class="bar" style="padding:4px 0 0"></div></div>
-<div class="bar"><label class="b p">İK listesi yükle<input type="file" id="fi" accept=".xlsx,.xls" hidden></label><label class="b p">Yerleşke tablosu yükle<input type="file" id="ft" accept=".xlsx,.xls" hidden></label><label class="b p">Eğitim listesi yükle<input type="file" id="feg" accept=".xlsx,.xls" hidden></label><button id="s1">↓ İK taslağı</button><button id="s2">↓ Yerleşke taslağı</button></div></div>
-<div class="box"><div class="bar"><input type="search" id="q" placeholder="Ad, TC, görev veya yerleşke ara" style="flex:1;min-width:180px"><button id="fx">Temizle</button></div>
-<div class="bar"><select id="fd"><option value="">Aktif çalışanlar</option><option value="yeni">Yeni girişler</option><option value="cikis">İşten çıkanlar / Nakil</option><option value="hepsi">Tümü</option></select><select id="fy"></select><select id="fb"></select><select id="fs"><option value="ad">Ad A-Z</option><option value="adz">Ad Z-A</option><option value="gy">İşe giriş: yeni önce</option><option value="ge">İşe giriş: eski önce</option><option value="yer">Yerleşkeye göre</option><option value="gor">Göreve göre</option><option value="bil">Yerleşkesi bilinmeyenler önce</option></select><select id="fv"><option value="l">Liste görünümü</option><option value="k">Kart görünümü</option></select><label class="chk"><input type="checkbox" id="fg"> Gezici</label><label class="chk"><input type="checkbox" id="ftc"> TC göster</label><button id="xe">Excel</button><button id="xc">CSV</button></div></div>
-<div class="box"><div class="bar"><b>Seçili: <span id="sc">0</span></b><button id="sa">Listedekileri seç</button><select id="ay"></select><button class="p" id="ad">Yerleşkeyi değiştir</button><button id="ae">+ Gezici olarak ekle</button></div></div>
-<div id="pl"></div><div id="pgn" class="bar" style="justify-content:space-between"></div></section>
+<section id="t-p" hidden>
+<input type="file" id="fi" accept=".xlsx,.xls" hidden><input type="file" id="ft" accept=".xlsx,.xls" hidden><input type="file" id="feg" accept=".xlsx,.xls" hidden>
+<div class="ph" style="margin:0 0 10px;gap:8px">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Personel</h2><div id="pc" class="bar" style="padding:0;gap:5px"></div></div>
+<div class="bar" style="padding:0;gap:6px">
+<div class="pseg" id="pmode"><button type="button" data-pm="list" class="on">Personel Listesi</button><button type="button" data-pm="eg">Eğitim Takip <span id="pegc"></span></button></div>
+<div class="ddw"><button type="button" class="p" id="pddbtn" style="padding:7px 12px;font-size:.85rem">Excel / Aktarım ▾</button>
+<div id="pddm" class="ddm" hidden>
+<label class="b" for="fi">↑ İK listesi yükle</label>
+<label class="b" for="ft">↑ Yerleşke tablosu yükle</label>
+<label class="b" for="feg">↑ Eğitim listesi yükle</label>
+<hr>
+<button type="button" id="xe">↓ Personel Excel</button>
+<button type="button" id="xc">↓ Personel CSV</button>
+<button type="button" id="egex2">↓ Eğitim Takip Excel</button>
+<hr>
+<button type="button" id="s1">↓ İK taslağı</button>
+<button type="button" id="s2">↓ Yerleşke taslağı</button>
+</div></div>
+</div></div>
+
+<div id="p-listw">
+<div class="pbar">
+<div class="row1">
+<input type="search" id="q" placeholder="Ad, TC, görev veya yerleşke ara…" style="flex:1;min-width:170px">
+<select id="fd"><option value="">Aktifler</option><option value="yeni">Yeni girişler</option><option value="cikis">İşten çıkan / Nakil</option><option value="hepsi">Tümü</option></select>
+<select id="fy" style="max-width:210px"></select>
+<select id="fs"><option value="ad">Ad A-Z</option><option value="adz">Ad Z-A</option><option value="gy">Giriş: yeni önce</option><option value="ge">Giriş: eski önce</option><option value="yer">Yerleşkeye göre</option><option value="gor">Göreve göre</option><option value="bil">Yerleşkesizler önce</option></select>
+<button type="button" id="pmore">Diğer filtreler</button>
+<button type="button" id="fx">Temizle</button>
+</div>
+<div class="row1" id="pext" hidden style="padding-top:6px;border-top:1px solid var(--ln)">
+<select id="fb" style="max-width:230px"></select>
+<select id="fv"><option value="l">Liste görünümü</option><option value="k">Kart görünümü</option></select>
+<label class="chk" style="font-size:.85rem"><input type="checkbox" id="fg"> Gezici</label>
+<label class="chk" style="font-size:.85rem"><input type="checkbox" id="ftc"> TC göster</label>
+</div>
+</div>
+<div id="pbulk" class="pbulk" hidden><b>Seçili: <span id="sc">0</span></b><button type="button" id="sa">Listedekileri seç</button><button type="button" id="sclear">Temizle</button><select id="ay" style="flex:1;min-width:160px"></select><button type="button" class="p" id="ad">Yerleşkeyi değiştir</button><button type="button" id="ae">+ Gezici ekle</button></div>
+<div id="pl"></div><div id="pgn" class="bar" style="justify-content:space-between"></div>
+</div>
+
+<div id="p-egw" hidden>
+<div id="pegchips" class="egtabs"></div>
+<div class="pbar">
+<div class="row1">
+<input type="search" id="pegq" placeholder="Ad, TC, yerleşke veya açıklama ara…" style="flex:1;min-width:170px">
+<select id="pegy" style="max-width:220px"></select>
+<select id="pegs"><option value="durum">Duruma göre (acil önce)</option><option value="bitis">Bitiş tarihi (en yakın önce)</option><option value="ad">Ad Soyad A-Z</option><option value="adz">Ad Soyad Z-A</option><option value="yer">Yerleşkeye göre</option></select>
+<button type="button" class="p" id="pegadd">＋ Toplu Eğitim Gir</button>
+<button type="button" id="pegex">↓ Excel</button>
+</div>
+</div>
+<div id="pegsub" style="margin:0 0 8px"></div>
+<div id="pegl"></div>
+</div>
+</section>
 <dialog id="zog"><div class="ph" style="margin:0 0 8px"><h2>Eski uygunsuzluklardan getir</h2><button type="button" data-cl="zog">Kapat</button></div><div class="bar"><small>Hedef gezi tarihi:</small><input type="date" id="zodt"></div><div id="zol" style="max-height:55vh;overflow:auto;margin:8px 0"></div><div class="bar"><button class="p" id="zook">Seçilenleri getir</button><button type="button" data-cl="zog">Vazgeç</button></div></dialog>
 <dialog id="zimp"><div class="ph" style="margin:0 0 8px"><h2>Eski rapordan yükle</h2><button type="button" data-cl="zimp">Kapat</button></div><div class="bar"><small>Rapor tarihi:</small><input type="date" id="zimdt"><input id="zimref" placeholder="Referans rapor adı" style="flex:1;min-width:160px"></div><label class="chk" style="margin:6px 0"><input type="checkbox" id="zimdof"> Bu maddeleri DÖF listesine de düşür</label><small id="zimst"></small><div id="ziml" style="max-height:50vh;overflow:auto;margin:8px 0"></div><div class="bar"><button class="p" id="zimok">Seçilenleri kaydet</button><button type="button" data-cl="zimp">Vazgeç</button></div></dialog>
 <dialog id="dfg"><div class="ph" style="margin:0 0 8px"><h2>DÖF Kapatma (Öncesi / Sonrası)</h2><button type="button" data-cl="dfg">Kapat</button></div><form id="dff"><div class="bar"><input id="dfref" placeholder="Referans rapor adı" style="flex:1;min-width:160px"><input type="date" id="dfdt"></div><div class="bt" style="margin:4px 0 0">Eski tespit / uygunsuzluk</div><textarea id="dft" rows="3"></textarea><div class="bar"><label class="b">ÖNCESİ fotoğraf<input type="file" id="dfbp" accept="image/*" multiple hidden></label></div><div id="dfb" class="zpv"></div><div class="bt" style="margin:6px 0 0">Yapılan düzeltme (Sonrası)</div><div class="bar"><label class="b">SONRASI fotoğraf<input type="file" id="dfap" accept="image/*" multiple hidden></label></div><div id="dfa" class="zpv"></div><div class="bar"><input id="dfn" placeholder="Yapılan düzeltme (hızlı not)" style="flex:1;min-width:150px"><button type="button" class="p" id="dfai">AI ile düzenle</button></div><textarea id="dfd" rows="3" placeholder="Profesyonel DÖF açıklaması"></textarea><div class="bar"><button class="p" id="dfsv">Maddeyi kapat</button><button type="button" data-cl="dfg">Vazgeç</button></div></form></dialog>
@@ -285,27 +350,36 @@ const tcOk=t=>{if(!/^[1-9]\d{10}$/.test(t))return false;const d=[...t].map(Numbe
 const readX=async f=>{if(typeof XLSX=='undefined')throw new Error('Excel kütüphanesi yüklenemedi (ağ engelli olabilir)');const w=XLSX.read(await f.arrayBuffer(),{cellDates:true});return XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{defval:''})};
 const col=(r,...k)=>{for(const key of Object.keys(r)){const n=norm(key);if(k.some(x=>n.includes(x)))return r[key]}return ''};
 const commit=async ops=>{try{for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(f=>f(b));b.commit().catch(e=>alert(e.message))}}catch(e){alert(e.message)}};
-const prev=(h,fn)=>{$('#pv').innerHTML=`<div class="pv">${h}<br><br><button class="p" id="ok">Onayla</button> <button id="no">Vazgeç</button></div>`;
-$('#ok').onclick=()=>{fn();$('#pv').innerHTML='<div class="pv">Kaydedildi. Çevrimdışıysan bağlanınca eşitlenir.</div>'};$('#no').onclick=()=>$('#pv').innerHTML=''};
+let pvT=0;
+const pvClear=()=>{clearTimeout(pvT);$('#pv').innerHTML=''};
+const pvMsg=(h,ms=5000)=>{clearTimeout(pvT);$('#pv').innerHTML=`<div class="pv"><div>${h}</div><button type="button" class="pvx" id="pvx" title="Kapat">×</button></div>`;$('#pvx').onclick=pvClear;if(ms>0)pvT=setTimeout(pvClear,ms)};
+const prev=(h,fn)=>{clearTimeout(pvT);$('#pv').innerHTML=`<div class="pv"><div>${h}<br><br><button class="p" id="ok">Onayla</button> <button id="no">Vazgeç</button></div><button type="button" class="pvx" id="pvx" title="Kapat">×</button></div>`;
+$('#ok').onclick=()=>{fn();pvMsg('Kaydedildi. Çevrimdışıysan bağlanınca eşitlenir.')};$('#no').onclick=$('#pvx').onclick=pvClear};
 const act=()=>Object.values(P).filter(p=>p.durum!='cikis'&&p.durum!='nakil'),ys=p=>p.yerleskeler||[];
 function renderY(){const l=Object.entries(Y).sort((a,b)=>tr(a[1].ad,b[1].ad));
 $('#yl').innerHTML=(l.length?'<div class="prow yrow phd"><span></span><span>Yerleşke</span><span>Daire</span><span style="text-align:center">Çalışan</span><span>Son ziyaret</span><span></span></div>':'')+l.map(([id,y])=>{const n=act().filter(p=>ys(p).includes(id)).length,s=son(id),a=ago(s),thumb=y.foto?`<img class="yth" src="${y.foto}" alt="">`:`<span class="av">${esc((y.ad||y.kisa||'').slice(0,2).toLocaleUpperCase('tr'))}</span>`;
 return `<div class="prow yrow" data-y="${esc(id)}" style="cursor:pointer">${thumb}<div style="min-width:0"><b>${esc(y.ad||y.kisa)}</b><br><small>${y.sahaAd?esc(y.sahaAd):'Saha sorumlusu yok'}</small><small class="mo"> · ${n} çalışan${s?' · '+(a==0?'bugün':a+' gün önce'):''}</small></div><div class="d">${y.daire?`<span class="pill">${esc(y.daire.replace(' Dairesi Başkanlığı',''))}</span>`:'<span class="pill w">Daire yok</span>'}</div><div class="d" style="text-align:center;font-weight:700">${n}</div><div class="d">${s?fd(s)+'.'+s.slice(0,4)+' <small>('+(a==0?'bugün':a+' gün')+')</small>':'<small>Kayıt yok</small>'}</div><span class="yact">${y.tel?`<a class="b" href="tel:${esc(y.tel)}">Ara</a><a class="b" target="_blank" href="https://wa.me/${wa(y.tel)}">WA</a>`:''}<button data-e="${esc(id)}">Düzenle</button></span></div>`}).join('')||'<p><small>Yerleşke yok. Personel sekmesinden yerleşke tablosunu yükleyin veya yerleşke ekleyin.</small></p>';
 $('#ay').innerHTML='<option value="">Yerleşke seç…</option><option value="__b">Bilinmiyor (atamayı kaldır)</option>'+yopt()}
-let pf=JSON.parse(localStorage.pfp||'{}'),pn=+pf.n||25,pg=0;
+let pf=JSON.parse(localStorage.pfp||'{}'),pn=+pf.n||25,pg=0,pMode='list',pegSt='uyari';
 function rdp(){pf={d:$('#fd').value,y:$('#fy').value,b:$('#fb').value,g:$('#fg').checked,s:$('#fs').value,v:$('#fv').value,tc:$('#ftc').checked,n:pn};localStorage.pfp=JSON.stringify(pf);pg=0}
 function pinit(){$('#fd').value=pf.d||'';$('#fs').value=pf.s||'ad';$('#fv').value=pf.v||'l';$('#fg').checked=!!pf.g;$('#ftc').checked=!!pf.tc}
+function setPMode(m,st){pMode=m||'list';if(st)pegSt=st;$('#pmode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pm==pMode));$('#p-listw').hidden=pMode!='list';$('#p-egw').hidden=pMode!='eg';if(pMode=='eg')renderPEg();else renderP()}
+function updBulk(){$('#sc').textContent=sel.size;$('#pbulk').hidden=!sel.size}
 function renderP(){const q=norm($('#q').value),a=act(),all=Object.values(P),bs=[...new Set(all.map(p=>p.birim).filter(Boolean))].sort(tr);
 $('#fy').innerHTML='<option value="">Tüm yerleşkeler</option><option value="__b">Bilinmiyor</option>'+yopt();$('#fy').value=pf.y||'';$('#fb').innerHTML='<option value="">Tüm birimler</option>'+bs.map(b=>`<option>${esc(b)}</option>`).join('');$('#fb').value=pf.b||'';
+const extCnt=(pf.b?1:0)+(pf.g?1:0)+(pf.tc?1:0)+(pf.v=='k'?1:0);$('#pmore').textContent='Diğer filtreler'+(extCnt?` (${extCnt})`:'');
+const egWrTot=a.filter(p=>egStatus(p).code!='ok').length;$('#pegc').innerHTML=egWrTot?`<span class="pill w" style="font-size:.72rem;padding:1px 7px;margin-left:3px">${egWrTot}</span>`:'';
 const nm=i=>Y[i]?.ad||Y[i]?.kisa||'',gv=p=>p.fiiliGorev||p.meslek||'',K={ad:(x,y)=>tr(x.ad,y.ad),adz:(x,y)=>tr(y.ad,x.ad),gy:(x,y)=>(y.giris||'').localeCompare(x.giris||''),ge:(x,y)=>(x.giris||'9').localeCompare(y.giris||'9'),yer:(x,y)=>tr(nm(ys(x)[0]),nm(ys(y)[0])),gor:(x,y)=>tr(gv(x),gv(y)),bil:(x,y)=>(ys(x).length-ys(y).length)||tr(x.ad,y.ad)};
 shown=all.filter(p=>(pf.d=='hepsi'||(pf.d=='cikis'?(p.durum=='cikis'||p.durum=='nakil'):(p.durum!='cikis'&&p.durum!='nakil')&&(pf.d!='yeni'||p.yeni)))&&(!pf.y||(pf.y=='__b'?!ys(p).length:ys(p).includes(pf.y)))&&(!pf.b||p.birim==pf.b)&&(!pf.g||ys(p).length>1)&&(!q||norm([p.ad,p.tc,p.meslek,p.fiiliGorev,p.isyeri,p.nakilBirim,p.nakilIsyeri,...ys(p).map(nm)].join(' ')).includes(q))).sort(K[pf.s||'ad']);
 const nCik=all.filter(p=>p.durum=='cikis').length,nNak=all.filter(p=>p.durum=='nakil').length;
-$('#pc').innerHTML=`<span class="pill">Aktif ${a.length}</span><span class="pill w">Yerleşke bilinmiyor ${a.filter(p=>!ys(p).length).length}</span><span class="pill g">İşten çıkmış ${nCik}</span>${nNak?`<span class="pill n">Başka daireye geçen ${nNak}</span>`:''}`;
+$('#pc').innerHTML=`<span class="pill">Aktif ${a.length}</span><span class="pill w">Yerleşkesiz ${a.filter(p=>!ys(p).length).length}</span><span class="pill g">Çıkan ${nCik}</span>${nNak?`<span class="pill n">Nakil ${nNak}</span>`:''}`;
+if(pMode=='eg'){renderPEg();return}
 const k=pf.v=='k',tcm=p=>pf.tc?p.tc:p.tc.slice(0,3)+'******'+p.tc.slice(-2),ini=p=>{const w=p.ad.trim().split(/\s+/);return ((w[0]||'')[0]||'')+(w.length>1?w[w.length-1][0]:'')},chk=p=>`<input type="checkbox" data-t="${p.tc}" ${sel.has(p.tc)?'checked':''}>`,yl=p=>ys(p).map(i=>esc(nm(i)||i)).join(', ')||'Bilinmiyor',tg=p=>(p.yeni&&p.durum!='cikis'&&p.durum!='nakil'?' <span class="pill w">yeni</span>':'')+(p.durum=='cikis'?' <span class="pill g">işten çıkmış</span>':'')+(p.durum=='nakil'?' <span class="pill n">başka daireye geçti</span>':'');
 const tp=Math.max(1,Math.ceil(shown.length/pn));if(pg>=tp)pg=tp-1;const a0=pg*pn,vis=shown.slice(a0,a0+pn);$('#pl').className=k?'pg':'';
-$('#pl').innerHTML=(k?'':'<div class="prow phd"><span></span><span>Ad soyad / meslek</span><span>TC kimlik no</span><span>Fiili görev</span><span>Yerleşke</span><span></span></div>')+vis.map(p=>{const nk=p.durum=='nakil',nNote=nk&&((p.nakilBirim||p.nakilIsyeri)?`<br><small style="color:#6d28d9">→ ${esc(p.nakilBirim||p.nakilIsyeri)}</small>`:'');return k?`<div class="box${nk?' pnak':''}" data-c="${p.tc}" style="cursor:pointer;margin:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.ad)}</b>${chk(p)}</div><small>${esc(gv(p)||'-')}</small><br><small>${yl(p)}</small>${tg(p)}${nNote}<br><small>${tcm(p)}</small></div>`:`<div class="prow${nk?' pnak':''}">${chk(p)}<div class="nm" data-c="${p.tc}"><span class="av"${nk?' style="background:#ede9fe;color:#6d28d9"':''}>${esc(ini(p).toLocaleUpperCase('tr'))}</span><div><b>${esc(p.ad)}</b>${tg(p)}<br><small>${esc(p.meslek||'-')}</small>${nNote}<small class="mo"> · ${esc(p.fiiliGorev||'görev bilinmiyor')} · ${yl(p)}</small></div></div><div class="d"><small>${tcm(p)}</small></div><div class="d">${p.fiiliGorev?esc(p.fiiliGorev):'<span class="pill w">Bilinmiyor</span>'}</div><div class="d">${nk?`<span class="pill n">${esc((p.nakilBirim||p.nakilIsyeri||'Başka daire').slice(0,28))}</span>`:ys(p).length?ys(p).map(i=>`<span class="pill g">${esc(nm(i)||i)}</span>`).join(' '):'<span class="pill w">Bilinmiyor</span>'}</div><button data-c="${p.tc}">Kart</button></div>`}).join('');
+const allVisSel=vis.length>0&&vis.every(p=>sel.has(p.tc));
+$('#pl').innerHTML=(k?'':`<div class="prow phd"><input type="checkbox" id="psall" ${allVisSel?'checked':''} title="Bu sayfadakileri seç/bırak"><span>Ad soyad / meslek</span><span>TC kimlik no</span><span>Fiili görev</span><span>Yerleşke</span><span></span></div>`)+vis.map(p=>{const nk=p.durum=='nakil',nNote=nk&&((p.nakilBirim||p.nakilIsyeri)?`<br><small style="color:#6d28d9">→ ${esc(p.nakilBirim||p.nakilIsyeri)}</small>`:'');return k?`<div class="box${nk?' pnak':''}" data-c="${p.tc}" style="cursor:pointer;margin:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.ad)}</b>${chk(p)}</div><small>${esc(gv(p)||'-')}</small><br><small>${yl(p)}</small>${tg(p)}${nNote}<br><small>${tcm(p)}</small></div>`:`<div class="prow${nk?' pnak':''}">${chk(p)}<div class="nm" data-c="${p.tc}"><span class="av"${nk?' style="background:#ede9fe;color:#6d28d9"':''}>${esc(ini(p).toLocaleUpperCase('tr'))}</span><div><b>${esc(p.ad)}</b>${tg(p)}<br><small>${esc(p.meslek||'-')}</small>${nNote}<small class="mo"> · ${esc(p.fiiliGorev||'görev bilinmiyor')} · ${yl(p)}</small></div></div><div class="d"><small>${tcm(p)}</small></div><div class="d">${p.fiiliGorev?esc(p.fiiliGorev):'<span class="pill w">Bilinmiyor</span>'}</div><div class="d">${nk?`<span class="pill n">${esc((p.nakilBirim||p.nakilIsyeri||'Başka daire').slice(0,28))}</span>`:ys(p).length?ys(p).map(i=>`<span class="pill g">${esc(nm(i)||i)}</span>`).join(' '):'<span class="pill w">Bilinmiyor</span>'}</div><button data-c="${p.tc}">Kart</button></div>`}).join('');
 const nums=[...new Set([0,pg-1,pg,pg+1,tp-1])].filter(i=>i>=0&&i<tp).sort((x,y)=>x-y);let pr=-1;const bt=nums.map(i=>{const s=(i-pr>1?'<span>…</span>':'')+`<button data-pg="${i}" class="${i==pg?'p':''}">${i+1}</button>`;pr=i;return s}).join('');
-$('#pgn').innerHTML=`<small>${shown.length} kayıttan ${shown.length?a0+1:0}-${Math.min(a0+pn,shown.length)} arası gösteriliyor</small><span class="bar"><select data-n="1">${[15,25,50,100].map(v=>`<option${v==pn?' selected':''}>${v}</option>`).join('')}</select><button data-pg="${pg-1}"${pg==0?' disabled':''}>‹</button>${bt}<button data-pg="${pg+1}"${pg>=tp-1?' disabled':''}>›</button></span>`;$('#sc').textContent=sel.size}
+$('#pgn').innerHTML=`<small>${shown.length} kayıttan ${shown.length?a0+1:0}-${Math.min(a0+pn,shown.length)} arası gösteriliyor</small><span class="bar"><select data-n="1">${[15,25,50,100].map(v=>`<option${v==pn?' selected':''}>${v}</option>`).join('')}</select><button data-pg="${pg-1}"${pg==0?' disabled':''}>‹</button>${bt}<button data-pg="${pg+1}"${pg>=tp-1?' disabled':''}>›</button></span>`;updBulk()}
 $('#pgn').onclick=e=>{const i=e.target.dataset.pg;if(i!=null&&!e.target.disabled){pg=+i;renderP()}};$('#pgn').onchange=e=>{if(e.target.dataset.n){pn=+e.target.value;rdp();renderP()}};
 const exr=()=>shown.map(p=>({'Ad Soyad':p.ad,'TC Kimlik No':pf.tc?p.tc:p.tc.slice(0,3)+'******'+p.tc.slice(-2),'Meslek':p.meslek||'','Fiili görev':p.fiiliGorev||'','Birim':p.birim||'','Yerleşke':ys(p).map(i=>Y[i]?.ad||Y[i]?.kisa||i).join('; '),'İşe giriş':p.giris||'','Durum':p.durum=='cikis'?'İşten çıkmış':p.durum=='nakil'?'Başka daireye geçti'+(p.nakilBirim||p.nakilIsyeri?' ('+(p.nakilBirim||p.nakilIsyeri)+')':''):'Aktif'}));
 $('#xe').onclick=()=>{if(typeof XLSX=='undefined')return alert('Excel kütüphanesi yüklenemedi (ağ engelli olabilir)');const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(exr()),'Personel');XLSX.writeFile(w,'personel.xlsx')};
@@ -350,7 +424,7 @@ ek.forEach(x=>ops.push(b=>b.set(pd(x.tc),{...x,durum:'aktif',nakilIsyeri:'',naki
 cik.forEach(({p,ayrilis,x})=>ops.push(b=>b.set(pd(p.tc),{...(x||{}),durum:'cikis',ayrilis:ayrilis||p.ayrilis||''},{merge:true})));
 nak.forEach(({p,x})=>ops.push(b=>b.set(pd(p.tc),{...x,durum:'nakil',nakilIsyeri:x.isyeri||'',nakilBirim:x.birim||'',nakilTarih:todayStr},{merge:true})));
 sil.forEach(p=>ops.push(b=>b.delete(pd(p.tc))));
-commit(ops);$('#pv').innerHTML='<div class="pv">Kaydedildi. Mevcut yerleşke ve fiili görevler korunarak özlük bilgileri güncellendi.</div>'};
+commit(ops);pvMsg('Kaydedildi. Mevcut yerleşke ve fiili görevler korunarak özlük bilgileri güncellendi.')};
 $('#no').onclick=()=>$('#pv').innerHTML=''};
 $('#pv').onchange=e=>{const d=e.target.dataset;if(e.target.id=='ikall'){sb=e.target.checked?new Set(allKeys):new Set()}else if(d.b!=null){e.target.checked?sb.add(d.b):sb.delete(d.b)}else if(e.target.id=='ik2'){tm=e.target.checked}else return;draw()};draw()}
 const egPeriyotYil=()=>KR().teh=='Az tehlikeli'?3:KR().teh=='Tehlikeli'?2:1;
@@ -534,7 +608,36 @@ function renderEgList(){const allP=act().sort((a,b)=>tr(a.ad,b.ad));
 $('#eglq').oninput=renderEgList;$('#egly').onchange=renderEgList;$('#egls').onchange=renderEgList;
 $('#egimp2').onclick=()=>$('#feg').click();
 $('#eglb').onclick=e=>{if(e.target.dataset.egedit)return egOpen({tc:e.target.dataset.egedit});const c=e.target.closest('[data-c]');if(c){$('#eglg').close();pcard(c.dataset.c)}};
-$('#eglex').onclick=()=>{if(typeof XLSX=='undefined')return alert('Excel kütüphanesi yüklenemedi');const rows=act().sort((a,b)=>tr(a.ad,b.ad)).map(p=>{const st=egStatus(p),es=st.es||{};return {'TC Kimlik No':pf.tc?p.tc:p.tc.slice(0,3)+'******'+p.tc.slice(-2),'Adı Soyadı':p.ad,'Yerleşke':ys(p).map(lab).join('; ')||'Bilinmiyor','Eğitim Tarihi':st.tarihMetin||fmtD(st.tarih),'Geçerlilik Bitiş':fmtD(st.bitis),'Eğitim Yeri':es.yer||'','Eğitim Katılım Form':es.form?'Var':'','Sınav':es.sinav?'Var':'','Talimat':es.talimat?'Var':'','Katılma Durumu':es.katilma||'','Durum':st.lbl,'Açıklama':st.not||''}});if(!rows.length)return alert('Aktif çalışan yok.');const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(rows),'Egitim_Takip');XLSX.writeFile(w,'ISG_Egitim_Takip_'+iso(new Date())+'.xlsx')};
+const egDaysLeft=bit=>{if(!bit||!/^\d{4}-\d{2}-\d{2}$/.test(bit))return null;return Math.round((new Date(bit+'T12:00')-new Date(iso(new Date())+'T12:00'))/864e5)};
+const egDayPill=bit=>{const d=egDaysLeft(bit);if(d==null)return '';if(d<0)return ` <span class="pill w">${-d} gün geçti</span>`;if(d==0)return ' <span class="pill w">Bugün doluyor</span>';if(d<=30)return ` <span class="pill w">${d} gün kaldı</span>`;return ''};
+function exportEgExcel(){if(typeof XLSX=='undefined')return alert('Excel kütüphanesi yüklenemedi');const rows=act().sort((a,b)=>tr(a.ad,b.ad)).map(p=>{const st=egStatus(p),es=st.es||{};return {'TC Kimlik No':pf.tc?p.tc:p.tc.slice(0,3)+'******'+p.tc.slice(-2),'Adı Soyadı':p.ad,'Yerleşke':ys(p).map(lab).join('; ')||'Bilinmiyor','Eğitim Tarihi':st.tarihMetin||fmtD(st.tarih),'Geçerlilik Bitiş':fmtD(st.bitis),'Eğitim Yeri':es.yer||'','Eğitim Katılım Form':es.form?'Var':'','Sınav':es.sinav?'Var':'','Talimat':es.talimat?'Var':'','Katılma Durumu':es.katilma||'','Durum':st.lbl,'Açıklama':st.not||''}});if(!rows.length)return alert('Aktif çalışan yok.');const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(rows),'Egitim_Takip');XLSX.writeFile(w,'ISG_Egitim_Takip_'+iso(new Date())+'.xlsx')}
+$('#eglex').onclick=exportEgExcel;
+function renderPEg(){const allP=act(),rows=allP.map(p=>({p,st:egStatus(p)}));
+  const vy=$('#pegy').value;$('#pegy').innerHTML='<option value="">Tüm yerleşkeler</option><option value="__b">Yerleşkesi bilinmeyen</option>'+yopt();$('#pegy').value=vy;
+  const q=norm($('#pegq').value),srt=$('#pegs').value||'durum',nmY=p=>ys(p).map(lab).join(', ')||'Bilinmiyor';
+  const cDol=rows.filter(r=>r.st.code=='doldu').length,cYak=rows.filter(r=>r.st.code=='yak').length,cYok=rows.filter(r=>r.st.code=='yok').length,cEks=rows.filter(r=>r.st.code=='eksik').length,cOk=rows.filter(r=>r.st.code=='ok').length,cUy=allP.length-cOk;
+  const tabs=[['uyari',`Uyarılar (${cUy})`,cUy>0],['yok',`Katılmayan / Yok (${cYok})`,cYok>0],['yakgec',`Yaklaşan & Geçen (${cDol+cYak})`,cDol+cYak>0],['eksik',`Eksik Evrak (${cEks})`,cEks>0],['ok',`Güncel (${cOk})`,false],['hepsi',`Tümü (${allP.length})`,false]];
+  $('#pegchips').innerHTML=tabs.map(([k,l,wr])=>`<button type="button" data-pegst="${k}" class="${pegSt==k?'on ':''}${wr?'wrbtn':''}">${l}</button>`).join('');
+  const ord={doldu:0,yak:1,yok:2,eksik:3,ok:4};
+  const vis=rows.filter(({p,st})=>{
+    if(vy=='__b'&&ys(p).length)return false;
+    if(vy&&vy!='__b'&&!ys(p).includes(vy))return false;
+    if(pegSt=='uyari'&&st.code=='ok')return false;
+    if(pegSt=='yakgec'&&st.code!='doldu'&&st.code!='yak')return false;
+    if(['yok','eksik','ok'].includes(pegSt)&&st.code!=pegSt)return false;
+    if(q&&!norm([p.ad,p.tc,st.not,st.lbl,st.tarihMetin,nmY(p)].join(' ')).includes(q))return false;
+    return true;
+  }).sort((a,b)=>{
+    if(srt=='ad')return tr(a.p.ad,b.p.ad);
+    if(srt=='adz')return tr(b.p.ad,a.p.ad);
+    if(srt=='yer')return tr(nmY(a.p),nmY(b.p))||tr(a.p.ad,b.p.ad);
+    if(srt=='bitis')return (a.st.bitis||'9999-99-99').localeCompare(b.st.bitis||'9999-99-99')||tr(a.p.ad,b.p.ad);
+    return (ord[a.st.code]-ord[b.st.code])||(a.st.bitis||'9999-99-99').localeCompare(b.st.bitis||'9999-99-99')||tr(a.p.ad,b.p.ad);
+  });
+  $('#pegsub').innerHTML=`<small><b>${esc(KR().teh)}</b> (${egPeriyotYil()} yıl) · Gösterilen: <b>${vis.length}</b> kişi · ${cDol} süresi doldu · ${cYak} yaklaşıyor (≤30 gün) · ${cYok} katılmadı/yok · ${cEks} eksik evrak · ${cOk} güncel</small>`;
+  $('#pegl').innerHTML=vis.map(({p,st},idx)=>`<div class="row" style="margin:0 0 7px;padding:10px 12px"><span class="av">${idx+1}</span><div data-c="${p.tc}" style="cursor:pointer"><b>${esc(p.ad)}</b> <span class="pill ${st.cls}">${esc(st.lbl)}</span>${egDayPill(st.bitis)}${ys(p).length?` <span class="pill g">${esc(ys(p).map(lab).join(', '))}</span>`:' <span class="pill w">Yerleşkesiz</span>'}<br><small>${st.tarihMetin?'Eğitim: '+esc(st.tarihMetin):'Eğitim tarihi yok'}${st.bitis?' · Bitiş: '+fmtD(st.bitis):''}${st.es?.yer?' · '+esc(st.es.yer):''}</small>${egDocPills(st.es)}${st.not?`<br><small class="${st.code!='ok'?'wr':''}">${esc(st.not)}</small>`:''}</div><span class="zact"><button data-egedit="${p.tc}">Düzenle</button></span></div>`).join('')||'<div class="box"><small>Bu filtrede çalışan bulunmuyor.</small></div>';
+}
+
 async function yt(f){const rows=await readX(f),m={};
 for(const r of rows){const tc=String(col(r,'tc','t.c')).replace(/\D/g,''),y=String(col(r,'yerleşke')).trim();if(!tc||!y)continue;const o=m[tc]??={ys:new Set(),g:''};if(norm(y)!='bilinmiyor')o.ys.add(y);o.g=String(col(r,'görev','ünvan')).trim()||o.g}
 const hit=Object.keys(m).filter(t=>P[t]),nyr=new Map();
@@ -550,8 +653,20 @@ $('#fi').onchange=e=>ik(e.target.files[0]).catch(x=>alert('Dosya okunamadı: '+x
 $('#ft').onchange=e=>yt(e.target.files[0]).catch(x=>alert('Dosya okunamadı: '+x.message)).finally(()=>e.target.value='');
 $('#feg').onchange=e=>egImport(e.target.files[0]).catch(x=>alert('Eğitim dosyası okunamadı: '+x.message)).finally(()=>e.target.value='');
 $('#q').oninput=()=>{pg=0;renderP()};['fd','fy','fb','fg','fs','fv','ftc'].forEach(i=>$('#'+i).onchange=()=>{rdp();renderP()});$('#fx').onclick=()=>{$('#q').value='';$('#fd').value=$('#fy').value=$('#fb').value='';$('#fg').checked=false;rdp();renderP()};$('#ad').onclick=()=>atama('degis');$('#ae').onclick=()=>atama('ekle');
+$('#pddbtn').onclick=e=>{e.stopPropagation();$('#pddm').hidden=!$('#pddm').hidden};
+$('#pddm').onclick=()=>$('#pddm').hidden=true;
+document.addEventListener('click',e=>{if(!e.target.closest('.ddw'))$('#pddm').hidden=true});
+$('#egex2').onclick=exportEgExcel;
+$('#pmore').onclick=()=>$('#pext').hidden=!$('#pext').hidden;
+$('#pmode').onclick=e=>{const b=e.target.closest('[data-pm]');if(b)setPMode(b.dataset.pm)};
+$('#pegchips').onclick=e=>{const b=e.target.closest('[data-pegst]');if(b){pegSt=b.dataset.pegst;renderPEg()}};
+$('#pegq').oninput=renderPEg;$('#pegy').onchange=renderPEg;$('#pegs').onchange=renderPEg;
+$('#pegadd').onclick=()=>egOpen({yer:$('#pegy').value&&$('#pegy').value!='__b'?$('#pegy').value:''});
+$('#pegex').onclick=exportEgExcel;
+$('#pegl').onclick=e=>{if(e.target.dataset.egedit)return egOpen({tc:e.target.dataset.egedit});const c=e.target.closest('[data-c]');if(c)pcard(c.dataset.c)};
 $('#sa').onclick=()=>{shown.forEach(p=>sel.add(p.tc));renderP()};
-$('#pl').onchange=e=>{const t=e.target.dataset.t;if(t){e.target.checked?sel.add(t):sel.delete(t);$('#sc').textContent=sel.size}};
+$('#sclear').onclick=()=>{sel.clear();renderP()};
+$('#pl').onchange=e=>{if(e.target.id=='psall'){const a0=pg*pn;shown.slice(a0,a0+pn).forEach(p=>e.target.checked?sel.add(p.tc):sel.delete(p.tc));return renderP()}const t=e.target.dataset.t;if(t){e.target.checked?sel.add(t):sel.delete(t);updBulk()}};
 let eid='',yFoto='';
 const empTel=p=>String(p?.tel||col(p?.ham||{},'telefon','cep')||'').trim();
 function yphRender(){$('#f-phv').innerHTML=yFoto?`<img class="yth" src="${yFoto}" alt=""><button type="button" id="f-phrm" style="padding:5px 10px;font-size:.82rem">Kaldır</button>`:'<small>Fotoğraf eklenmedi (listede önizleme olarak görünür)</small>';if(yFoto)$('#f-phrm').onclick=()=>{yFoto='';yphRender()}}
@@ -581,7 +696,7 @@ onSnapshot(collection(db,'users',uid,'evraklar'),s=>{EV={};s.forEach(d=>EV[d.id]
 onSnapshot(collection(db,'users',uid,'sablonlar'),s=>{SB={};s.forEach(d=>SB[d.id]=d.data());if(!s.size&&!s.metadata.fromCache&&!localStorage.sbSeed){localStorage.sbSeed=1;seed()}fillS();renderE()});
 onSnapshot(collection(db,'users',uid,'bulgular'),s=>{BU={};s.forEach(d=>BU[d.id]=d.data());renderF();renderB();if(dkMode=='def')renderDK()});
 onSnapshot(collection(db,'users',uid,'defter'),s=>{DF={};s.forEach(d=>DF[d.id]=d.data());if(dkMode=='def')renderDK()});
-onSnapshot(collection(db,'users',uid,'ayarlar'),s=>{s.forEach(d=>{if(d.id=='etiketler')ET_DOC=d.data();if(d.id=='kurum'){KR_DOC=d.data();$('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh}});zetRender();renderB();renderD();if($('#eglg').open)renderEgList()});
+onSnapshot(collection(db,'users',uid,'ayarlar'),s=>{s.forEach(d=>{if(d.id=='etiketler')ET_DOC=d.data();if(d.id=='kurum'){KR_DOC=d.data();$('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh}});zetRender();renderB();renderD();if($('#eglg').open)renderEgList();if(pMode=='eg')renderPEg()});
 onSnapshot(collection(db,'users',uid,'kazalar'),s=>{KZ={};s.forEach(d=>KZ[d.id]=d.data());renderK();renderD()});
 onSnapshot(collection(db,'users',uid,'ramakkala'),s=>{RK={};s.forEach(d=>RK[d.id]=d.data());renderK()});
 onSnapshot(collection(db,'users',uid,'ekipmanlar'),s=>{EQ={};s.forEach(d=>EQ[d.id]=d.data());renderD()});
@@ -603,7 +718,10 @@ function renderB(){renderD();const ub=Object.values(BU).filter(isAcik).length,eo
 $('#bd').textContent=`${GN[(new Date().getDay()+6)%7]}, ${fd(t)}.${t.slice(0,4)}`;
 $('#bp').innerHTML=it.length?it.map(x=>`<span class="chip">${esc(lab(x))}</span>`).join(''):'<small>Bugün için program yok. Hafta sekmesinden ekleyin.</small>';
 const acAll=Object.entries(AC),acWarns=acAll.filter(([,x])=>acStatus(x)[0]=='w');
-$('#bs').innerHTML=`<div class="sy${od?' wr':''}"><b>${od}</b><small>geciken iş</small></div><div class="sy"><b>${due.length}</b><small>yapılacak iş</small></div><div class="sy${bn?' wr':''}"><b>${bn}</b><small>yerleşkesi bilinmeyen çalışan</small></div><div class="sy${eo.length?' wr':''}"><b>${eo.length}</b><small>açık evrak</small></div><div class="sy${ub?' wr':''}"><b>${ub}</b><small>açık uygunsuzluk</small></div><div class="sy tl${acWarns.length?' wr':''}" data-aclist="1" title="Tüm yerleşkelerin acil durum ekiplerini gör"><b>${acAll.length}</b><small>acil durum ekibi${acWarns.length?' · '+acWarns.length+' uyarı!':' · tümünü gör'}</small></div>${(()=>{const ap=act(),sts=ap.map(egStatus),okN=sts.filter(s=>s.code=='ok').length,wrN=ap.length-okN;return `<div class="sy tl${wrN?' wr':''}" data-eglist="1" title="Tüm yerleşkelerin İSG eğitim durumunu gör"><b>${okN}/${ap.length}</b><small>İSG eğitimi${wrN?' · '+wrN+' eksik/süreli':' · tümü güncel'}</small></div>`})()}`;
+$('#bs').innerHTML=`<div class="sy${od?' wr':''}"><b>${od}</b><small>geciken iş</small></div><div class="sy"><b>${due.length}</b><small>yapılacak iş</small></div><div class="sy${bn?' wr':''}"><b>${bn}</b><small>yerleşkesi bilinmeyen çalışan</small></div><div class="sy${eo.length?' wr':''}"><b>${eo.length}</b><small>açık evrak</small></div><div class="sy${ub?' wr':''}"><b>${ub}</b><small>açık uygunsuzluk</small></div><div class="sy tl${acWarns.length?' wr':''}" data-aclist="1" title="Tüm yerleşkelerin acil durum ekiplerini gör"><b>${acAll.length}</b><small>acil durum ekibi${acWarns.length?' · '+acWarns.length+' uyarı!':' · tümünü gör'}</small></div>${(()=>{const ap=act(),rows=ap.map(p=>({p,st:egStatus(p)})),okN=rows.filter(r=>r.st.code=='ok').length,dolN=rows.filter(r=>r.st.code=='doldu').length,yakN=rows.filter(r=>r.st.code=='yak').length,yokN=rows.filter(r=>r.st.code=='yok').length,eksN=rows.filter(r=>r.st.code=='eksik').length,wrN=ap.length-okN;const sub=dolN||yakN?`${dolN?dolN+' doldu':''}${dolN&&yakN?' · ':''}${yakN?yakN+' yaklaşıyor':''}`:(wrN?`${wrN} eksik/katılmadı`:'tümü güncel');return `<div class="sy tl${wrN?' wr':''}" data-eglist="${dolN||yakN?'yakgec':'uyari'}" title="Personel → Eğitim Takip ekranını aç"><b>${okN}/${ap.length}</b><small>İSG eğitimi · ${sub}</small></div>`})()}`;
+const egAllR=act().map(p=>({p,st:egStatus(p)})),egDol=egAllR.filter(r=>r.st.code=='doldu'),egYak=egAllR.filter(r=>r.st.code=='yak'),egYok=egAllR.filter(r=>r.st.code=='yok'),egEks=egAllR.filter(r=>r.st.code=='eksik'),egTotWr=egDol.length+egYak.length+egYok.length+egEks.length;
+const egTop=[...egDol,...egYak,...egEks,...egYok].sort((a,b)=>{const o={doldu:0,yak:1,eksik:2,yok:3};return (o[a.st.code]-o[b.st.code])||(a.st.bitis||'9999-99-99').localeCompare(b.st.bitis||'9999-99-99')||tr(a.p.ad,b.p.ad)}).slice(0,5);
+$('#begw').innerHTML=egTotWr?`<div class="egwarnbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b class="wr">⚠ İSG Eğitim Uyarıları (${egTotWr})</b><div class="bar" style="padding:0;gap:5px">${egDol.length?`<button data-eglist="yakgec" style="padding:3px 9px;font-size:.78rem">Süresi dolan: ${egDol.length}</button>`:''}${egYak.length?`<button data-eglist="yakgec" style="padding:3px 9px;font-size:.78rem">≤30 gün kalan: ${egYak.length}</button>`:''}${egYok.length?`<button data-eglist="yok" style="padding:3px 9px;font-size:.78rem">Katılmayan/Yok: ${egYok.length}</button>`:''}${egEks.length?`<button data-eglist="eksik" style="padding:3px 9px;font-size:.78rem">Eksik evrak: ${egEks.length}</button>`:''}<button class="p" data-eglist="uyari" style="padding:4px 10px;font-size:.8rem">Eğitim Takibini Aç</button></div></div>${egTop.map(({p,st})=>`<div class="row" style="margin:0 0 6px;padding:7px 10px"><div><b>${esc(p.ad)}</b> <span class="pill ${st.cls}">${esc(st.lbl)}</span>${egDayPill(st.bitis)}${ys(p).length?` · <small>${esc(ys(p).map(lab).join(', '))}</small>`:''}<br><small>${st.bitis?'Bitiş: '+fmtD(st.bitis):esc(st.not||'Eğitim kaydı yok')}</small></div><button data-beged="${p.tc}" style="padding:4px 9px;font-size:.78rem">Düzenle</button></div>`).join('')}${egTotWr>egTop.length?`<small style="cursor:pointer;text-decoration:underline" data-eglist="uyari">+ ${egTotWr-egTop.length} kişi daha — tümünü Eğitim Takip'te gör</small>`:''}</div>`:'';
 $('#bacw').innerHTML=acWarns.length?`<div class="dkwarn" style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b style="color:#dc2626">⚠ Acil Durum Ekibi Değişiklik Uyarıları (${acWarns.length})</b><button data-aclist="1" style="padding:4px 10px;font-size:.8rem">Tüm ekipleri gör</button></div>${acWarns.map(([aid,x])=>{const [,msg]=acStatus(x);return `<div class="row" style="margin:0 0 6px;padding:8px 10px"><div><b>${esc(x.ad)}</b> <span class="pill g">${esc(x.ekip)}</span> · <small><b>${esc(lab(x.yer))}</b></small><br><small class="wr"><b>${esc(msg)}</b> — yerine yeni üye atanmalı</small></div><button class="p" data-acgo="${esc(x.yer)}" style="padding:5px 10px;font-size:.8rem">Yerleşkeye git</button></div>`}).join('')}</div>`:'';
 const pr=x=>it.includes(x.yer)?0:1;$('#bl').innerHTML=due.sort((a,b)=>pr(a[1])-pr(b[1])||a[1].tarih.localeCompare(b[1].tarih)).map(([id,x])=>`<label class="row"><input type="checkbox" data-i="${id}"><div>${esc(x.baslik)}<br><small class="${x.tarih<t?'wr':''}">${x.yer?esc(lab(x.yer))+' · ':''}${x.tarih<t?'Gecikti, '+fd(x.tarih):'Bugün'}</small></div></label>`).join('')||'<p><small>Bekleyen iş yok.</small></p>';
 $('#be').innerHTML=eo.map(([id,x])=>`<div class="row" data-ev="${id}" style="cursor:pointer"><div>${esc(x.baslik)}<br><small class="${['imza','tarama','ust'].includes(x.durum)?'wr':''}">${DL[DN.indexOf(x.durum)]} · ${gun(x)} gündür açık${x.durum=='imza'&&x.imza.some(m=>m.d=='bekliyor')?' · Bekleyen imza: '+x.imza.filter(m=>m.d=='bekliyor').map(m=>esc(m.ad)).join(', '):''}${hxl(x).length?' · '+hxl(x).length+' kişinin imzası eksik':''}</small></div></div>`).join('')||'<p><small>Açık evrak yok.</small></p>'}
@@ -672,7 +790,7 @@ return `<div class="prow erow" data-ev="${id}" style="cursor:pointer"><div><b>${
 const evFill=()=>{const x=EV[evOpen];if(!x){$('#evg').close();return}$('#evg').innerHTML=`<div class="ph" style="margin:0 0 8px"><h2>Evrak kartı</h2><button data-cl="evg">Kapat</button></div>`+ecard(evOpen,x)};
 const evShow=e=>{const r=e.target.closest('[data-ev]');if(r){evOpen=r.dataset.ev;evFill();$('#evg').showModal()}};
 $('#el').onclick=evShow;$('#be').onclick=evShow;
-const gd=()=>({u:localStorage.getItem('gsUrl'),t:localStorage.getItem('gsTok')}),msg=m=>$('#pv').innerHTML=`<div class="pv">${m}</div>`;
+const gd=()=>({u:localStorage.getItem('gsUrl'),t:localStorage.getItem('gsTok')}),msg=m=>pvMsg(m,6000);
 const kucult=async f=>{if(!f.type.startsWith('image/'))return f;const b=await createImageBitmap(f),r=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*r);c.height=Math.round(b.height*r);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.8))};
 const b64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(b)});
 const post=async o=>{const {u,t}=gd();if(!u||!t)throw new Error('Önce Ayarlar bölümünde Drive bağlantısını girin.');const ac=new AbortController(),tz=setTimeout(()=>ac.abort(),180000);let r;
@@ -726,7 +844,7 @@ return `<div class="box"><div class="acgh"><div><b>${esc(lab(yk))}</b> <small>($
 $('#aclq').oninput=renderAcList;$('#aclek').onchange=renderAcList;$('#aclwr').onchange=renderAcList;
 $('#aclb').onclick=e=>{const d=e.target.dataset||{};if(d.acgo){$('#aclg').close();goTab('y');det(d.acgo);dk='a';renderD()}if(d.acled){acOpen(d.acled)}};
 $('#aclex').onclick=()=>{if(typeof XLSX=='undefined')return alert('Excel kütüphanesi yüklenemedi');const rows=Object.values(AC).sort((a,b)=>tr(lab(a.yer),lab(b.yer))||AC_EKIPLER.indexOf(a.ekip)-AC_EKIPLER.indexOf(b.ekip)||tr(a.ad,b.ad)).map(x=>{const [,msg]=acStatus(x),p=P[x.tc];return {'Yerleşke':lab(x.yer),'Ekip':x.ekip,'Ad Soyad':x.ad,'Görev':p?.fiiliGorev||p?.meslek||x.gorev||'','Telefon':empTel(p),'Sertifika Tarihi':fmtD(x.sertifikaTarih),'Not':x.not||'','Durum':msg}});if(!rows.length)return alert('Dışa aktarılacak acil durum ekibi kaydı yok.');const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(rows),'Acil Durum Ekipleri');XLSX.writeFile(w,'Acil_Durum_Ekipleri_'+iso(new Date())+'.xlsx')};
-document.addEventListener('click',e=>{const el=e.target.closest('[data-aclist],[data-acgo],[data-eglist]');if(!el)return;if(el.dataset.aclist!=null){renderAcList();$('#aclg').showModal()}else if(el.dataset.eglist!=null){renderEgList();$('#eglg').showModal()}else if(el.dataset.acgo&&!el.closest('#aclb')){goTab('y');det(el.dataset.acgo);dk='a';renderD()}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-aclist],[data-acgo],[data-eglist],[data-beged]');if(!el)return;if(el.dataset.aclist!=null){renderAcList();$('#aclg').showModal()}else if(el.dataset.beged){egOpen({tc:el.dataset.beged})}else if(el.dataset.eglist!=null){const f=el.dataset.eglist;if($('#eglg').open)$('#eglg').close();goTab('p');setPMode('eg',f&&f!='1'?f:'uyari');scrollTo({top:0,behavior:'smooth'})}else if(el.dataset.acgo&&!el.closest('#aclb')){goTab('y');det(el.dataset.acgo);dk='a';renderD()}});
 const eqNext=e=>{if(!e?.son||!(+e.periyot))return '';return am(e.son,+e.periyot)};
 const eqDurum=e=>{const nx=eqNext(e),t=iso(new Date());if(!nx)return ['g','Tarih yok',nx];if(nx<t)return ['w','Kontrolü geçti',nx];if(addD(nx,-30)<=t)return ['w','Yaklaşıyor',nx];return ['ok','Güncel',nx]};
 function eqOpen(id,defYer=''){eqid=id;const x=EQ[id]||{};$('#eq_yer').innerHTML='<option value="">Yerleşke seç</option>'+yopt();$('#eq_yer').value=x.yer||defYer||cur||'';$('#eq_ad').value=x.ad||'';$('#eq_adet').value=x.adet??1;$('#eq_son').value=x.son||'';$('#eq_per').value=x.periyot??12;$('#eq_not').value=x.not||'';$('#eqmt').textContent=id?'Ekipmanı Düzenle':'Ekipman Ekle';$('#eqx').style.display=id?'':'none';$('#eqg').showModal()}
