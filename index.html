@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v41</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v42</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#eef3fa;--sf:#fff;--fg:#14213d;--mu:#5b6b85;--ln:#dbe4f1;--ac:#2f6bd8;--as:#e3edfc;--on:#fff;--wr:#b45f06;--ws:#fdf0d9;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 2px #1c2b4d14,0 4px 14px #1c2b4d12;--rd:14px}
@@ -96,6 +96,12 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 .pbulk select,.pbulk button{padding:6px 10px;font-size:.84rem}
 .egtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.egtabs button{padding:5px 11px;font-size:.8rem;border-radius:999px;box-shadow:none}.egtabs button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}.egtabs button.wrbtn{border-color:#e5a93c88;background:var(--ws);color:var(--wr)}.egtabs button.wrbtn.on{background:var(--wr);color:#fff;border-color:var(--wr)}
 .egwarnbox{border:1px solid #e5a93c88;border-left:4px solid var(--wr);background:var(--ws);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.pill.r{background:#fee2e2;color:#b91c1c}
+@media(prefers-color-scheme:dark){.pill.r{background:#450a0a;color:#fca5a5}}
+#eqlg{width:min(920px,96vw)}#eqg{width:min(680px,96vw)}#eqrg{width:min(520px,94vw)}
+.eqhist{margin-top:6px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);max-height:140px;overflow:auto;font-size:.82rem}
+.eqhist>div{padding:4px 0;border-bottom:1px solid var(--ln)}.eqhist>div:last-child{border-bottom:0;padding-bottom:0}
+
 
 .ydgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
 .ydtile{padding:13px 14px;border-radius:14px;background:var(--sf);border:2px solid var(--ln);box-shadow:var(--sh);cursor:pointer;transition:border-color .15s,background .15s,transform .12s}
@@ -115,7 +121,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <header><b class="logo"><i></i>İSG Takip</b><span class="bar"><button id="gs">Ayarlar</button><button id="u" title="Çıkış"></button></span></header>
 <main>
 <div id="pv"></div>
-<section id="t-b"><div class="ph"><div><h2 id="bd"></h2><p>Bugünün programı ve bekleyen işler</p></div></div><div id="bp"></div><div class="sg" id="bs"></div><div id="bacw"></div><div id="begw"></div>
+<section id="t-b"><div class="ph"><div><h2 id="bd"></h2><p>Bugünün programı ve bekleyen işler</p></div></div><div id="bp"></div><div class="sg" id="bs"></div><div id="bacw"></div><div id="begw"></div><div id="beqw"></div>
 <form id="if" class="bar"><input id="ib" placeholder="Yeni iş ekle" style="flex:1;min-width:160px"><select id="iy"></select><input type="date" id="idt"><button class="p">Ekle</button></form><div id="bl"></div><div id="bdue"></div><h2 style="margin-top:24px">Evrak ve imza takibi</h2><div id="be"></div></section>
 <section id="t-h" hidden><div class="bar"><button id="wp">◀</button><b id="wt"></b><button id="wn">▶</button><button id="wc">Geçen haftayı kopyala</button></div><div id="wxs" class="box"></div><div id="ws"></div><div class="wk" id="wg"></div></section>
 <section id="t-f" hidden><div class="ph"><div><h2>Saha</h2><div id="zpc" class="bar" style="padding:4px 0 0"></div></div><button class="p" id="zadd">＋ Tespit ekle</button></div>
@@ -266,15 +272,43 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <dialog id="eqg"><div class="ph" style="margin:0 0 8px"><h2 id="eqmt">Ekipman Ekle</h2><button type="button" data-cl="eqg">Kapat</button></div>
 <form id="eqf">
 <div class="kzg2">
-<label class="fld"><span>Yerleşke</span><select id="eq_yer" required></select></label>
-<label class="fld"><span>Ekipman Adı / Türü *</span><input id="eq_ad" placeholder="Örn: Yangın tüpü, Kompresör, Jeneratör" required></label>
+<label class="fld"><span>Yerleşke *</span><select id="eq_yer" required></select></label>
+<label class="fld"><span>Kategori</span><select id="eq_kat"><option>Yangın &amp; Acil Durum</option><option>Elektrik &amp; Topraklama</option><option>Basınçlı Kap &amp; Tesisat</option><option>Kaldırma &amp; İletme</option><option>Makine &amp; Tezgah</option><option>Diğer</option></select></label>
+<label class="fld" style="grid-column:1/-1"><span>Ekipman Adı / Periyodik Kontrol Türü *</span><input id="eq_ad" list="eqdl" placeholder="Listeden seçin veya yeni ekipman adı yazın" required><datalist id="eqdl"></datalist></label>
 <label class="fld"><span>Adet</span><input type="number" id="eq_adet" min="1" value="1"></label>
-<label class="fld"><span>Son Kontrol / Bakım Tarihi</span><input type="date" id="eq_son"></label>
 <label class="fld"><span>Periyot (Ay)</span><input type="number" id="eq_per" min="0" value="12" placeholder="Örn: 6 veya 12"></label>
+<label class="fld"><span>Son Kontrol / Bakım Tarihi</span><input type="date" id="eq_son"></label>
+<label class="fld"><span>Kontrol Sonucu</span><select id="eq_snc"><option value="Uygun">Uygun</option><option value="Şartlı Uygun">Şartlı Uygun</option><option value="Uygunsuz">Uygunsuz</option><option value="Bekliyor">Henüz yapılmadı</option></select></label>
+<label class="fld"><span>Kontrol / Bakım Firması</span><input id="eq_frm" placeholder="Örn: Akredite kuruluş / yetkili servis"></label>
+<label class="fld"><span>Rapor / Seri No</span><input id="eq_rap" placeholder="Rapor no veya seri no"></label>
 </div>
-<label class="fld"><span>Not / Seri No / Konum</span><textarea id="eq_not" rows="2" placeholder="İsteğe bağlı açıklama"></textarea></label>
+<small id="eq_nxp"></small>
+<label class="fld"><span>Not / Konum / Açıklama</span><textarea id="eq_not" rows="2" placeholder="İsteğe bağlı konum veya bakım notu"></textarea></label>
+<div id="eq_histw"></div>
 <div class="bar"><button class="p">Kaydet</button><button type="button" id="eqx" style="color:#dc2626;border-color:#dc262666">Sil</button><button type="button" data-cl="eqg">Vazgeç</button></div>
 </form></dialog>
+<dialog id="eqrg"><div class="ph" style="margin:0 0 8px"><h2 id="eqrmt">Kontrolü Yenile</h2><button type="button" data-cl="eqrg">Kapat</button></div>
+<form id="eqrf">
+<small id="eqrsub"></small>
+<div class="kzg2">
+<label class="fld"><span>Yeni Kontrol Tarihi *</span><input type="date" id="eqr_tar" required></label>
+<label class="fld"><span>Sonuç *</span><select id="eqr_snc"><option value="Uygun">Uygun</option><option value="Şartlı Uygun">Şartlı Uygun</option><option value="Uygunsuz">Uygunsuz</option></select></label>
+<label class="fld"><span>Kontrol Firması</span><input id="eqr_frm" placeholder="Firma / servis adı"></label>
+<label class="fld"><span>Rapor / Seri No</span><input id="eqr_rap" placeholder="Yeni rapor no"></label>
+</div>
+<label class="fld"><span>Not (isteğe bağlı)</span><input id="eqr_not" placeholder="Yapılan işlem veya tespit"></label>
+<div class="bar"><button class="p">Kontrolü Kaydet</button><button type="button" data-cl="eqrg">Vazgeç</button></div>
+</form></dialog>
+<dialog id="eqlg"><div class="ph" style="margin:0 0 8px"><div><h2>Ekipman &amp; Periyodik Kontroller (Tüm Yerleşkeler)</h2><small id="eqlsub"></small></div>
+<span class="bar"><button type="button" class="p" id="eqladd">＋ Ekipman Ekle</button><label class="b" style="padding:7px 11px;font-size:.84rem">↑ Excel Yükle<input type="file" id="feq" accept=".xlsx,.xls" hidden></label><button type="button" id="eqltpl" style="padding:7px 11px;font-size:.84rem">↓ Taslak</button><button type="button" id="eqlex" style="padding:7px 11px;font-size:.84rem">↓ Excel</button><button type="button" data-cl="eqlg">Kapat</button></span></div>
+<div id="eqlchips" class="egtabs"></div>
+<div class="pbar"><div class="row1">
+<input type="search" id="eqlq" placeholder="Ekipman, yerleşke, firma, rapor/seri no ara…" style="flex:1;min-width:170px">
+<select id="eqly" style="max-width:210px"></select>
+<select id="eqlk"><option value="">Tüm kategoriler</option><option>Yangın &amp; Acil Durum</option><option>Elektrik &amp; Topraklama</option><option>Basınçlı Kap &amp; Tesisat</option><option>Kaldırma &amp; İletme</option><option>Makine &amp; Tezgah</option><option>Diğer</option></select>
+<select id="eqls"><option value="durum">Duruma göre (acil önce)</option><option value="sonraki">Sonraki kontrol (yakın önce)</option><option value="yer">Yerleşkeye göre</option><option value="ad">Ekipman A-Z</option></select>
+</div></div>
+<div id="eqlb" style="max-height:56vh;overflow:auto"></div></dialog>
 <dialog id="acg"><div class="ph" style="margin:0 0 8px"><h2 id="acmt">Acil Durum Ekibi Üyesi Ekle</h2><button type="button" data-cl="acg">Kapat</button></div>
 <form id="acf">
 <div class="kzg2">
@@ -699,7 +733,7 @@ onSnapshot(collection(db,'users',uid,'defter'),s=>{DF={};s.forEach(d=>DF[d.id]=d
 onSnapshot(collection(db,'users',uid,'ayarlar'),s=>{s.forEach(d=>{if(d.id=='etiketler')ET_DOC=d.data();if(d.id=='kurum'){KR_DOC=d.data();$('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh}});zetRender();renderB();renderD();if($('#eglg').open)renderEgList();if(pMode=='eg')renderPEg()});
 onSnapshot(collection(db,'users',uid,'kazalar'),s=>{KZ={};s.forEach(d=>KZ[d.id]=d.data());renderK();renderD()});
 onSnapshot(collection(db,'users',uid,'ramakkala'),s=>{RK={};s.forEach(d=>RK[d.id]=d.data());renderK()});
-onSnapshot(collection(db,'users',uid,'ekipmanlar'),s=>{EQ={};s.forEach(d=>EQ[d.id]=d.data());renderD()});
+onSnapshot(collection(db,'users',uid,'ekipmanlar'),s=>{EQ={};s.forEach(d=>EQ[d.id]=d.data());renderD();renderB();if($('#eqlg').open)renderEqList()});
 onSnapshot(collection(db,'users',uid,'acildurum'),s=>{AC={};s.forEach(d=>AC[d.id]=d.data());renderD();renderB();if($('#aclg').open)renderAcList()});
 setTimeout(()=>{renderQ();checkKzTpl();if(navigator.onLine)qFlush()},2500)});
 const iso=d=>d.toLocaleDateString('sv'),addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},mon=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
@@ -718,7 +752,10 @@ function renderB(){renderD();const ub=Object.values(BU).filter(isAcik).length,eo
 $('#bd').textContent=`${GN[(new Date().getDay()+6)%7]}, ${fd(t)}.${t.slice(0,4)}`;
 $('#bp').innerHTML=it.length?it.map(x=>`<span class="chip">${esc(lab(x))}</span>`).join(''):'<small>Bugün için program yok. Hafta sekmesinden ekleyin.</small>';
 const acAll=Object.entries(AC),acWarns=acAll.filter(([,x])=>acStatus(x)[0]=='w');
-$('#bs').innerHTML=`<div class="sy${od?' wr':''}"><b>${od}</b><small>geciken iş</small></div><div class="sy"><b>${due.length}</b><small>yapılacak iş</small></div><div class="sy${bn?' wr':''}"><b>${bn}</b><small>yerleşkesi bilinmeyen çalışan</small></div><div class="sy${eo.length?' wr':''}"><b>${eo.length}</b><small>açık evrak</small></div><div class="sy${ub?' wr':''}"><b>${ub}</b><small>açık uygunsuzluk</small></div><div class="sy tl${acWarns.length?' wr':''}" data-aclist="1" title="Tüm yerleşkelerin acil durum ekiplerini gör"><b>${acAll.length}</b><small>acil durum ekibi${acWarns.length?' · '+acWarns.length+' uyarı!':' · tümünü gör'}</small></div>${(()=>{const ap=act(),rows=ap.map(p=>({p,st:egStatus(p)})),okN=rows.filter(r=>r.st.code=='ok').length,dolN=rows.filter(r=>r.st.code=='doldu').length,yakN=rows.filter(r=>r.st.code=='yak').length,yokN=rows.filter(r=>r.st.code=='yok').length,eksN=rows.filter(r=>r.st.code=='eksik').length,wrN=ap.length-okN;const sub=dolN||yakN?`${dolN?dolN+' doldu':''}${dolN&&yakN?' · ':''}${yakN?yakN+' yaklaşıyor':''}`:(wrN?`${wrN} eksik/katılmadı`:'tümü güncel');return `<div class="sy tl${wrN?' wr':''}" data-eglist="${dolN||yakN?'yakgec':'uyari'}" title="Personel → Eğitim Takip ekranını aç"><b>${okN}/${ap.length}</b><small>İSG eğitimi · ${sub}</small></div>`})()}`;
+$('#bs').innerHTML=`<div class="sy${od?' wr':''}"><b>${od}</b><small>geciken iş</small></div><div class="sy"><b>${due.length}</b><small>yapılacak iş</small></div><div class="sy${bn?' wr':''}"><b>${bn}</b><small>yerleşkesi bilinmeyen çalışan</small></div><div class="sy${eo.length?' wr':''}"><b>${eo.length}</b><small>açık evrak</small></div><div class="sy${ub?' wr':''}"><b>${ub}</b><small>açık uygunsuzluk</small></div><div class="sy tl${acWarns.length?' wr':''}" data-aclist="1" title="Tüm yerleşkelerin acil durum ekiplerini gör"><b>${acAll.length}</b><small>acil durum ekibi${acWarns.length?' · '+acWarns.length+' uyarı!':' · tümünü gör'}</small></div>${(()=>{const ap=act(),rows=ap.map(p=>({p,st:egStatus(p)})),okN=rows.filter(r=>r.st.code=='ok').length,dolN=rows.filter(r=>r.st.code=='doldu').length,yakN=rows.filter(r=>r.st.code=='yak').length,yokN=rows.filter(r=>r.st.code=='yok').length,eksN=rows.filter(r=>r.st.code=='eksik').length,wrN=ap.length-okN;const sub=dolN||yakN?`${dolN?dolN+' doldu':''}${dolN&&yakN?' · ':''}${yakN?yakN+' yaklaşıyor':''}`:(wrN?`${wrN} eksik/katılmadı`:'tümü güncel');return `<div class="sy tl${wrN?' wr':''}" data-eglist="${dolN||yakN?'yakgec':'uyari'}" title="Personel → Eğitim Takip ekranını aç"><b>${okN}/${ap.length}</b><small>İSG eğitimi · ${sub}</small></div>`})()}${(()=>{const eqAll=Object.entries(EQ),eqSts=eqAll.map(([,x])=>eqDurum(x)),uN=eqSts.filter(s=>s.code=='uygunsuz').length,gN=eqSts.filter(s=>s.code=='gecti').length,yN=eqSts.filter(s=>s.code=='yak').length,sN=eqSts.filter(s=>s.code=='sartli').length,wN=uN+gN+yN+sN;const sub=uN?`${uN} uygunsuz`+(gN+yN?` · ${gN+yN} süreli`:''):(gN||yN?`${gN?gN+' geçti':''}${gN&&yN?' · ':''}${yN?yN+' yaklaşıyor':''}`:(sN?`${sN} şartlı uygun`:(eqAll.length?'tümü güncel':'ekipman ekle')));return `<div class="sy tl${wN?' wr':''}" data-eqlist="${wN?'uyari':'hepsi'}" title="Tüm yerleşkelerin ekipman ve periyodik kontrollerini gör"><b>${eqAll.length}</b><small>ekipman &amp; kontrol · ${sub}</small></div>`})()}`;
+const eqAllR=Object.entries(EQ).map(([qid,x])=>({id:qid,x,st:eqDurum(x)})),eqUy=eqAllR.filter(r=>r.st.code=='uygunsuz'),eqGc=eqAllR.filter(r=>r.st.code=='gecti'),eqYk=eqAllR.filter(r=>r.st.code=='yak'),eqSr=eqAllR.filter(r=>r.st.code=='sartli'),eqWrAll=[...eqUy,...eqGc,...eqYk,...eqSr];
+const eqTop=eqWrAll.sort((a,b)=>{const o={uygunsuz:0,gecti:1,yak:2,sartli:3};return (o[a.st.code]-o[b.st.code])||(a.st.nx||'9999-99-99').localeCompare(b.st.nx||'9999-99-99')||tr(a.x.ad||'',b.x.ad||'')}).slice(0,5);
+$('#beqw').innerHTML=eqWrAll.length?`<div class="${eqUy.length||eqGc.length?'dkwarn':'egwarnbox'}" style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b style="color:${eqUy.length||eqGc.length?'#dc2626':'var(--wr)'}">⚠ Periyodik Kontrol / Ekipman Uyarıları (${eqWrAll.length})</b><div class="bar" style="padding:0;gap:5px">${eqUy.length?`<button data-eqlist="uygunsuz" style="padding:3px 9px;font-size:.78rem">Uygunsuz: ${eqUy.length}</button>`:''}${eqGc.length?`<button data-eqlist="gecti" style="padding:3px 9px;font-size:.78rem">Süresi geçen: ${eqGc.length}</button>`:''}${eqYk.length?`<button data-eqlist="yak" style="padding:3px 9px;font-size:.78rem">≤30 gün kalan: ${eqYk.length}</button>`:''}${eqSr.length?`<button data-eqlist="sartli" style="padding:3px 9px;font-size:.78rem">Şartlı uygun: ${eqSr.length}</button>`:''}<button class="p" data-eqlist="uyari" style="padding:4px 10px;font-size:.8rem">Tüm Ekipmanları Aç</button></div></div>${eqTop.map(({id:qid,x,st})=>`<div class="row" style="margin:0 0 6px;padding:7px 10px"><div><b>${esc(x.ad)}</b> <span class="pill g">${x.adet||1} adet</span> <span class="pill ${st.cls}">${esc(st.lbl)}</span>${eqDayPill(st.days)} · <small><b>${esc(lab(x.yer))}</b></small><br><small>${st.nx?'Sonraki kontrol: '+fmtD(st.nx):'Tarih girilmemiş'}${x.firma?' · '+esc(x.firma):''}${x.raporNo?' · Rapor: '+esc(x.raporNo):''}</small></div><span class="zact"><button class="p" data-eqren="${qid}" style="padding:4px 9px;font-size:.78rem">✓ Yenile</button><button data-eqedg="${qid}" style="padding:4px 9px;font-size:.78rem">Düzenle</button></span></div>`).join('')}${eqWrAll.length>eqTop.length?`<small style="cursor:pointer;text-decoration:underline" data-eqlist="uyari">+ ${eqWrAll.length-eqTop.length} ekipman daha — tümünü gör</small>`:''}</div>`:'';
 const egAllR=act().map(p=>({p,st:egStatus(p)})),egDol=egAllR.filter(r=>r.st.code=='doldu'),egYak=egAllR.filter(r=>r.st.code=='yak'),egYok=egAllR.filter(r=>r.st.code=='yok'),egEks=egAllR.filter(r=>r.st.code=='eksik'),egTotWr=egDol.length+egYak.length+egYok.length+egEks.length;
 const egTop=[...egDol,...egYak,...egEks,...egYok].sort((a,b)=>{const o={doldu:0,yak:1,eksik:2,yok:3};return (o[a.st.code]-o[b.st.code])||(a.st.bitis||'9999-99-99').localeCompare(b.st.bitis||'9999-99-99')||tr(a.p.ad,b.p.ad)}).slice(0,5);
 $('#begw').innerHTML=egTotWr?`<div class="egwarnbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b class="wr">⚠ İSG Eğitim Uyarıları (${egTotWr})</b><div class="bar" style="padding:0;gap:5px">${egDol.length?`<button data-eglist="yakgec" style="padding:3px 9px;font-size:.78rem">Süresi dolan: ${egDol.length}</button>`:''}${egYak.length?`<button data-eglist="yakgec" style="padding:3px 9px;font-size:.78rem">≤30 gün kalan: ${egYak.length}</button>`:''}${egYok.length?`<button data-eglist="yok" style="padding:3px 9px;font-size:.78rem">Katılmayan/Yok: ${egYok.length}</button>`:''}${egEks.length?`<button data-eglist="eksik" style="padding:3px 9px;font-size:.78rem">Eksik evrak: ${egEks.length}</button>`:''}<button class="p" data-eglist="uyari" style="padding:4px 10px;font-size:.8rem">Eğitim Takibini Aç</button></div></div>${egTop.map(({p,st})=>`<div class="row" style="margin:0 0 6px;padding:7px 10px"><div><b>${esc(p.ad)}</b> <span class="pill ${st.cls}">${esc(st.lbl)}</span>${egDayPill(st.bitis)}${ys(p).length?` · <small>${esc(ys(p).map(lab).join(', '))}</small>`:''}<br><small>${st.bitis?'Bitiş: '+fmtD(st.bitis):esc(st.not||'Eğitim kaydı yok')}</small></div><button data-beged="${p.tc}" style="padding:4px 9px;font-size:.78rem">Düzenle</button></div>`).join('')}${egTotWr>egTop.length?`<small style="cursor:pointer;text-decoration:underline" data-eglist="uyari">+ ${egTotWr-egTop.length} kişi daha — tümünü Eğitim Takip'te gör</small>`:''}</div>`:'';
@@ -844,20 +881,163 @@ return `<div class="box"><div class="acgh"><div><b>${esc(lab(yk))}</b> <small>($
 $('#aclq').oninput=renderAcList;$('#aclek').onchange=renderAcList;$('#aclwr').onchange=renderAcList;
 $('#aclb').onclick=e=>{const d=e.target.dataset||{};if(d.acgo){$('#aclg').close();goTab('y');det(d.acgo);dk='a';renderD()}if(d.acled){acOpen(d.acled)}};
 $('#aclex').onclick=()=>{if(typeof XLSX=='undefined')return alert('Excel kütüphanesi yüklenemedi');const rows=Object.values(AC).sort((a,b)=>tr(lab(a.yer),lab(b.yer))||AC_EKIPLER.indexOf(a.ekip)-AC_EKIPLER.indexOf(b.ekip)||tr(a.ad,b.ad)).map(x=>{const [,msg]=acStatus(x),p=P[x.tc];return {'Yerleşke':lab(x.yer),'Ekip':x.ekip,'Ad Soyad':x.ad,'Görev':p?.fiiliGorev||p?.meslek||x.gorev||'','Telefon':empTel(p),'Sertifika Tarihi':fmtD(x.sertifikaTarih),'Not':x.not||'','Durum':msg}});if(!rows.length)return alert('Dışa aktarılacak acil durum ekibi kaydı yok.');const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(rows),'Acil Durum Ekipleri');XLSX.writeFile(w,'Acil_Durum_Ekipleri_'+iso(new Date())+'.xlsx')};
-document.addEventListener('click',e=>{const el=e.target.closest('[data-aclist],[data-acgo],[data-eglist],[data-beged]');if(!el)return;if(el.dataset.aclist!=null){renderAcList();$('#aclg').showModal()}else if(el.dataset.beged){egOpen({tc:el.dataset.beged})}else if(el.dataset.eglist!=null){const f=el.dataset.eglist;if($('#eglg').open)$('#eglg').close();goTab('p');setPMode('eg',f&&f!='1'?f:'uyari');scrollTo({top:0,behavior:'smooth'})}else if(el.dataset.acgo&&!el.closest('#aclb')){goTab('y');det(el.dataset.acgo);dk='a';renderD()}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-aclist],[data-acgo],[data-eglist],[data-beged],[data-eqlist],[data-eqren],[data-eqedg],[data-eqgo]');if(!el)return;if(el.dataset.aclist!=null){renderAcList();$('#aclg').showModal()}else if(el.dataset.beged){egOpen({tc:el.dataset.beged})}else if(el.dataset.eqren){eqRenOpen(el.dataset.eqren)}else if(el.dataset.eqedg){eqOpen(el.dataset.eqedg)}else if(el.dataset.eqlist!=null){const f=el.dataset.eqlist;eqlSt=f&&f!='1'?f:'uyari';renderEqList();$('#eqlg').showModal()}else if(el.dataset.eqgo){if($('#eqlg').open)$('#eqlg').close();goTab('y');det(el.dataset.eqgo);dk='e';renderD()}else if(el.dataset.eglist!=null){const f=el.dataset.eglist;if($('#eglg').open)$('#eglg').close();goTab('p');setPMode('eg',f&&f!='1'?f:'uyari');scrollTo({top:0,behavior:'smooth'})}else if(el.dataset.acgo&&!el.closest('#aclb')){goTab('y');det(el.dataset.acgo);dk='a';renderD()}});
+const EQ_KATALOG=[
+  {ad:'Yangın Söndürme Tüpü',kat:'Yangın & Acil Durum',per:6},
+  {ad:'Yangın Dolabı / Hidrant Tesisatı',kat:'Yangın & Acil Durum',per:12},
+  {ad:'Yangın Algılama ve İhbar Sistemi',kat:'Yangın & Acil Durum',per:12},
+  {ad:'Acil Aydınlatma ve Yönlendirme',kat:'Yangın & Acil Durum',per:12},
+  {ad:'İlk Yardım Dolabı Kontrolü',kat:'Yangın & Acil Durum',per:6},
+  {ad:'Topraklama Ölçümü',kat:'Elektrik & Topraklama',per:12},
+  {ad:'Elektrik İç Tesisat Kontrolü',kat:'Elektrik & Topraklama',per:12},
+  {ad:'Paratoner / Yıldırımdan Korunma',kat:'Elektrik & Topraklama',per:12},
+  {ad:'Jeneratör Periyodik Kontrol / Bakım',kat:'Elektrik & Topraklama',per:6},
+  {ad:'Kompresör / Hava Tankı',kat:'Basınçlı Kap & Tesisat',per:12},
+  {ad:'Hidrofor / Genleşme Tankı',kat:'Basınçlı Kap & Tesisat',per:12},
+  {ad:'Kazan / Isıtma Tesisatı',kat:'Basınçlı Kap & Tesisat',per:12},
+  {ad:'Otoklav / Buhar Kazanı',kat:'Basınçlı Kap & Tesisat',per:12},
+  {ad:'Havalandırma ve Klima Tesisatı',kat:'Basınçlı Kap & Tesisat',per:12},
+  {ad:'Kaldırma / İletme Ekipmanı (Caraskal, Vinç, Transpalet)',kat:'Kaldırma & İletme',per:12},
+  {ad:'Forklift / İş Makinesi',kat:'Kaldırma & İletme',per:12},
+  {ad:'Asansör / Yük Asansörü',kat:'Kaldırma & İletme',per:12},
+  {ad:'Kesimhane / Mezbaha Makine & Tezgahları',kat:'Makine & Tezgah',per:12},
+  {ad:'Soğuk Hava Deposu / Chiller',kat:'Makine & Tezgah',per:6}
+];
+const EQ_KATS=['Yangın & Acil Durum','Elektrik & Topraklama','Basınçlı Kap & Tesisat','Kaldırma & İletme','Makine & Tezgah','Diğer'];
+$('#eqdl').innerHTML=EQ_KATALOG.map(x=>`<option value="${esc(x.ad)}">`).join('');
+let eqrid='',eqlSt='uyari',ydEqKat='';
 const eqNext=e=>{if(!e?.son||!(+e.periyot))return '';return am(e.son,+e.periyot)};
-const eqDurum=e=>{const nx=eqNext(e),t=iso(new Date());if(!nx)return ['g','Tarih yok',nx];if(nx<t)return ['w','Kontrolü geçti',nx];if(addD(nx,-30)<=t)return ['w','Yaklaşıyor',nx];return ['ok','Güncel',nx]};
-function eqOpen(id,defYer=''){eqid=id;const x=EQ[id]||{};$('#eq_yer').innerHTML='<option value="">Yerleşke seç</option>'+yopt();$('#eq_yer').value=x.yer||defYer||cur||'';$('#eq_ad').value=x.ad||'';$('#eq_adet').value=x.adet??1;$('#eq_son').value=x.son||'';$('#eq_per').value=x.periyot??12;$('#eq_not').value=x.not||'';$('#eqmt').textContent=id?'Ekipmanı Düzenle':'Ekipman Ekle';$('#eqx').style.display=id?'':'none';$('#eqg').showModal()}
-$('#eqx').onclick=()=>{if(eqid&&confirm('Ekipman silinsin mi?')){deleteDoc(doc(db,'users',uid,'ekipmanlar',eqid)).catch(e=>alert(e.message));$('#eqg').close();tst('Ekipman silindi')}};
-$('#eqf').onsubmit=e=>{e.preventDefault();const ad=$('#eq_ad').value.trim(),yer=$('#eq_yer').value;if(!ad||!yer)return alert('Yerleşke ve ekipman adı gerekli.');const id=eqid||'eq'+Date.now(),old=EQ[id]||{};setDoc(doc(db,'users',uid,'ekipmanlar',id),{yer,ad,adet:+$('#eq_adet').value||1,son:$('#eq_son').value,periyot:+$('#eq_per').value||0,not:$('#eq_not').value.trim(),olusturma:old.olusturma||new Date().toISOString()},{merge:true}).catch(x=>alert(x.message));$('#eqg').close();tst('Ekipman kaydedildi ✓')};
-function det(id){cur=id;dk='p';ydSahaF='all';$('#yd').hidden=!id;$('#yl').hidden=!!id;$('#yn').parentElement.hidden=!!id;$('#yg').close();renderD()}
+function eqDurum(e){
+  const nx=eqNext(e),t=iso(new Date()),days=nx?egDaysLeft(nx):null,snc=e?.sonuc||'';
+  if(snc=='Uygunsuz')return {code:'uygunsuz',cls:'r',lbl:'Uygunsuz',nx,days,warn:true};
+  if(!nx)return {code:'tarihsiz',cls:'g',lbl:'Tarih yok',nx:'',days:null,warn:false};
+  if(nx<t)return {code:'gecti',cls:'r',lbl:'Süresi geçti',nx,days,warn:true};
+  if(days<=30)return {code:'yak',cls:'w',lbl:'Yaklaşıyor',nx,days,warn:true};
+  if(snc=='Şartlı Uygun')return {code:'sartli',cls:'w',lbl:'Şartlı uygun',nx,days,warn:true};
+  return {code:'ok',cls:'ok',lbl:'Güncel',nx,days,warn:false};
+}
+const eqDayPill=d=>{if(d==null)return '';if(d<0)return ` <span class="pill r">${-d} gün geçti</span>`;if(d==0)return ' <span class="pill r">Bugün son gün</span>';if(d<=30)return ` <span class="pill w">${d} gün kaldı</span>`;return ''};
+const eqNextPreview=()=>{const s=$('#eq_son').value,p=+$('#eq_per').value||0,nx=s&&p?am(s,p):'';$('#eq_nxp').innerHTML=nx?`Sonraki kontrol tarihi: <b>${fmtD(nx)}</b>`:'Son kontrol tarihi ve periyot girildiğinde sonraki kontrol otomatik hesaplanır.'};
+$('#eq_son').onchange=eqNextPreview;$('#eq_per').oninput=eqNextPreview;
+$('#eq_ad').oninput=()=>{const hit=EQ_KATALOG.find(x=>norm(x.ad)==norm($('#eq_ad').value));if(hit){$('#eq_kat').value=hit.kat;if(!eqid){$('#eq_per').value=hit.per;eqNextPreview()}}};
+function eqOpen(id,defYer=''){eqid=id;const x=EQ[id]||{};
+  $('#eq_yer').innerHTML='<option value="">Yerleşke seç</option>'+yopt();
+  $('#eq_yer').value=x.yer||defYer||cur||'';
+  $('#eq_kat').value=x.kategori||'Yangın & Acil Durum';
+  $('#eq_ad').value=x.ad||'';
+  $('#eq_adet').value=x.adet??1;
+  $('#eq_son').value=x.son||'';
+  $('#eq_per').value=x.periyot??12;
+  $('#eq_snc').value=x.sonuc||(x.son?'Uygun':'Bekliyor');
+  $('#eq_frm').value=x.firma||'';
+  $('#eq_rap').value=x.raporNo||'';
+  $('#eq_not').value=x.not||'';
+  eqNextPreview();
+  const hist=(x.gecmis||[]).slice().reverse();
+  $('#eq_histw').innerHTML=hist.length?`<div class="bt" style="margin:4px 0 2px">Kontrol Geçmişi (${hist.length})</div><div class="eqhist">${hist.map(g=>`<div><b>${fmtD(g.tarih)||'-'}</b> · <span class="pill ${g.sonuc=='Uygun'?'ok':g.sonuc=='Uygunsuz'?'r':'w'}" style="font-size:.72rem;padding:1px 7px">${esc(g.sonuc||'Uygun')}</span>${g.firma?' · '+esc(g.firma):''}${g.raporNo?' · Rapor: '+esc(g.raporNo):''}${g.not?'<br><small>'+esc(g.not)+'</small>':''}</div>`).join('')}</div>`:'';
+  $('#eqmt').textContent=id?'Ekipmanı Düzenle':'Ekipman / Periyodik Kontrol Ekle';
+  $('#eqx').style.display=id?'':'none';
+  $('#eqg').showModal();
+}
+$('#eqx').onclick=()=>{if(eqid&&confirm('Ekipman kaydı silinsin mi?')){deleteDoc(doc(db,'users',uid,'ekipmanlar',eqid)).catch(e=>alert(e.message));$('#eqg').close();tst('Ekipman silindi')}};
+$('#eqf').onsubmit=e=>{e.preventDefault();const ad=$('#eq_ad').value.trim(),yer=$('#eq_yer').value;if(!ad||!yer)return alert('Yerleşke ve ekipman adı gerekli.');
+  const id=eqid||'eq'+Date.now(),old=EQ[id]||{},son=$('#eq_son').value,snc=$('#eq_snc').value,frm=$('#eq_frm').value.trim(),rap=$('#eq_rap').value.trim(),not=$('#eq_not').value.trim();
+  let gecmis=Array.isArray(old.gecmis)?[...old.gecmis]:[];
+  if(son&&(son!=old.son||snc!=old.sonuc||!gecmis.length)){
+    const entry={tarih:son,sonuc:snc=='Bekliyor'?'Uygun':snc,firma:frm,raporNo:rap,not};
+    const idx=gecmis.findIndex(g=>g.tarih==son);
+    if(idx>=0)gecmis[idx]=entry;else gecmis.push(entry);
+    gecmis=gecmis.sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||'')).slice(-12);
+  }
+  setDoc(doc(db,'users',uid,'ekipmanlar',id),{yer,kategori:$('#eq_kat').value||'Diğer',ad,adet:+$('#eq_adet').value||1,son,periyot:+$('#eq_per').value||0,sonuc:snc,firma:frm,raporNo:rap,not,gecmis,olusturma:old.olusturma||new Date().toISOString()},{merge:true}).catch(x=>alert(x.message));
+  $('#eqg').close();tst('Ekipman kaydedildi ✓');
+};
+function eqRenOpen(id){const x=EQ[id];if(!x)return;eqrid=id;
+  $('#eqrmt').textContent='Kontrolü Yenile — '+x.ad;
+  $('#eqrsub').innerHTML=`<b>${esc(lab(x.yer))}</b> · ${x.adet||1} adet · ${+x.periyot?x.periyot+' ayda bir':'Periyot yok'}${x.son?' · Önceki: '+fmtD(x.son):''}`;
+  $('#eqr_tar').value=iso(new Date());
+  $('#eqr_snc').value='Uygun';
+  $('#eqr_frm').value=x.firma||'';
+  $('#eqr_rap').value='';
+  $('#eqr_not').value='';
+  $('#eqrg').showModal();
+}
+$('#eqrf').onsubmit=e=>{e.preventDefault();const x=EQ[eqrid];if(!x)return;
+  const tar=$('#eqr_tar').value||iso(new Date()),snc=$('#eqr_snc').value||'Uygun',frm=$('#eqr_frm').value.trim(),rap=$('#eqr_rap').value.trim(),not=$('#eqr_not').value.trim();
+  const gecmis=Array.isArray(x.gecmis)?[...x.gecmis]:[];
+  if(x.son&&!gecmis.some(g=>g.tarih==x.son))gecmis.push({tarih:x.son,sonuc:x.sonuc||'Uygun',firma:x.firma||'',raporNo:x.raporNo||'',not:x.not||''});
+  const entry={tarih:tar,sonuc:snc,firma:frm,raporNo:rap,not};
+  const idx=gecmis.findIndex(g=>g.tarih==tar);if(idx>=0)gecmis[idx]=entry;else gecmis.push(entry);
+  gecmis.sort((a,b)=>(a.tarih||'').localeCompare(b.tarih||''));
+  setDoc(doc(db,'users',uid,'ekipmanlar',eqrid),{son:tar,sonuc:snc,firma:frm||x.firma||'',raporNo:rap||x.raporNo||'',not:not||x.not||'',gecmis:gecmis.slice(-12)},{merge:true}).catch(err=>alert(err.message));
+  $('#eqrg').close();tst('Yeni kontrol kaydedildi ✓');
+};
+function exportEqExcel(list){if(typeof XLSX=='undefined')return alert('Excel kütüphanesi yüklenemedi');
+  const src=list||Object.values(EQ);
+  if(!src.length)return alert('Dışa aktarılacak ekipman kaydı yok.');
+  const rows=src.sort((a,b)=>tr(lab(a.yer),lab(b.yer))||tr(a.kategori||'',b.kategori||'')||tr(a.ad||'',b.ad||'')).map(x=>{const st=eqDurum(x);return {'Yerleşke':lab(x.yer),'Kategori':x.kategori||'Diğer','Ekipman / Kontrol Türü':x.ad||'','Adet':x.adet||1,'Son Kontrol Tarihi':fmtD(x.son),'Periyot (Ay)':+x.periyot||0,'Sonraki Kontrol Tarihi':fmtD(st.nx),'Sonuç':x.sonuc||'','Durum':st.lbl,'Kalan / Geçen Gün':st.days!=null?st.days:'','Kontrol Firması':x.firma||'','Rapor / Seri No':x.raporNo||'','Not':x.not||''}});
+  const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(rows),'Ekipman_Kontrol');XLSX.writeFile(w,'ISG_Ekipman_Periyodik_Kontrol_'+iso(new Date())+'.xlsx');
+}
+async function eqImport(f){if(!f)return;const rows=await readXSmart(f,['yerleske','ekipman','kontrol','periyot','adet']);
+  if(!rows.length)return alert('Excel dosyasında ekipman satırı bulunamadı.');
+  const pickK=(r,...ks)=>{for(const k of Object.keys(r)){const s=trAscii(k);if(ks.some(w=>s.includes(trAscii(w))))return r[k]}return ''};
+  const yEntries=Object.entries(Y),matchY=v=>{const s=trAscii(v);if(!s)return '';const ex=yEntries.find(([,y])=>trAscii(y.ad)==s||trAscii(y.kisa)==s);if(ex)return ex[0];const inc=yEntries.find(([,y])=>trAscii(y.ad).includes(s)||s.includes(trAscii(y.ad)));return inc?inc[0]:''};
+  const parsed=[],unm=[];
+  for(const r of rows){
+    const ad=String(pickK(r,'ekipman','tur','kontrol ad')||'').trim();if(!ad)continue;
+    const yRaw=String(pickK(r,'yerleske','bolum','birim')||'').trim(),yid=matchY(yRaw);
+    if(!yid){unm.push(ad+(yRaw?' ('+yRaw+')':''));continue}
+    const katHit=EQ_KATALOG.find(x=>trAscii(x.ad)==trAscii(ad)||trAscii(ad).includes(trAscii(x.ad).split(' ')[0]));
+    const katRaw=String(pickK(r,'kategori')||'').trim(),kat=EQ_KATS.find(k=>trAscii(k)==trAscii(katRaw))||katHit?.kat||'Diğer';
+    const per=parseInt(pickK(r,'periyot'),10)||katHit?.per||12;
+    const son=findDate(pickK(r,'son kontrol','kontrol tar','tarih'));
+    const sncRaw=trAscii(pickK(r,'sonuc')),sonuc=sncRaw.includes('uygunsuz')?'Uygunsuz':sncRaw.includes('sartli')?'Şartlı Uygun':son?'Uygun':'Bekliyor';
+    parsed.push({yer:yid,kategori:kat,ad,adet:parseInt(pickK(r,'adet','sayi'),10)||1,son,periyot:per,sonuc,firma:String(pickK(r,'firma','kurulus')||'').trim(),raporNo:String(pickK(r,'rapor','seri')||'').trim(),not:String(pickK(r,'not','aciklama','konum')||'').trim(),gecmis:son?[{tarih:son,sonuc:sonuc=='Bekliyor'?'Uygun':sonuc,firma:String(pickK(r,'firma','kurulus')||'').trim(),raporNo:String(pickK(r,'rapor','seri')||'').trim(),not:''}]:[],olusturma:new Date().toISOString()});
+  }
+  if(!parsed.length)return alert('Yerleşkelerle eşleşen ekipman bulunamadı.'+(unm.length?' Eşleşmeyen örnek: '+unm.slice(0,4).join(', '):''));
+  if($('#eqlg').open)$('#eqlg').close();
+  scrollTo({top:0,behavior:'smooth'});
+  prev(`<b>Ekipman listesi yükleme önizlemesi</b><br><b>${parsed.length}</b> ekipman kaydı içeri alınacak${unm.length?` · <small>${unm.length} satır yerleşke bulunamadığı için atlandı</small>`:''}.`,
+  ()=>commit(parsed.map((rec,idx)=>b=>b.set(doc(db,'users',uid,'ekipmanlar','eq'+(Date.now()+idx)),rec))));
+}
+function renderEqList(){
+  const all=Object.entries(EQ).map(([id,x])=>({id,x,st:eqDurum(x)}));
+  const vy=$('#eqly').value;$('#eqly').innerHTML='<option value="">Tüm yerleşkeler</option>'+yopt();$('#eqly').value=vy;
+  const q=norm($('#eqlq').value),kf=$('#eqlk').value,srt=$('#eqls').value||'durum';
+  const cUy=all.filter(r=>r.st.code=='uygunsuz').length,cGc=all.filter(r=>r.st.code=='gecti').length,cYk=all.filter(r=>r.st.code=='yak').length,cSr=all.filter(r=>r.st.code=='sartli').length,cTr=all.filter(r=>r.st.code=='tarihsiz').length,cOk=all.filter(r=>r.st.code=='ok').length,cWr=cUy+cGc+cYk+cSr;
+  $('#eqlsub').textContent=`Toplam ${all.length} ekipman · ${cOk} güncel · ${cGc} süresi geçti · ${cYk} yaklaşıyor (≤30 gün)${cUy?' · '+cUy+' uygunsuz':''}${cSr?' · '+cSr+' şartlı uygun':''}${cTr?' · '+cTr+' tarihsiz':''}`;
+  const tabs=[['uyari',`Uyarılar (${cWr})`,cWr>0],['uygunsuz',`Uygunsuz (${cUy})`,cUy>0],['gecti',`Süresi Geçen (${cGc})`,cGc>0],['yak',`≤30 Gün (${cYk})`,cYk>0],['sartli',`Şartlı (${cSr})`,cSr>0],['tarihsiz',`Tarihsiz (${cTr})`,false],['ok',`Güncel (${cOk})`,false],['hepsi',`Tümü (${all.length})`,false]];
+  $('#eqlchips').innerHTML=tabs.map(([k,l,wr])=>`<button type="button" data-eqst="${k}" class="${eqlSt==k?'on ':''}${wr?'wrbtn':''}">${l}</button>`).join('');
+  const ord={uygunsuz:0,gecti:1,yak:2,sartli:3,tarihsiz:4,ok:5};
+  const vis=all.filter(({x,st})=>{
+    if(vy&&x.yer!=vy)return false;
+    if(kf&&(x.kategori||'Diğer')!=kf)return false;
+    if(eqlSt=='uyari'&&!st.warn)return false;
+    if(eqlSt!='uyari'&&eqlSt!='hepsi'&&st.code!=eqlSt)return false;
+    if(q&&!norm([x.ad,x.kategori,x.firma,x.raporNo,x.not,lab(x.yer),st.lbl].join(' ')).includes(q))return false;
+    return true;
+  }).sort((a,b)=>{
+    if(srt=='sonraki')return (a.st.nx||'9999-99-99').localeCompare(b.st.nx||'9999-99-99')||tr(a.x.ad||'',b.x.ad||'');
+    if(srt=='yer')return tr(lab(a.x.yer),lab(b.x.yer))||tr(a.x.ad||'',b.x.ad||'');
+    if(srt=='ad')return tr(a.x.ad||'',b.x.ad||'');
+    return (ord[a.st.code]-ord[b.st.code])||(a.st.nx||'9999-99-99').localeCompare(b.st.nx||'9999-99-99')||tr(lab(a.x.yer),lab(b.x.yer));
+  });
+  $('#eqlb').innerHTML=vis.map(({id,x,st})=>`<div class="row" style="margin:0 0 6px;padding:9px 11px"><div><b>${esc(x.ad)}</b> <span class="pill g">${x.adet||1} adet</span> <span class="pill ${st.cls}">${esc(st.lbl)}</span>${eqDayPill(st.days)} <span class="pill g" data-eqgo="${esc(x.yer)}" style="cursor:pointer" title="Yerleşke kartına git">${esc(lab(x.yer))}</span><br><small>${esc(x.kategori||'Diğer')} · ${x.son?'Son: '+fmtD(x.son):'Son kontrol yok'}${+x.periyot?' ('+x.periyot+' ay)':''}${st.nx?' → <b>Sonraki: '+fmtD(st.nx)+'</b>':''}${x.firma?' · '+esc(x.firma):''}${x.raporNo?' · Rapor: '+esc(x.raporNo):''}</small>${x.not?'<br><small>'+esc(x.not)+'</small>':''}</div><span class="zact"><button class="p" data-eqren="${id}">✓ Yenile</button><button data-eqedg="${id}">Düzenle</button></span></div>`).join('')||'<p><small>Bu filtrede ekipman kaydı bulunamadı.</small></p>';
+}
+$('#eqlchips').onclick=e=>{const b=e.target.closest('[data-eqst]');if(b){eqlSt=b.dataset.eqst;renderEqList()}};
+$('#eqlq').oninput=renderEqList;$('#eqly').onchange=renderEqList;$('#eqlk').onchange=renderEqList;$('#eqls').onchange=renderEqList;
+$('#eqladd').onclick=()=>eqOpen('',$('#eqly').value||'');
+$('#eqlex').onclick=()=>exportEqExcel();
+$('#eqltpl').onclick=()=>sablon('Ekipman_Periyodik_Kontrol_Taslak',['Yerleşke','Kategori','Ekipman / Kontrol Türü','Adet','Son Kontrol Tarihi','Periyot (Ay)','Sonuç','Kontrol Firması','Rapor / Seri No','Not'],['Yerleşke sütununa sistemdeki yerleşke adını yazın.','Son Kontrol Tarihi GG.AA.YYYY biçiminde olmalı.','Sonuç: Uygun, Şartlı Uygun veya Uygunsuz.','Kategori boş bırakılırsa ekipman adından otomatik belirlenir.']);
+$('#feq').onchange=e=>eqImport(e.target.files[0]).catch(x=>alert('Ekipman dosyası okunamadı: '+x.message)).finally(()=>e.target.value='');
+function det(id){cur=id;dk='p';ydSahaF='all';ydEqKat='';$('#yd').hidden=!id;$('#yl').hidden=!!id;$('#yn').parentElement.hidden=!!id;$('#yg').close();renderD()}
 function renderD(){if(!cur||!Y[cur])return;const id=cur,y=Y[cur],s=son(id),a=ago(s),t=iso(new Date()),gel=Object.keys(PR).filter(d=>d>=t&&PR[d].includes(id)).sort()[0];
 const ppl=act().filter(p=>ys(p).includes(id)).sort((p,q)=>tr(p.ad,q.ad));
 const buAll=Object.entries(BU).filter(([,x])=>x.yer==id).sort((p,q)=>(q[1].tarih||'').localeCompare(p[1].tarih||'')||bSort(p[1],q[1]));
 const buAc=buAll.filter(([,x])=>isAcik(x)),buGd=buAll.filter(([,x])=>x.durum=='giderildi');
 const kzL=Object.entries(KZ).filter(([,x])=>x.yer==id).sort((p,q)=>(q[1].tarih||'').localeCompare(p[1].tarih||''));
 const eqL=Object.entries(EQ).filter(([,x])=>x.yer==id).sort((p,q)=>tr(p[1].ad||'',q[1].ad||''));
-const eqWarn=eqL.filter(([,x])=>eqDurum(x)[0]=='w').length;
+const eqRows=eqL.map(([qid,x])=>({id:qid,x,st:eqDurum(x)})),eqWarn=eqRows.filter(r=>r.st.warn).length,eqUyN=eqRows.filter(r=>r.st.code=='uygunsuz').length;
 const acL=Object.entries(AC).filter(([,x])=>x.yer==id).sort((p,q)=>AC_EKIPLER.indexOf(p[1].ekip)-AC_EKIPLER.indexOf(q[1].ekip)||tr(p[1].ad,q[1].ad));
 const acWarn=acL.filter(([,x])=>acStatus(x)[0]=='w').length,acCov=new Set(acL.filter(([,x])=>acStatus(x)[0]=='ok').map(([,x])=>x.ekip)).size;
 const evl=Object.entries(EV).filter(([,x])=>x.yer==id&&x.durum!='tamam').sort((p,q)=>gun(q[1])-gun(p[1]));
@@ -870,7 +1050,7 @@ const tiles=[
   ['eg',`${egDone}/${ppl.length}`,'Eğitim Durumu',ppl.length?(egWarnN?`${egWarnN} eksik / süreli`:'Tümü güncel'):'Çalışan yok',egWarnN>0],
   ['s',`${buAc.length} / ${buGd.length}`,'Saha Uygunsuzluk','Açık / Giderilen',buAc.length>0],
   ['k',kzL.length,'İş Kazaları',kzL.length?kzL.reduce((sm,[,x])=>sm+(+x.kayipGun||0),0)+' kayıp gün':'Kayıt yok',kzL.length>0],
-  ['e',eqL.length,'Ekipmanlar',eqWarn?eqWarn+' kontrol uyarısı':(eqL.length?'Tümü güncel':'Henüz eklenmedi'),eqWarn>0],
+  ['e',eqL.length,'Ekipmanlar',eqUyN?eqUyN+' uygunsuz'+(eqWarn-eqUyN?` · ${eqWarn-eqUyN} süreli`:''):(eqWarn?eqWarn+' kontrol uyarısı':(eqL.length?'Tümü güncel':'Henüz eklenmedi')),eqWarn>0],
   ['a',acL.length,'Acil Durum Ekipleri',acWarn?acWarn+' değişiklik uyarısı!':(acL.length?`${acCov}/4 ekip dolu`:'Henüz atanmadı'),acWarn>0],
   ['v',evl.length,'Açık Evrak',evl.length?'İmza/tarama takibinde':'Açık evrak yok',evl.length>0],
   ['i',isl.length,'Açık İşler',isl.filter(([,x])=>x.tarih<t).length?isl.filter(([,x])=>x.tarih<t).length+' geciken':'Bekleyen işler',isl.some(([,x])=>x.tarih<t)],
@@ -883,7 +1063,8 @@ if(dk=='p'){pan=`<div class="ydph"><h3>Çalışanlar (${ppl.length})</h3><small>
 else if(dk=='eg'){pan=`<div class="ydph"><div><h3>Çalışanların Eğitim Durumu (${egDone}/${ppl.length} güncel)</h3><small>${esc(KR().teh)} · Yenileme periyodu: ${egPeriyotYil()} yıl</small></div><div class="ydbtns"><button data-eglist="1">Tüm yerleşkeler</button><button class="p" data-egadd="1">＋ Eğitim Gir</button></div></div><div class="bar" style="padding:0 0 8px">${Object.entries(egDist).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="pill g">${esc(k)}: ${v}</span>`).join('')}</div>`+(egRows.map(({p,st},idx)=>{const og=String(p.egitim||col(p.ham||{},'eğitim','egitim','öğrenim','ogrenim')||'-').trim();return `<div class="row"><span class="av">${idx+1}</span><div data-c="${p.tc}" style="cursor:pointer"><b>${esc(p.ad)}</b> <span class="pill ${st.cls}">${esc(st.lbl)}</span><br><small>${st.tarihMetin?'Eğitim: '+esc(st.tarihMetin):'Tarih yok'}${st.bitis?' · Bitiş: '+fmtD(st.bitis):''} · Öğrenim: ${esc(og)}</small>${egDocPills(st.es)}${st.not?`<br><small class="${st.code!='ok'?'wr':''}">${esc(st.not)}</small>`:''}</div><span class="zact"><button data-egedit="${p.tc}">Düzenle</button></span></div>`}).join('')||'<small>Bu yerleşkeye atanmış çalışan yok.</small>')}
 else if(dk=='s'){pan=`<div class="ydph"><h3>Saha Uygunsuzlukları (${buAc.length} açık · ${buGd.length} giderilen)</h3><div class="bar" style="padding:0"><button class="${ydSahaF=='all'?'p':''}" data-ydsf="all">Tümü (${buAll.length})</button><button class="${ydSahaF=='acik'?'p':''}" data-ydsf="acik">Açık (${buAc.length})</button><button class="${ydSahaF=='giderildi'?'p':''}" data-ydsf="giderildi">Giderilen (${buGd.length})</button><button class="p" data-ydzadd="1">＋ Tespit ekle</button></div></div>`+(sahaVis.map(([bid,x])=>{const st=x.durum=='giderildi'?['ok','Giderildi']:x.devretti?['g','Devretti']:['w','Açık'],fl=fList(x);return `<div class="row">${imgTag(fl[0])}<div><span class="pill ${st[0]}">${st[1]}</span> <small>${fmtD(x.tarih)}${x.onceki?' · ilk: '+fmtD(x.onceki):''}</small><br>${esc((x.tespit||'').slice(0,180))}${x.durum=='giderildi'&&x.sonrasi?.aciklama?'<br><small><b>DÖF:</b> '+esc(x.sonrasi.aciklama.slice(0,130))+'</small>':''}</div><span class="zact">${isAcik(x)?`<button class="p" data-yddf="${bid}">DÖF</button>`:''}<button data-ydze="${bid}">Düzenle</button></span></div>`}).join('')||'<small>Bu filtrede saha tespiti bulunmuyor.</small>')}
 else if(dk=='k'){pan=`<div class="ydph"><h3>İş Kazaları (${kzL.length})</h3><button class="p" data-ydkzadd="1">＋ Kaza ekle</button></div>`+(kzL.map(([kid,x])=>`<div class="row"><div><b>${esc(x.ad)}</b> <small>${fmtD(x.tarih)}${x.saat?' · '+esc(x.saat):''}</small>${x.kayipGun?` <span class="pill w">${x.kayipGun} gün</span>`:''}<br><small>${esc([x.kazaTuru,x.uzuv,x.kazaNedeni].filter(Boolean).join(' · ')||x.olusSekli?.slice(0,100)||'-')}</small></div><span class="zact"><button class="p" data-ydkn="${kid}">Kök Neden</button><button data-ydke="${kid}">Düzenle</button></span></div>`).join('')||'<small>Bu yerleşkede kayıtlı iş kazası yok.</small>')}
-else if(dk=='e'){pan=`<div class="ydph"><h3>Ekipmanlar (${eqL.length})</h3><button class="p" data-eqadd="1">＋ Ekipman ekle</button></div>`+(eqL.map(([qid,x])=>{const [cl,lbl,nx]=eqDurum(x);return `<div class="row"><div><b>${esc(x.ad)}</b> <span class="pill g">${x.adet||1} adet</span> <span class="pill ${cl}">${lbl}</span><br><small>${x.son?'Son kontrol: '+fmtD(x.son):'Son kontrol girilmemiş'}${+x.periyot?' · '+x.periyot+' ayda bir':''}${nx?' · Sonraki: '+fmtD(nx):''}${x.not?' · '+esc(x.not):''}</small></div><span class="zact"><button data-eqe="${qid}">Düzenle</button><button data-eqd="${qid}">Sil</button></span></div>`}).join('')||'<small>Bu yerleşkede henüz ekipman kaydı yok. "＋ Ekipman ekle" ile ekleyebilirsiniz.</small>')}
+else if(dk=='e'){const eqKats=[...new Set(eqRows.map(r=>r.x.kategori||'Diğer'))].sort(tr),eqOrd={uygunsuz:0,gecti:1,yak:2,sartli:3,tarihsiz:4,ok:5},eqVis=eqRows.filter(r=>!ydEqKat||(r.x.kategori||'Diğer')==ydEqKat).sort((a,b)=>(eqOrd[a.st.code]-eqOrd[b.st.code])||(a.st.nx||'9999-99-99').localeCompare(b.st.nx||'9999-99-99')||tr(a.x.ad||'',b.x.ad||''));
+pan=`<div class="ydph"><div><h3>Ekipman &amp; Periyodik Kontroller (${eqL.length})</h3><small>${eqWarn?eqWarn+' kontrol uyarısı':(eqL.length?'Tüm kontroller güncel':'Kayıt yok')}</small></div><div class="ydbtns"><button data-eqlist="hepsi">Tüm yerleşkeler</button>${eqL.length?'<button data-ydeqex="1">↓ Excel</button>':''}<button class="p" data-eqadd="1">＋ Ekipman ekle</button></div></div>`+(eqKats.length>1?`<div class="egtabs"><button type="button" data-ydeqk="" class="${!ydEqKat?'on':''}">Tümü (${eqRows.length})</button>${eqKats.map(k=>`<button type="button" data-ydeqk="${esc(k)}" class="${ydEqKat==k?'on':''}">${esc(k)} (${eqRows.filter(r=>(r.x.kategori||'Diğer')==k).length})</button>`).join('')}</div>`:'')+(eqVis.map(({id:qid,x,st})=>`<div class="row"><div><b>${esc(x.ad)}</b> <span class="pill g">${x.adet||1} adet</span> <span class="pill ${st.cls}">${esc(st.lbl)}</span>${eqDayPill(st.days)}<br><small>${esc(x.kategori||'Diğer')} · ${x.son?'Son kontrol: '+fmtD(x.son):'Son kontrol girilmemiş'}${+x.periyot?' · '+x.periyot+' ayda bir':''}${st.nx?' · <b>Sonraki: '+fmtD(st.nx)+'</b>':''}${x.firma?' · '+esc(x.firma):''}${x.raporNo?' · Rapor: '+esc(x.raporNo):''}</small>${x.not?'<br><small>'+esc(x.not)+'</small>':''}</div><span class="zact"><button class="p" data-eqren="${qid}">✓ Yenile</button><button data-eqe="${qid}">Düzenle</button><button data-eqd="${qid}">Sil</button></span></div>`).join('')||'<small>Bu yerleşkede henüz ekipman kaydı yok. "＋ Ekipman ekle" ile ekleyebilirsiniz.</small>')}
 else if(dk=='a'){pan=`<div class="ydph"><h3>Acil Durum Ekipleri (${acL.length} üye)</h3><div class="ydbtns"><button data-aclist="1">Tüm yerleşkeler</button><button class="p" data-acadd="">＋ Ekip üyesi ekle</button></div></div>`+AC_EKIPLER.map(ek=>{const members=acL.filter(([,x])=>x.ekip==ek);return `<div class="acgrp"><div class="acgh"><b>${esc(ek)} <small>(${members.length})</small></b><button data-acadd="${esc(ek)}" style="padding:4px 9px;font-size:.78rem">＋ Ekle</button></div>${members.map(([aid,x])=>{const [st,msg]=acStatus(x),p=P[x.tc],tl=empTel(p);return `<div class="row" style="margin:0 0 6px;padding:9px 11px"><div data-c="${x.tc}" style="cursor:pointer"><b>${esc(x.ad)}</b> <span class="pill ${st}">${esc(msg)}</span><br><small>${esc(p?.fiiliGorev||p?.meslek||x.gorev||'-')}${tl?' · '+esc(tl):''}${x.sertifikaTarih?' · Sertifika: '+fmtD(x.sertifikaTarih):''}${x.not?' · '+esc(x.not):''}</small></div><span class="zact"><button data-ace="${aid}">Düzenle</button><button data-acd="${aid}">Sil</button></span></div>`}).join('')||'<small>Henüz üye atanmadı.</small>'}</div>`}).join('')}
 else if(dk=='v'){pan=`<div class="ydph"><h3>Açık Evraklar (${evl.length})</h3></div>`+(evl.map(([evid,x])=>`<div class="row" data-ydev="${evid}" style="cursor:pointer"><div><b>${esc(x.baslik)}</b><br><small>${DL[DN.indexOf(x.durum)]} · ${gun(x)} gündür açık</small></div><button data-ydev="${evid}">Aç</button></div>`).join('')||'<small>Bu yerleşkeye ait açık evrak yok.</small>')}
 else if(dk=='i'){pan=`<div class="ydph"><h3>Açık İşler (${isl.length})</h3><div class="bar" style="padding:0"><input id="ydis_in" placeholder="Bu yerleşkeye yeni iş ekle…" style="min-width:200px"><button class="p" data-ydisadd="1">Ekle</button></div></div>`+(isl.map(([iid,x])=>`<label class="row"><input type="checkbox" data-ydisok="${iid}"><div><b>${esc(x.baslik)}</b><br><small class="${x.tarih<t?'wr':''}">${fmtD(x.tarih)}${x.tarih<t?' · Gecikti':''}</small></div></label>`).join('')||'<small>Bu yerleşkede bekleyen iş yok.</small>')}
@@ -907,6 +1088,8 @@ $('#yd').innerHTML=`<div class="ydcard">
 hydrateImgs($('#yd'))}
 $('#yd').onclick=e=>{const d=e.target.dataset||{};
 if(d.ydsf){ydSahaF=d.ydsf;return renderD()}
+if(d.ydeqk!=null){ydEqKat=d.ydeqk;return renderD()}
+if(d.ydeqex){return exportEqExcel(Object.values(EQ).filter(x=>x.yer==cur))}
 if(d.eqadd){return eqOpen('',cur)}
 if(d.eqe){return eqOpen(d.eqe,cur)}
 if(d.eqd&&confirm('Ekipman silinsin mi?')){deleteDoc(doc(db,'users',uid,'ekipmanlar',d.eqd)).catch(x=>alert(x.message));tst('Ekipman silindi');return}
