@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v50</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v51</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -59,6 +59,24 @@ header{display:none}main{max-width:1140px;padding:24px 34px 40px}.wk{grid-templa
 .acw{position:relative}.acw input{width:100%}.acl{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--sf);border:1px solid var(--ac);border-radius:10px;box-shadow:0 10px 28px #0003;z-index:30;max-height:210px;overflow:auto}.aci{padding:8px 11px;cursor:pointer;border-bottom:1px solid var(--ln);font-size:.9rem}.aci:last-child{border-bottom:0}.aci:hover{background:var(--as)}.aci small{display:block;font-size:.76rem}
 .erow{grid-template-columns:1fr auto}
 @media(min-width:900px){.erow{grid-template-columns:2.6fr 1.3fr 1.3fr 1.3fr .5fr}}
+.srow{grid-template-columns:1fr auto;gap:8px 10px}
+.srow .sd{display:none}.srow .smo{display:block}
+@media(min-width:900px){.srow{grid-template-columns:minmax(0,2.2fr) minmax(0,1.25fr) minmax(0,1.15fr) 92px 86px minmax(0,1.25fr)}.srow .sd{display:block}.srow .smo{display:none}}
+.shd{cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:3px}.shd:hover{color:var(--ac)}.shd.on{color:var(--ac)}
+.day .chip{flex-wrap:wrap;row-gap:3px}
+.day .chip.v-ok{background:var(--oks);color:var(--ok);border:1.5px solid #15803d66}
+.day .chip.v-baska{background:#e0f2fe;color:#0369a1;border:1.5px solid #0284c766}
+.day .chip.v-no{background:var(--ln);color:var(--mu);border:1.5px dashed #94a3b8}
+.day .chip.v-no .v-lbl{text-decoration:line-through}
+.chip-st{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:3px;margin-top:2px;border-top:1px solid currentColor;border-top-color:color-mix(in srgb,currentColor 18%,transparent);font-size:.74rem}
+.chip-st button{font-size:.73rem;padding:2px 7px;border-radius:7px;border:1px solid currentColor;background:transparent;color:inherit;font-weight:700;cursor:pointer}
+.vopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}
+.vopts button{justify-content:center;padding:9px 10px;font-size:.86rem;border-width:1.5px}
+.vopts button.on-ok{background:var(--oks);color:var(--ok);border-color:var(--ok)}
+.vopts button.on-baska{background:#e0f2fe;color:#0369a1;border-color:#0284c7}
+.vopts button.on-no{background:#fee2e2;color:#b91c1c;border-color:#dc2626}
+.vopts button.on-clr{background:var(--as);color:var(--ac);border-color:var(--ac)}
+@media(prefers-color-scheme:dark){.day .chip.v-baska,.vopts button.on-baska{background:#0c2d48;color:#7dd3fc;border-color:#38bdf8}}
 textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);resize:vertical}textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
 .zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.zgrid .box{margin:0}
 
@@ -284,7 +302,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="b-weekw" hidden>
   <div class="bar" style="justify-content:space-between;margin-bottom:8px">
     <span class="bar" style="padding:0"><button id="wp">◀</button><b id="wt"></b><button id="wn">▶</button><button id="wc">Geçen haftayı kopyala</button></span>
-    <button type="button" id="whava" class="wxbtn">🌤️ Haftalık Hava</button>
+    <span class="bar" style="padding:0"><button type="button" class="p" id="wzyadd" style="padding:7px 12px;font-size:.84rem">＋ Ziyaret Kaydet</button><button type="button" id="whava" class="wxbtn">🌤️ Haftalık Hava</button></span>
   </div>
   <div class="wk" id="wg"></div>
   <div id="ws" style="margin-top:16px"></div>
@@ -297,7 +315,15 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="f-sahaw">
   <div class="ph"><div><h2>Saha Gözetim</h2><div id="zpc" class="bar" style="padding:4px 0 0"></div></div><button class="p" id="zadd">＋ Tespit ekle</button></div>
   <input type="file" id="zimf" accept=".docx,.doc,.html,.htm" hidden>
-  <div id="zq"></div><div class="box" id="zfb" hidden><div class="bar"><label class="chk"><input type="checkbox" id="zfa"> Giderilenleri de göster</label></div></div><div id="zlist"></div>
+  <div id="zq"></div>
+  <div id="zfbar" class="pbar"><div class="row1">
+    <input type="search" id="zsq" placeholder="Yerleşke veya daire ara…" style="flex:1;min-width:170px">
+    <select id="zsd" style="max-width:230px"><option value="">Tüm daireler</option></select>
+    <label class="chk" style="font-size:.85rem"><input type="checkbox" id="zso"> Sadece açık tespiti olanlar</label>
+    <button type="button" id="zsx" style="padding:7px 10px;font-size:.82rem">Temizle</button>
+  </div></div>
+  <div class="box" id="zfb" hidden><div class="bar"><label class="chk"><input type="checkbox" id="zfa"> Giderilenleri de göster</label></div></div>
+  <div id="zlist"></div>
 </div>
 <div id="f-kazaw" hidden>
   <div class="ph"><div><h2>İş Kazaları</h2><div id="kzpc" class="bar" style="padding:4px 0 0"></div></div><div class="bar"><button class="p" id="kzadd">＋ Kaza ekle</button><button id="kzex">↓ Excel (TABLO)</button><label class="b">Toplu Kök Neden<input type="file" id="kzbulk" accept=".xlsx,.xlsm" hidden></label><label class="b">Şablon (.xlsx)<input type="file" id="kztpl" accept=".xlsx" hidden></label></div></div>
@@ -685,6 +711,31 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="up" hidden></div><dialog id="pg"></dialog>
 <dialog id="srvg"></dialog>
 <dialog id="wxg"></dialog>
+<dialog id="zydg"><div class="ph" style="margin:0 0 10px"><h2 id="zymt">Ziyaret Kaydet / Onayla</h2><button type="button" data-cl="zydg">Kapat</button></div>
+<form id="zyf">
+  <div id="zy_planinfo" class="box" style="margin:0;background:var(--as);border-color:var(--ac)" hidden></div>
+  <div id="zy_stbox" hidden>
+    <div class="bt" style="margin-bottom:6px">Ziyaret Durumu</div>
+    <div class="vopts" id="zy_opts">
+      <button type="button" data-zyst="gittim">✓ Gittim</button>
+      <button type="button" data-zyst="baska">📅 Başka tarihte gittim</button>
+      <button type="button" data-zyst="gidilmedi">✕ Gidilmedi</button>
+      <button type="button" data-zyst="">↺ Belirsiz</button>
+    </div>
+  </div>
+  <label class="fld" id="zy_yerw"><span>Yerleşke *</span><select id="zy_yer"></select></label>
+  <label class="fld" id="zy_tarw"><span id="zy_tarlbl">Ziyaret Tarihi *</span><input type="date" id="zy_tar"></label>
+  <label class="fld"><span>Not (isteğe bağlı)</span><input id="zy_not" placeholder="Örn: Rutin kontrol, araç arızası nedeniyle ertelendi…"></label>
+  <div id="zy_hist" style="margin-top:2px"></div>
+  <div class="bar" style="margin-top:4px"><button class="p" id="zysv">Kaydet</button><button type="button" data-cl="zydg">Vazgeç</button></div>
+</form></dialog>
+<dialog id="zmvg"><div class="ph" style="margin:0 0 10px"><h2 id="zmvmt">Yerleşkeye Taşı / Değiştir</h2><button type="button" data-cl="zmvg">Kapat</button></div>
+<form id="zmvf">
+  <div id="zmvinfo" class="box" style="margin:0;background:var(--ws);border-color:var(--wr)"></div>
+  <label class="fld"><span>Hedef Yerleşke *</span><select id="zmv_yer" required></select></label>
+  <small>Seçilen hedef yerleşkeye tüm ilgili tespitler, ziyaret kayıtları ve bağlı evrak iş akışları güvenli şekilde aktarılır.</small>
+  <div class="bar" style="margin-top:4px"><button class="p">Taşı ve Birleştir</button><button type="button" data-cl="zmvg">Vazgeç</button></div>
+</form></dialog>
 <dialog id="lbg"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><small id="lbcap" style="color:#cbd5e1;text-align:left"></small><button type="button" data-cl="lbg" style="background:#1e293b;color:#fff;border-color:#334155">Kapat ✕</button></div><img id="lbimg" src="" alt=""></dialog>
 <dialog id="zg"><h2>Saha tespiti</h2><form id="zf"><div class="bar"><select id="zl" style="flex:1"></select><input type="date" id="zdt" title="Saha gezisi tarihi"></div>
 <div class="bar"><input id="zn" placeholder="Kısa saha notu (AI için)" style="flex:1;min-width:160px"><button type="button" class="p" id="za">AI ile düzenle</button></div>
@@ -716,7 +767,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} f
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {cfg} from "./config.js";
 const app=initializeApp(cfg),auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-let uid,Y={},P={},PR={},IS={},EV={},SB={},BU={},DF={},ET_DOC={},KR_DOC={},UY_DOC=null,KZ={},RK={},EQ={},AC={},TB={},YE={},TM={},MB={},AK={},shown=[];const sel=new Set(),$=s=>document.querySelector(s)||(console.warn('Eksik öğe: '+s),stub());
+let uid,Y={},P={},PR={},PR_ST={},ZIY={},IS={},EV={},SB={},BU={},DF={},ET_DOC={},KR_DOC={},UY_DOC=null,KZ={},RK={},EQ={},AC={},TB={},YE={},TM={},MB={},AK={},shown=[];const sel=new Set(),$=s=>document.querySelector(s)||(console.warn('Eksik öğe: '+s),stub());
 function stub(){return new Proxy(function(){},{get:(t,k)=>k=='style'?{}:k=='classList'?{toggle(){},add(){},remove(){}}:stub(),set:()=>true,apply:()=>stub()})}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s??'').trim().toLocaleLowerCase('tr'),slug=s=>norm(s).replace(/[^\p{L}\p{N}]+/gu,'-');
@@ -1097,11 +1148,12 @@ $('#navun').textContent=dispNm;
 const nw=dispNm.split(/\s+/);$('#navav').textContent=(((nw[0]||'')[0]||'')+(nw.length>1?nw[nw.length-1][0]:'')).toLocaleUpperCase('tr')||'KŞ';
 onSnapshot(collection(db,'users',uid,'yerleskeler'),s=>{Y={};s.forEach(d=>Y[d.id]=d.data());renderY();renderP();renderH();renderB();fillIy();fillE();renderF()});
 onSnapshot(collection(db,'users',uid,'calisanlar'),s=>{P={};s.forEach(d=>P[d.id]=d.data());renderP();renderY();renderB();fillE();if($('#aclg').open)renderAcList();if($('#eglg').open)renderEgList();if($('#pg').open&&pe)pfill()});
-onSnapshot(collection(db,'users',uid,'program'),s=>{PR={};s.forEach(d=>PR[d.id]=d.data().items||[]);fillIy();renderH();renderB()});
+onSnapshot(collection(db,'users',uid,'program'),s=>{PR={};PR_ST={};s.forEach(d=>{const dt0=d.data();PR[d.id]=dt0.items||[];PR_ST[d.id]=dt0.durumlar||{}});fillIy();renderH();renderB();renderD()});
+onSnapshot(collection(db,'users',uid,'ziyaretler'),s=>{ZIY={};s.forEach(d=>ZIY[d.id]=d.data());renderY();renderH();renderB();renderF();renderD()});
 onSnapshot(collection(db,'users',uid,'isler'),s=>{IS={};s.forEach(d=>IS[d.id]=d.data());renderB()});
 onSnapshot(collection(db,'users',uid,'evraklar'),s=>{EV={};s.forEach(d=>EV[d.id]=nz(d.data()));renderB();renderE()});
 onSnapshot(collection(db,'users',uid,'sablonlar'),s=>{SB={};s.forEach(d=>SB[d.id]=d.data());if(!s.size&&!s.metadata.fromCache&&!localStorage.sbSeed){localStorage.sbSeed=1;seed()}fillS();renderE()});
-onSnapshot(collection(db,'users',uid,'bulgular'),s=>{BU={};s.forEach(d=>BU[d.id]=d.data());renderF();renderB();if(dkMode=='def')renderDK();if($('#srvg').open)renderSahaViewer()});
+onSnapshot(collection(db,'users',uid,'bulgular'),s=>{BU={};s.forEach(d=>BU[d.id]=d.data());renderF();renderY();renderH();renderB();if(dkMode=='def')renderDK();if($('#srvg').open)renderSahaViewer()});
 onSnapshot(collection(db,'users',uid,'defter'),s=>{DF={};s.forEach(d=>DF[d.id]=d.data());if(dkMode=='def')renderDK();renderE();renderB()});
 onSnapshot(collection(db,'users',uid,'ayarlar'),s=>{s.forEach(d=>{if(d.id=='etiketler')ET_DOC=d.data();if(d.id=='kurum'){KR_DOC=d.data();$('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh}if(d.id=='ustyazi'){UY_DOC=d.data();localStorage.uyCfg=JSON.stringify({...UY_DEF,...UY_DOC});initUyUI();renderE();renderB()}});zetRender();renderB();renderD();if($('#eglg').open)renderEgList();if(pMode=='eg')renderPEg();if($('#yelg').open)renderYeList()});
 onSnapshot(collection(db,'users',uid,'kazalar'),s=>{KZ={};s.forEach(d=>KZ[d.id]=d.data());renderK();renderD();renderE()});
@@ -1120,7 +1172,15 @@ const yopt=()=>Object.entries(Y).sort((a,b)=>tr(a[1].ad||'',b[1].ad||'')).map(([
 const isAcik=x=>x.durum=='acik'&&!x.devretti,bSort=(a,b)=>((a.sira??1e15)-(b.sira??1e15))||(a.olusturma||'').localeCompare(b.olusturma||'');
 let wk=mon(iso(new Date()));$('#idt').value=iso(new Date());
 let iyTouched=false;$('#iy').onchange=()=>{iyTouched=true};
-const sd=(d,items)=>setDoc(doc(db,'users',uid,'program',d),{items}).catch(e=>alert(e.message)),fillIy=()=>{const v=$('#iy').value,t=iso(new Date()),defY=(PR[t]||[]).find(x=>x&&!x.startsWith('__')&&Y[x])||'';$('#iy').innerHTML=`<option value="">Yerleşke seç${defY?' ('+esc(lab(defY))+' önerili)':''}</option>`+yopt();$('#iy').value=iyTouched?v:(v||defY)};
+const sd=(d,items)=>setDoc(doc(db,'users',uid,'program',d),{items},{merge:true}).catch(e=>alert(e.message)),fillIy=()=>{const v=$('#iy').value,t=iso(new Date()),defY=(PR[t]||[]).find(x=>x&&!x.startsWith('__')&&Y[x])||'';$('#iy').innerHTML=`<option value="">Yerleşke seç${defY?' ('+esc(lab(defY))+' önerili)':''}</option>`+yopt();$('#iy').value=iyTouched?v:(v||defY)};
+function planChipStatus(d,yer){
+  const st=PR_ST[d]?.[yer];
+  if(st&&st.durum)return st;
+  const hasBu=Object.values(BU).some(x=>x.yer==yer&&x.tarih==d);
+  const hasZ=Object.values(ZIY).some(z=>z.yer==yer&&z.tarih==d);
+  if(hasBu||hasZ)return {durum:'gittim',gercekTarih:d,auto:true};
+  return null;
+}
 function renderH(){
   renderS();
   wfetch(MER);
@@ -1131,7 +1191,7 @@ function renderH(){
     const d=addD(wk,i),it=PR[d]||[],wM=wd(MER,d);
     let maxR=wM?wM.r:0,maxW=wM?wM.w:0,dayBad=isBadWx(wM);
     const chips=it.map((x,j)=>{
-      let chipBad=false,badTag='';
+      let chipBad=false,badTag='',stCls='',stBar='';
       if(!x.startsWith('__')){
         const c=ll(x);wfetch(c);const wS=wd(c,d);
         if(wS){if(wS.r>maxR)maxR=wS.r;if(wS.w>maxW)maxW=wS.w;
@@ -1140,19 +1200,34 @@ function renderH(){
             badTag=`<br><small style="color:#dc2626;font-weight:700">⚠ ${wS.ic} ${pts.join(' · ')}</small>`;
           }
         }
+        const st=planChipStatus(d,x);
+        if(st?.durum=='gittim'){stCls=' v-ok';stBar=`<div class="chip-st"><span>✓ Gidildi</span><button type="button" data-pzy="${esc(x)}" data-pzd="${d}">Düzenle</button></div>`}
+        else if(st?.durum=='baska'){stCls=' v-baska';stBar=`<div class="chip-st"><span>📅 Başka tarihte gidildi (${st.gercekTarih?fmtD(st.gercekTarih):'-'})</span><button type="button" data-pzy="${esc(x)}" data-pzd="${d}">Düzenle</button></div>`}
+        else if(st?.durum=='gidilmedi'){stCls=' v-no';stBar=`<div class="chip-st"><span>✕ Gidilmedi</span><button type="button" data-pzy="${esc(x)}" data-pzd="${d}">Düzenle</button></div>`}
+        else{stBar=`<div class="chip-st"><span>Planlandı</span><button type="button" data-pzy="${esc(x)}" data-pzd="${d}">Onayla</button></div>`}
       }
-      return `<div class="chip${chipBad?' wbad':''}"><span>${esc(lab(x))}${badTag}</span><button data-d="${d}" data-j="${j}" title="Kaldır">×</button></div>`;
+      return `<div class="chip${chipBad?' wbad':''}${stCls}"><span class="v-lbl" style="flex:1;min-width:0">${esc(lab(x))}${badTag}</span><button data-d="${d}" data-j="${j}" title="Kaldır">×</button>${stBar}</div>`;
     }).join('');
+    // O gün program dışı eklenmiş manuel ziyaretler varsa yeşil etiketle göster
+    const extraZ=Object.entries(ZIY).filter(([,z])=>z.tarih==d&&z.yer&&!it.includes(z.yer));
+    const extraHtml=extraZ.map(([zid0,z])=>`<div class="chip v-ok"><span class="v-lbl" style="flex:1;min-width:0">${esc(lab(z.yer))}</span><button type="button" data-zydel="${esc(zid0)}" title="Ziyareti sil">×</button><div class="chip-st"><span>✓ Program dışı gidildi${z.not?' · '+esc(z.not.slice(0,22)):''}</span></div></div>`).join('');
     if(dayBad)weekBadCnt++;
     const warnParts=[];if(maxR>=TH())warnParts.push('💧%'+maxR);if(maxW>=TW())warnParts.push('💨'+maxW);
     const dayBadge=dayBad?`<button type="button" class="wxpill" data-wxopen="week" title="Hava durumu detayını aç">⚠ ${warnParts.join(' · ')}</button>`:'';
-    return `<div class="day${d==iso(new Date())?' td':''}${dayBad?' wbad':''}"><div class="day-hd"><div><b>${g}</b> <small>${fd(d)}</small></div>${dayBadge}</div>${chips}<select data-a="${d}">${opt}</select></div>`;
+    return `<div class="day${d==iso(new Date())?' td':''}${dayBad?' wbad':''}"><div class="day-hd"><div><b>${g}</b> <small>${fd(d)}</small></div>${dayBadge}</div>${chips}${extraHtml}<select data-a="${d}">${opt}</select></div>`;
   }).join('');
   const wh=$('#whava');
   if(wh){wh.classList.toggle('wbad',weekBadCnt>0);wh.textContent=weekBadCnt?`⚠ Haftalık Hava (${weekBadCnt} uyarı)`:'🌤️ Haftalık Hava'}
   renderW();
 }
-$('#wg').onclick=e=>{if(e.target.closest('[data-wxopen]'))return openWxModal('week');const d=e.target.dataset.d;if(d)sd(d,(PR[d]||[]).filter((_,j)=>j!=e.target.dataset.j))};
+$('#wg').onclick=e=>{
+  if(e.target.closest('[data-wxopen]'))return openWxModal('week');
+  const d0=e.target.dataset||{};
+  if(d0.pzy&&d0.pzd)return openZiyModal({yer:d0.pzy,planTarih:d0.pzd});
+  if(d0.zydel&&confirm('Bu ziyaret kaydı silinsin mi?')){deleteDoc(doc(db,'users',uid,'ziyaretler',d0.zydel)).catch(err=>alert(err.message));tst('Ziyaret silindi');return}
+  if(d0.d)sd(d0.d,(PR[d0.d]||[]).filter((_,j)=>j!=d0.j));
+};
+$('#wzyadd').onclick=()=>openZiyModal({});
 $('#wg').onchange=e=>{const d=e.target.dataset.a;if(d&&e.target.value)sd(d,[...(PR[d]||[]),e.target.value])};
 $('#wp').onclick=()=>{wk=addD(wk,-7);renderH()};$('#wn').onclick=()=>{wk=addD(wk,7);renderH()};
 $('#wc').onclick=()=>{if(!confirm('Geçen haftanın programı bu haftaya kopyalansın mı? Bu haftadaki günlerin üzerine yazılır.'))return;for(let i=0;i<5;i++){const s=PR[addD(wk,i-7)];if(s)sd(addD(wk,i),[...s])}};
@@ -1176,9 +1251,15 @@ function renderB(){
     const chain=prog.yers.map(lab).join(' → '),yObj=Y[firstY]||{},destC=llp(yObj);
     const km=destC?kmDist(MER,destC):0,sure=fmtSure(km);
     const mapUrl=yObj.konum&&/^https?:/.test(yObj.konum)?yObj.konum:(destC?`https://www.google.com/maps/dir/?api=1&origin=${MER[0]},${MER[1]}&destination=${destC[0]},${destC[1]}`:'');
-    $('#broute').innerHTML=`<div class="broute-hd"><span>📍 Mersin Merkez → ${esc(chain)}</span><button type="button" data-goh="1" style="padding:4px 10px;font-size:.76rem;box-shadow:none">Değiştir</button></div>
+    const visitBtns=prog.yers.map(yid=>{
+      const st=planChipStatus(t,yid);
+      const lbl=st?.durum=='gittim'?'✓ Gidildi':st?.durum=='baska'?`📅 ${fmtD(st.gercekTarih)}`:st?.durum=='gidilmedi'?'✕ Gidilmedi':'✓ Ziyareti Onayla';
+      const cls=st?.durum=='gittim'?'ok':st?.durum=='gidilmedi'?'g':st?.durum=='baska'?'':'p';
+      return `<button type="button" class="${cls}" data-bpzy="${esc(yid)}" style="padding:4px 10px;font-size:.78rem;${st?.durum=='gittim'?'background:var(--oks);color:var(--ok);border-color:#15803d66':''}">${prog.yers.length>1?esc(lab(yid))+': ':''}${lbl}</button>`;
+    }).join('');
+    $('#broute').innerHTML=`<div class="broute-hd"><span>📍 Mersin Merkez → ${esc(chain)}</span><span class="bar" style="padding:0">${visitBtns}<button type="button" data-goh="1" style="padding:4px 10px;font-size:.76rem;box-shadow:none">Değiştir</button></span></div>
     <svg class="broute-svg" viewBox="0 0 360 56" fill="none"><path d="M12 10 Q90 36 180 28 T348 16" stroke="currentColor" stroke-opacity=".12" stroke-width="2" fill="none"/><path d="M36 40 C75 44, 98 20, 145 24 C192 28, 212 42, 258 36 C284 32, 302 32, 318 30" stroke="#1e3a6e" stroke-width="3.2" stroke-linecap="round"/><circle cx="36" cy="40" r="5" fill="#fff" stroke="#1e3a6e" stroke-width="3"/><circle cx="318" cy="30" r="10" fill="#2563eb" fill-opacity=".18"/><circle cx="318" cy="30" r="5.5" fill="#1e3a6e"/></svg>
-    <div class="broute-ft"><span>${km?`Seyahat Süresi: ${esc(sure)} (${km} km)`:'Konum bilgisi Yerleşke kartından girilebilir'}</span>${mapUrl?`<a class="b" target="_blank" href="${esc(mapUrl)}" style="padding:4px 10px;font-size:.78rem">Yol Tarifi ↗</a>`:''}</div>`;
+    <div class="broute-ft"><span>${km?`Seyahat Süresi: ${esc(sure)} (${km} km)`:'Konum bilgisi Yerleşke kartından girilebilir'}</span><span class="bar" style="padding:0"><button type="button" data-bpadd="1" style="padding:4px 10px;font-size:.78rem;box-shadow:none">＋ Program Dışı Ziyaret</button>${mapUrl?`<a class="b" target="_blank" href="${esc(mapUrl)}" style="padding:4px 10px;font-size:.78rem">Yol Tarifi ↗</a>`:''}</span></div>`;
   }else if(prog.isOfis){
     $('#broute').innerHTML=`<div class="broute-hd"><span>🏢 Ofis / Dökümantasyon Günü</span><button type="button" data-goh="1" style="padding:4px 10px;font-size:.76rem;box-shadow:none">Hafta Programı</button></div>
     <div style="color:var(--mu);font-size:.9rem">Bugün saha çıkışı yok. Kurul tutanağı, Onaylı Defter ve Yasal Evrak adımları altta listelendi.</div>
@@ -1515,7 +1596,7 @@ $('#bprogw').onclick=e=>{if(handleAkEvent(e))return;evShow(e)};
 $('#bprogw').onchange=e=>{handleAkEvent(e)};
 $('#be').onchange=e=>{handleAkEvent(e)};
 $('#bgoev_btn').onclick=()=>goTab('e');
-$('#broute').onclick=e=>{if(e.target.closest('[data-goh]'))goTab('h')};
+$('#broute').onclick=e=>{const d=e.target.dataset||{};if(d.bpzy)return openZiyModal({yer:d.bpzy,planTarih:iso(new Date())});if(d.bpadd)return openZiyModal({});if(e.target.closest('[data-goh]'))goTab('h')};
 $('#bs').onclick=e=>{const c=e.target.closest('[data-ksc],[data-kgotab],[data-kperbil]');if(!c)return;
   if(c.dataset.ksc){const el=$('#'+c.dataset.ksc);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(c.dataset.kgotab){goTab(c.dataset.kgotab)}
@@ -1624,7 +1705,86 @@ finally{yk=0;onbeforeunload=null}}
 $('#gs').onclick=()=>{document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.remove('on'));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!='t-s');$('#s-u').value=gd().u||'';$('#s-t').value=gd().t||'';$('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh;initUyUI()};$('#gs2').onclick=()=>$('#gs').click();
 $('#sf').onsubmit=e=>{e.preventDefault();localStorage.setItem('gsUrl',$('#s-u').value.trim());localStorage.setItem('gsTok',$('#s-t').value.trim());msg('Ayarlar bu cihaza kaydedildi.')};
 $('#s-test').onclick=async()=>{localStorage.setItem('gsUrl',$('#s-u').value.trim());localStorage.setItem('gsTok',$('#s-t').value.trim());try{await post({test:1});msg('Bağlantı tamam.')}catch(e){msg('<span class="wr">'+esc(hm(e))+'</span>')}};
-const son=id=>{const t=iso(new Date());let m=Y[id]?.sonZiyaret||'';for(const d in PR)if(d<=t&&PR[d].includes(id)&&d>m)m=d;return m},ago=s=>s?Math.round((new Date(iso(new Date())+'T12:00')-new Date(s+'T12:00'))/864e5):null;
+function reportDatesOf(id){
+  const s=new Set();
+  Object.values(BU).forEach(x=>{if((x.yer||'_')==id&&x.tarih)s.add(x.tarih)});
+  return [...s].sort();
+}
+function visitDatesOf(id){
+  const s=new Set();
+  if(Y[id]?.sonZiyaret)s.add(Y[id].sonZiyaret);
+  Object.values(ZIY).forEach(z=>{if(z.yer==id&&z.tarih)s.add(z.tarih)});
+  Object.values(BU).forEach(x=>{if((x.yer||'_')==id&&x.tarih)s.add(x.tarih)});
+  return [...s].sort();
+}
+const son=id=>{const ds=visitDatesOf(id);return ds.length?ds[ds.length-1]:''},ago=s=>s?Math.round((new Date(iso(new Date())+'T12:00')-new Date(s+'T12:00'))/864e5):null;
+let zyCtx={yer:'',planTarih:'',durum:'gittim'};
+function zySyncUI(){
+  const isPlan=!!zyCtx.planTarih,st=zyCtx.durum;
+  $('#zy_stbox').hidden=!isPlan;
+  $('#zy_planinfo').hidden=!isPlan;
+  $('#zy_yerw').hidden=isPlan;
+  $('#zy_opts').querySelectorAll('button').forEach(b=>{
+    const v=b.dataset.zyst;
+    b.className=(v==st)?(v=='gittim'?'on-ok':v=='baska'?'on-baska':v=='gidilmedi'?'on-no':'on-clr'):'';
+  });
+  $('#zy_tarw').hidden=isPlan&&(st=='gidilmedi'||st=='');
+  $('#zy_tarlbl').textContent=isPlan?(st=='baska'?'Gidilen Gerçek Tarih *':'Ziyaret Tarihi'):'Ziyaret Tarihi *';
+  if(isPlan&&st=='gittim')$('#zy_tar').value=zyCtx.planTarih;
+  $('#zy_tar').disabled=isPlan&&st=='gittim';
+}
+function openZiyModal({yer='',planTarih=''}={}){
+  const existSt=planTarih&&yer?(PR_ST[planTarih]?.[yer]||null):null;
+  const autoDone=planTarih&&yer&&!existSt&&(Object.values(BU).some(x=>x.yer==yer&&x.tarih==planTarih)||Object.values(ZIY).some(z=>z.yer==yer&&z.tarih==planTarih));
+  zyCtx={yer:yer||'',planTarih:planTarih||'',durum:planTarih?(existSt?.durum||(autoDone?'gittim':'gittim')):'gittim'};
+  $('#zymt').textContent=planTarih?'Program Ziyaretini Onayla':'Ziyaret Kaydet (Program Dışı / Manuel)';
+  if(planTarih){
+    $('#zy_planinfo').innerHTML=`<b>${esc(lab(yer))}</b><br><small>Planlanan tarih: <b>${fmtD(planTarih)}</b></small>`;
+    $('#zy_tar').value=existSt?.gercekTarih||planTarih;
+    $('#zy_not').value=existSt?.not||'';
+  }else{
+    $('#zy_yer').innerHTML='<option value="">Yerleşke seçin…</option>'+yopt();
+    $('#zy_yer').value=yer||'';
+    $('#zy_tar').value=iso(new Date());
+    $('#zy_not').value='';
+  }
+  // Show recent recorded visits for this site if known
+  const drawHist=yId=>{
+    if(!yId){$('#zy_hist').innerHTML='';return}
+    const list=Object.entries(ZIY).filter(([,z])=>z.yer==yId).sort((a,b)=>(b[1].tarih||'').localeCompare(a[1].tarih||'')).slice(0,6);
+    $('#zy_hist').innerHTML=list.length?`<div class="bt" style="margin:6px 0 4px">Son Kayıtlı Ziyaretler (${list.length})</div><div class="eqhist">${list.map(([id0,z])=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span><b>${fmtD(z.tarih)}</b>${z.planTarih&&z.planTarih!=z.tarih?' <small>(Plan: '+fmtD(z.planTarih)+')</small>':''}${z.not?' · '+esc(z.not):''}</span><button type="button" data-zyhdel="${esc(id0)}" style="padding:2px 7px;font-size:.74rem;color:#dc2626">Sil</button></div>`).join('')}</div>`:'';
+  };
+  drawHist(yer);
+  $('#zy_yer').onchange=()=>drawHist($('#zy_yer').value);
+  zySyncUI();
+  $('#zydg').showModal();
+}
+$('#zy_opts').onclick=e=>{const b=e.target.closest('[data-zyst]');if(!b)return;zyCtx.durum=b.dataset.zyst;if(zyCtx.durum=='baska'&&$('#zy_tar').value==zyCtx.planTarih)$('#zy_tar').value=iso(new Date());zySyncUI()};
+$('#zy_hist').onclick=e=>{const id0=e.target.dataset?.zyhdel;if(id0&&confirm('Bu ziyaret kaydı silinsin mi?')){deleteDoc(doc(db,'users',uid,'ziyaretler',id0)).catch(err=>alert(err.message));e.target.closest('div').remove();tst('Ziyaret silindi')}};
+$('#zyf').onsubmit=e=>{
+  e.preventDefault();
+  const not=$('#zy_not').value.trim();
+  if(zyCtx.planTarih){
+    const d=zyCtx.planTarih,yId=zyCtx.yer,st=zyCtx.durum,zyId='zy_pr_'+d+'_'+yId;
+    const gTar=st=='baska'?($('#zy_tar').value||iso(new Date())):d;
+    const curMap={...(PR_ST[d]||{})};
+    if(!st){delete curMap[yId]}else{curMap[yId]={durum:st,gercekTarih:st=='gidilmedi'?'':gTar,not}}
+    const ops=[b=>b.set(doc(db,'users',uid,'program',d),{durumlar:curMap},{merge:true})];
+    if(st=='gittim'||st=='baska'){
+      ops.push(b=>b.set(doc(db,'users',uid,'ziyaretler',zyId),{yer:yId,tarih:gTar,not,kaynak:'program',planTarih:d,olusturma:new Date().toISOString()},{merge:true}));
+    }else if(ZIY[zyId]){
+      ops.push(b=>b.delete(doc(db,'users',uid,'ziyaretler',zyId)));
+    }
+    commit(ops);
+    $('#zydg').close();
+    tst(st=='gittim'?'Ziyaret onaylandı ✓':st=='baska'?`Başka tarihte gidildi (${fmtD(gTar)}) ✓`:st=='gidilmedi'?'Gidilmedi olarak işlendi':'Durum sıfırlandı');
+  }else{
+    const yId=$('#zy_yer').value,tar=$('#zy_tar').value||iso(new Date());
+    if(!yId)return alert('Lütfen yerleşke seçin.');
+    setDoc(doc(db,'users',uid,'ziyaretler','zy'+Date.now()),{yer:yId,tarih:tar,not,kaynak:'manuel',olusturma:new Date().toISOString()}).catch(err=>alert(err.message));
+    $('#zydg').close();tst('Ziyaret kaydedildi ✓');
+  }
+};
 let cur='',dk='p',ydSahaF='all',ydSahaSort='desc',srvState=null,eqid='',acid='',acYer='',acTc='';
 const AC_EKIPLER=['Söndürme Ekibi','Kurtarma Ekibi','Koruma Ekibi','İlk Yardım Ekibi'];
 function acStatus(x){const p=P[x.tc];if(!p)return ['w','Çalışan kaydı bulunamadı'];if(p.durum=='cikis')return ['w','İşten çıktı'+(p.ayrilis?' ('+fmtD(p.ayrilis)+')':'')];if(p.durum=='nakil')return ['w','Başka daireye geçti'+(p.nakilBirim||p.nakilIsyeri?' → '+(p.nakilBirim||p.nakilIsyeri):'')];if(!ys(p).includes(x.yer))return ['w','Yerleşkesi değişti'+(ys(p).length?' → '+ys(p).map(lab).join(', '):' (Yerleşkesiz)')];return ['ok','Aktif']}
@@ -2323,7 +2483,7 @@ async function printSahaViewer(title,sub,list){
 }
 $('#srvg').onclick=e=>{const d=e.target.dataset||{};if(d.srvdof)return dofOpen(d.srvdof);if(d.srved)return fopen(d.srved)};
 function det(id){cur=id;dk='p';ydSahaF='all';ydEqKat='';$('#yd').hidden=!id;$('#yl').hidden=!!id;$('#yn').parentElement.hidden=!!id;$('#yg').close();renderD()}
-function renderD(){if(!cur||!Y[cur])return;const id=cur,y=Y[cur],s=son(id),a=ago(s),t=iso(new Date()),gel=Object.keys(PR).filter(d=>d>=t&&PR[d].includes(id)).sort()[0];
+function renderD(){if(!cur||!Y[cur])return;const id=cur,y=Y[cur],s=son(id),a=ago(s),t=iso(new Date()),gel=Object.keys(PR).filter(d=>d>=t&&PR[d].includes(id)&&PR_ST[d]?.[id]?.durum!='gidilmedi').sort()[0];
 const ppl=act().filter(p=>ys(p).includes(id)).sort((p,q)=>tr(p.ad,q.ad));
 const buAll=Object.entries(BU).filter(([,x])=>x.yer==id).sort((p,q)=>(q[1].tarih||'').localeCompare(p[1].tarih||'')||bSort(p[1],q[1]));
 const buAc=buAll.filter(([,x])=>isAcik(x)),buGd=buAll.filter(([,x])=>x.durum=='giderildi');
@@ -2378,7 +2538,7 @@ $('#yd').innerHTML=`<div class="ydcard">
 <div style="min-width:0;display:grid;gap:6px"><div class="ydbtns"><button id="db">◀ Yerleşkeler</button><button id="de">Düzenle</button></div>
 <div><h2 style="margin:0 0 2px">${esc(y.ad||y.kisa)}</h2>
 <small>${esc([y.daire,y.faal].filter(Boolean).join(' · ')||'Daire / faaliyet bilgisi girilmemiş')}${y.kisa&&y.kisa!=y.ad?' · Rapor adı: '+esc(y.kisa):''}</small></div>
-<div class="ydbtns">${y.tel?`<a class="b" href="tel:${esc(y.tel)}">Ara</a><a class="b" target="_blank" href="https://wa.me/${wa(y.tel)}">WhatsApp</a>`:''}${/^https?:/.test(y.konum||'')?`<a class="b" target="_blank" href="${esc(y.konum)}">Haritada aç</a>`:''}<button id="dz">Bugün ziyaret ettim</button></div>
+<div class="ydbtns">${y.tel?`<a class="b" href="tel:${esc(y.tel)}">Ara</a><a class="b" target="_blank" href="https://wa.me/${wa(y.tel)}">WhatsApp</a>`:''}${/^https?:/.test(y.konum||'')?`<a class="b" target="_blank" href="${esc(y.konum)}">Haritada aç</a>`:''}<button id="dz">＋ Ziyaret Kaydet</button></div>
 </div></div>
 <div style="text-align:right"><small>Son ziyaret</small><br><b>${s?fmtD(s)+' ('+(a==0?'bugün':a+' gün önce')+')':'Kayıt yok'}</b><br><small>${gel?'Planlanan: '+fmtD(gel):'Planda yok'}</small></div>
 </div>
@@ -2387,7 +2547,7 @@ $('#yd').innerHTML=`<div class="ydcard">
 <div class="ydgrid">${tiles.map(([k,n,ttl,sub,wr])=>`<div class="ydtile${dk==k?' on':''}${wr?' wr':''}" data-k="${k}"><b>${n}</b><span>${ttl}</span><small>${sub}</small></div>`).join('')}</div>
 <div class="ydpan">${pan}</div>
 ${!tbL.length?`<div class="tbwarn" data-k="tb" style="cursor:pointer"><span>⚠ <b>Tatbikat yapılmadı</b> — Bu yerleşke için henüz tatbikat kaydı girilmemiş.</span><button type="button" class="p" data-tbadd="1" style="padding:4px 10px;font-size:.8rem">＋ Tatbikat Ekle</button></div>`:""}
-<small>Son ziyaret, haftalık programdaki geçmiş günlerden ve "Bugün ziyaret ettim" kaydından hesaplanır.</small></div>`;
+<small>Son ziyaret, onaylanan/eklenen ziyaret kayıtlarından ve saha tespiti girilen tarihlerden hesaplanır.</small></div>`;
 hydrateImgs($('#yd'))}
 $('#yd').onclick=e=>{const d=e.target.dataset||{};
 if(d.ydsf){ydSahaF=d.ydsf;return renderD()}
@@ -2420,9 +2580,9 @@ if(d.ydisadd){const v=($('#ydis_in').value||'').trim();if(!v)return;setDoc(doc(d
 if(e.target.matches('input'))return;
 const c=e.target.closest('[data-c]');if(c)return pcard(c.dataset.c);
 const k=e.target.closest('[data-k]');if(k){dk=k.dataset.k;return renderD()}
-const i=e.target.id;if(i=='db')det('');if(i=='de'||i=='de2'){fm(cur,Y[cur])}if(i=='dz'){setDoc(yd(cur),{sonZiyaret:iso(new Date())},{merge:true}).catch(x=>alert(x.message));tst('Ziyaret kaydedildi ✓')}};
+const i=e.target.id;if(i=='db')det('');if(i=='de'||i=='de2'){fm(cur,Y[cur])}if(i=='dz'){openZiyModal({yer:cur})}};
 $('#yd').onchange=e=>{const d=e.target.dataset||{};if(d.ydisok){setDoc(doc(db,'users',uid,'isler',d.ydisok),{bitti:true},{merge:true}).catch(x=>alert(x.message));tst('İş tamamlandı ✓')}};
-function renderS(){const iw=new Set(GN.slice(0,5).flatMap((_,i)=>PR[addD(wk,i)]||[])),l=Object.keys(Y).filter(i=>!iw.has(i)).map(i=>[i,son(i)]).sort((a,b)=>a[1].localeCompare(b[1])).slice(0,4);
+function renderS(){const iw=new Set(GN.slice(0,5).flatMap((_,i)=>{const d=addD(wk,i);return (PR[d]||[]).filter(x=>PR_ST[d]?.[x]?.durum!='gidilmedi')})),l=Object.keys(Y).filter(i=>!iw.has(i)).map(i=>[i,son(i)]).sort((a,b)=>a[1].localeCompare(b[1])).slice(0,4);
 $('#ws').innerHTML=l.length?'<div class="bsec" style="margin-bottom:0"><div class="bsec-h"><span>Uzun süredir gidilmeyenler</span></div>'+l.map(([i,s])=>`<div class="row"><div><b>${esc(lab(i))}</b><br><small>${s?ago(s)+' gündür gidilmedi':'Ziyaret kaydı yok'}</small></div><select>${GN.slice(0,5).map((g,j)=>`<option value="${addD(wk,j)}">${g}</option>`).join('')}</select><button class="p" data-sa="${esc(i)}">Ekle</button></div>`).join('')+'</div>':''}
 $('#ws').onclick=e=>{const i=e.target.dataset.sa;if(!i)return;const d=e.target.parentElement.querySelector('select').value;sd(d,[...(PR[d]||[]),i])};
 let pe=null;const goTab=t=>{if(t=='h'){showMainTab('b');setBMode('week');return}if(t=='k'){showMainTab('f');setFMode('kaza');return}if(t=='dk'){showMainTab('e');setEMode(dkMode=='kur'?'kur':'def');return}if(t=='b'){showMainTab('b');setBMode('today');return}if(t=='f'){showMainTab('f');setFMode('saha');return}if(t=='e'){showMainTab('e');setEMode('evrak');return}showMainTab(t)},dirt=()=>{const p=P[pe.tc];return !!p&&(JSON.stringify(pe.ys)!=JSON.stringify(ys(p))||pe.fg!=(p.fiiliGorev||'')||pe.bi!=(p.birim||''))},mk=(k,v)=>/(^|\s)t\.?c/i.test(k)&&!pf.tc?'•••••••'+String(v).slice(-2):v;
@@ -2608,10 +2768,149 @@ async function dofRapor(){const fy=x=>x.yer||'_',ids=Object.entries(BU).filter((
 akEnsure('ak_dof_'+(yr||'_')+'_'+t,{tur:'dof',baslik:`DÖF Raporu — ${loc} (${ds})`,yer:yr||'',yers:yr?[yr]:[],tarih:t});
 up(`✓ DÖF raporu indirildi · Evrak iş akışına eklendi (${esc(ds)})`,100,'ok');
 }catch(x){up('✗ Hata: '+esc(x.message),null,'er')}}
-function renderF(){const a=Object.values(BU),ac=a.filter(isAcik).length,gdC=a.filter(x=>x.durum=='giderildi').length,sh=$('#zfa').checked;$('#zpc').innerHTML=`<span class="pill ${ac?'w':'g'}">Açık ${ac}</span><span class="pill g">Giderilen ${gdC}</span>`;$('#zfb').hidden=!ZV.t;const fy=x=>x.yer||'_',nmY=i=>i=='_'?'Yerleşke seçilmemiş':(Y[i]?.ad||Y[i]?.kisa||i),back=t=>`<button data-zb="1">◀ ${t}</button>`;let o='';if(!ZV.y){const ids=[...new Set([...Object.keys(Y),...a.map(fy)])].map(i=>{const l=a.filter(x=>fy(x)==i),gz=new Set(l.map(x=>x.tarih));return {i,n:gz.size,ac:l.filter(isAcik).length,son:[...gz].sort().pop()||''}}).filter(f=>f.i!='_'||f.n).sort((p,q)=>q.ac-p.ac||tr(nmY(p.i),nmY(q.i)));o='<div class="bt">Yerleşke klasörleri</div><div class="zgrid">'+ids.map(f=>`<div class="box" data-zy="${esc(f.i)}" style="cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(nmY(f.i))}</b>${Y[f.i]?.daire?`<span class="pill">${esc(Y[f.i].daire.replace(' Dairesi Başkanlığı',''))}</span>`:''}</div><small>${f.n} gezi · ${f.ac} açık tespit${f.son?' · son: '+fd(f.son)+'.'+f.son.slice(0,4):''}</small></div>`).join('')+'</div>'}else{const yy=ZV.y,L=Object.entries(BU).filter(([,x])=>fy(x)==yy),G={};L.forEach(([id,x])=>(G[x.tarih]??=[]).push([id,x]));const key=t=>(yy=='_'?'':yy)+'|'+t,acL=L.filter(([,x])=>isAcik(x)),gdL=L.filter(([,x])=>x.durum=='giderildi');if(!ZV.t){const ts=Object.keys(G).sort().reverse();o=`<div class="ph" style="margin:0 0 8px"><div>${back('Yerleşkeler')}<h2 style="margin:10px 0 2px">${esc(nmY(yy))}</h2><small>${ts.length} gezi · ${acL.length} açık · ${gdL.length} giderilen</small></div><span class="bar"><button data-zimp="1">Eski rapordan yükle (.docx)</button>${acL.length?'<button data-zold="1">Eski uygunsuzluklardan getir</button>':''}</span></div><div class="bar"><button class="${ZV.tab=='g'?'p':''}" data-ztab="g">Geziler (${ts.length})</button><button class="${ZV.tab=='a'?'p':''}" data-ztab="a">Açık uygunsuzluklar (${acL.length})</button><button class="${ZV.tab=='d'?'p':''}" data-ztab="d">DÖF (${gdL.length})</button><button class="${ZV.tab=='r'?'p':''}" data-ztab="r">Risk değerlendirmesi</button></div>`;if(ZV.tab=='g')o+=ts.map(t=>{const l=G[t],ao=l.filter(([,x])=>isAcik(x)).length;return `<div class="row" data-zt="${t}" style="cursor:pointer"><div><b>${fd(t)}.${t.slice(0,4)} saha gezisi</b><br><small>${l.length} tespit · ${ao} açık</small></div><span class="zact"><button type="button" data-zrv="${esc(t)}">👁 İncele</button><button type="button" class="p" data-zr="${esc(key(t))}">↓ Word</button></span></div>`}).join('')||'<p><small>Tespit yok.</small></p>';if(ZV.tab=='a'){const sAc=[...acL].sort((p,q)=>((q[1].dofBekliyor?1:0)-(p[1].dofBekliyor?1:0))||(p[1].onceki||p[1].tarih||'').localeCompare(q[1].onceki||q[1].tarih||''));o+=`<div class="box"><div class="bar"><input type="search" data-zaq="1" placeholder="Açık uygunsuzluklarda ara…" style="flex:1;min-width:180px">${acL.length?'<button type="button" class="p" data-zctrl="1">👁 Kontrol Modu</button>':''}</div></div>`+(sAc.map(([id,x])=>renderFindingCard(id,x,{ctx:'acik'})).join('')||'<p><small>Açık uygunsuzluk yok.</small></p>')}if(ZV.tab=='d'){if(!dfInit.has(yy)){dfInit.add(yy);gdL.forEach(([id])=>dfSel.add(id))}const wDof=acL.filter(([,x])=>x.dofBekliyor),oAc=acL.filter(([,x])=>!x.dofBekliyor),sGd=[...gdL].sort((p,q)=>(q[1].sonrasi?.tarih||q[1].tarih||'').localeCompare(p[1].sonrasi?.tarih||p[1].tarih||'')),selN=sGd.filter(([id])=>dfSel.has(id)).length;o+=`<div class="box"><div class="bar" style="justify-content:space-between"><span class="bar"><button data-zimp="1">Eski rapordan yükle (.docx)</button><button data-dfop="">＋ Manuel DÖF</button></span><span class="bar"><input type="date" data-dfrd="1" value="${esc(ZV.dfDt)}"><button class="p" data-dfrgo="1"${selN?'':' disabled'}>DÖF Raporu İndir (${selN})</button></span></div></div>`;if(wDof.length)o+=`<h3 class="gh">DÖF'e alınanlar (${wDof.length})</h3>`+wDof.map(([id,x])=>renderFindingCard(id,x,{ctx:'dofw'})).join('');if(oAc.length)o+=`<h3 class="gh">Diğer açık uygunsuzluklar (${oAc.length})</h3>`+oAc.map(([id,x])=>renderFindingCard(id,x,{ctx:'dofa'})).join('');o+=`<h3 class="gh">Kapatılanlar (${sGd.length})${sGd.length?' <button data-dfall="1" style="padding:4px 8px;font-size:.8rem">Tümü</button> <button data-dfall="0" style="padding:4px 8px;font-size:.8rem">Temizle</button>':''}</h3>`+(sGd.map(([id,x])=>renderFindingCard(id,x,{ctx:'dofok',showDofChk:true,chk:dfSel.has(id)})).join('')||'<p><small>Kapatılan DÖF yok.</small></p>')}if(ZV.tab=='r')o+='<div class="box"><div class="bt">5x5 risk değerlendirmesi</div><small>Tüm modüller tamamlandıktan sonra eklenecek.</small></div>'}else{const all=G[ZV.t]||[],vis=all.filter(([,x])=>sh||x.durum!='giderildi').sort((p,q)=>bSort(p[1],q[1]));o=`<div class="ph" style="margin:0 0 8px"><div>${back(nmY(yy))}<h2 style="margin:10px 0 2px">${fd(ZV.t)}.${ZV.t.slice(0,4)} saha gezisi</h2><small>${esc(nmY(yy))} · ${all.length} tespit · ${all.filter(([,x])=>isAcik(x)).length} açık</small></div><span class="bar"><button type="button" data-zrv="${esc(ZV.t)}">👁 İncele</button><button type="button" data-zold="1">Eski uygunsuzluklardan getir</button><button type="button" class="p" data-zr="${esc(key(ZV.t))}">↓ Word Rapor</button></span></div>`+(vis.map(([id,x],idx)=>renderFindingCard(id,x,{ctx:'trip',idx,tot:vis.length})).join('')||'<p><small>Gösterilecek tespit yok.</small></p>')}}$('#zlist').innerHTML=o;hydrateImgs($('#zlist'))}
+let zSortKey='acik',zSortDir=-1,zmvState=null;
+function openZmvModal({oldYer,tarih=''}={}){
+  const isTrip=!!tarih,oldLbl=oldYer=='_'?'Yerleşke seçilmemiş':(Y[oldYer]?.ad||Y[oldYer]?.kisa||oldYer);
+  const buList=Object.entries(BU).filter(([,x])=>(x.yer||'_')==oldYer&&(!isTrip||x.tarih==tarih));
+  const zyList=isTrip?[]:Object.entries(ZIY).filter(([,z])=>(z.yer||'_')==oldYer);
+  const akList=Object.entries(AK).filter(([,x])=>x&&(x.yer==oldYer||(oldYer=='_'&&!x.yer&&['saha','dof'].includes(x.tur)))&&(!isTrip||x.tarih==tarih));
+  zmvState={oldYer,tarih,buList,zyList,akList};
+  $('#zmvmt').textContent=isTrip?`${fmtD(tarih)} Gezisinin Yerleşkesini Değiştir`:`Kayıtları Doğru Yerleşkeye Taşı`;
+  $('#zmvinfo').innerHTML=isTrip
+    ?`<b>${esc(oldLbl)}</b> · <b>${fmtD(tarih)}</b> gezisindeki <b>${buList.length} tespit</b>${akList.length?` ve <b>${akList.length} evrak iş akışı</b>`:''} seçeceğiniz yerleşkeye aktarılacak.`
+    :`<b>${esc(oldLbl)}</b> klasöründeki <b>${buList.length} tespit</b>${zyList.length?`, <b>${zyList.length} ziyaret</b>`:''}${akList.length?` ve <b>${akList.length} evrak iş akışı</b>`:''} seçeceğiniz yerleşkeye taşınacak.`;
+  $('#zmv_yer').innerHTML='<option value="">Hedef yerleşke seçin…</option>'+yopt();
+  if(Y[oldYer])$('#zmv_yer').value=oldYer;
+  $('#zmvg').showModal();
+}
+$('#zmvf').onsubmit=e=>{
+  e.preventDefault();
+  if(!zmvState)return;
+  const target=$('#zmv_yer').value;
+  if(!target||!Y[target])return alert('Lütfen geçerli bir hedef yerleşke seçin.');
+  if(target==zmvState.oldYer)return alert('Farklı bir yerleşke seçin.');
+  const {oldYer,buList,zyList,akList}=zmvState,targetLbl=lab(target),ops=[];
+  buList.forEach(([bid])=>ops.push(b=>b.set(doc(db,'users',uid,'bulgular',bid),{yer:target},{merge:true})));
+  zyList.forEach(([zid0])=>ops.push(b=>b.set(doc(db,'users',uid,'ziyaretler',zid0),{yer:target},{merge:true})));
+  akList.forEach(([akId,x])=>{
+    const yers=[...new Set([...(x.yers||[]).filter(v=>v!=oldYer),target])];
+    const oldLoc=oldYer=='_'?'':(Y[oldYer]?.kisa||Y[oldYer]?.ad||oldYer);
+    const newBas=oldLoc&&x.baslik&&x.baslik.includes(oldLoc)?x.baslik.replace(oldLoc,targetLbl):x.baslik;
+    if((x.tur=='saha'||x.tur=='dof')&&x.tarih){
+      const newId=`ak_${x.tur}_${target}_${x.tarih}`;
+      if(newId!=akId){
+        ops.push(b=>b.set(doc(db,'users',uid,'akislar',newId),{...x,yer:target,yers,baslik:newBas},{merge:true}));
+        ops.push(b=>b.delete(doc(db,'users',uid,'akislar',akId)));
+        return;
+      }
+    }
+    ops.push(b=>b.set(doc(db,'users',uid,'akislar',akId),{yer:target,yers,baslik:newBas},{merge:true}));
+  });
+  commit(ops);
+  $('#zmvg').close();
+  ZV.y=target;
+  renderF();
+  tst(`Kayıtlar "${targetLbl}" yerleşkesine taşındı ✓`);
+};
+function renderF(){
+  const a=Object.values(BU),ac=a.filter(isAcik).length,gdC=a.filter(x=>x.durum=='giderildi').length,sh=$('#zfa').checked;
+  $('#zpc').innerHTML=`<span class="pill ${ac?'w':'g'}">Açık ${ac}</span><span class="pill g">Giderilen ${gdC}</span>`;
+  $('#zfbar').hidden=!!ZV.y;
+  $('#zfb').hidden=!ZV.t;
+  const fy=x=>x.yer||'_',nmY=i=>i=='_'?'Yerleşke seçilmemiş':(Y[i]?.ad||Y[i]?.kisa||i),back=t=>`<button data-zb="1">◀ ${t}</button>`;
+  let o='';
+  if(!ZV.y){
+    // Populate daire filter without losing current value
+    const curD=$('#zsd').value,dList=[...new Set(Object.values(Y).map(y=>y.daire).filter(Boolean))].sort(tr);
+    $('#zsd').innerHTML='<option value="">Tüm daireler</option>'+dList.map(d=>`<option value="${esc(d)}">${esc(d.replace(' Dairesi Başkanlığı',''))}</option>`).join('');
+    $('#zsd').value=curD;
+    const q=norm($('#zsq').value),onlyAcik=$('#zso').checked;
+    const allIds=[...new Set([...Object.keys(Y),...a.map(fy),...Object.values(ZIY).map(z=>z.yer).filter(Boolean)])];
+    const rows=allIds.map(i=>{
+      const l=a.filter(x=>fy(x)==i),rDts=reportDatesOf(i),vDts=i=='_'?rDts:visitDatesOf(i);
+      const sonD=vDts.length?vDts[vDts.length-1]:'',daire=Y[i]?.daire||'';
+      return {i,ad:nmY(i),daire,daireKisa:daire.replace(' Dairesi Başkanlığı',''),ziyN:vDts.length,rapN:rDts.length,ac:l.filter(isAcik).length,tot:l.length,son:sonD,orphan:(i!='_'&&!Y[i])};
+    }).filter(f=>{
+      if(f.i=='_'&&!f.tot)return false;
+      if(curD&&f.daire!=curD)return false;
+      if(onlyAcik&&!f.ac)return false;
+      if(q&&!norm([f.ad,f.daire,f.i].join(' ')).includes(q))return false;
+      return true;
+    }).sort((p,q0)=>{
+      let r=0;
+      if(zSortKey=='yer')r=tr(p.ad,q0.ad);
+      else if(zSortKey=='daire')r=tr(p.daireKisa||'zzz',q0.daireKisa||'zzz')||tr(p.ad,q0.ad);
+      else if(zSortKey=='gezi')r=(p.ziyN-q0.ziyN)||(p.rapN-q0.rapN);
+      else if(zSortKey=='acik')r=(p.ac-q0.ac)||(p.tot-q0.tot);
+      else if(zSortKey=='toplam')r=p.tot-q0.tot;
+      else if(zSortKey=='son')r=(p.son||'').localeCompare(q0.son||'');
+      if(r!==0)return r*zSortDir;
+      return tr(p.ad,q0.ad);
+    });
+    const shd=(k,lbl,aln='')=>`<span class="shd${zSortKey==k?' on':''}" data-zsort="${k}"${aln?` style="justify-content:${aln}"`:''}>${lbl}${zSortKey==k?(zSortDir>0?' ▲':' ▼'):''}</span>`;
+    const gezTxt=f=>{if(!f.ziyN&&!f.rapN)return '<small>0 ziyaret</small>';return `<b>${f.ziyN}</b> <small>ziyaret</small> · <b>${f.rapN}</b> <small>rapor</small>`};
+    const sonTxt=f=>{if(!f.son)return '<small>Kayıt yok</small>';const ag=ago(f.son);return `${fmtD(f.son)} <small>(${ag==0?'bugün':ag+'g'})</small>`};
+    o=(rows.length?`<div class="prow srow phd">${shd('yer','Yerleşke')}${shd('daire','Daire')}${shd('gezi','Gezi Sayısı')}${shd('acik','Açık Tespit','center')}${shd('toplam','Toplam','center')}${shd('son','Son Ziyaret')}</div>`:'')
+      +(rows.map(f=>`<div class="prow srow" data-zy="${esc(f.i)}" style="cursor:pointer${f.orphan?';border-left:4px solid var(--wr)':''}">
+        <div style="min-width:0">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <b>${esc(f.ad)}</b>
+            ${f.orphan?`<span class="pill w" style="font-size:.71rem;padding:1px 7px">⚠ Kayıtsız ID</span><button type="button" data-zmoveid="${esc(f.i)}" style="padding:2px 8px;font-size:.74rem">Yerleşkeye Taşı</button>`:''}
+            ${f.i=='_'?`<button type="button" data-zmoveid="_" style="padding:2px 8px;font-size:.74rem">Yerleşkeye Ata</button>`:''}
+            <span class="smo">${f.daireKisa?`<span class="pill" style="font-size:.71rem;padding:1px 7px">${esc(f.daireKisa)}</span>`:''}</span>
+          </div>
+          <small class="smo" style="margin-top:3px">${f.ziyN} ziyaret · ${f.rapN} rapor · ${f.ac} açık / ${f.tot} toplam${f.son?' · Son: '+fmtD(f.son):''}</small>
+        </div>
+        <div class="sd">${f.daireKisa?`<span class="pill" style="font-size:.76rem;padding:2px 9px">${esc(f.daireKisa)}</span>`:'<small>-</small>'}</div>
+        <div class="sd">${gezTxt(f)}</div>
+        <div class="sd" style="text-align:center">${f.ac?`<span class="pill w">${f.ac}</span>`:'<span class="pill g">0</span>'}</div>
+        <div class="sd" style="text-align:center;font-weight:700">${f.tot}</div>
+        <div class="sd">${sonTxt(f)}</div>
+      </div>`).join('')||'<div class="box"><small>Bu filtrede yerleşke bulunamadı.</small></div>');
+  }else{
+    const yy=ZV.y,L=Object.entries(BU).filter(([,x])=>fy(x)==yy),G={};
+    L.forEach(([id,x])=>(G[x.tarih]??=[]).push([id,x]));
+    const key=t=>(yy=='_'?'':yy)+'|'+t,acL=L.filter(([,x])=>isAcik(x)),gdL=L.filter(([,x])=>x.durum=='giderildi');
+    const isOrphan=(yy!='_'&&!Y[yy]);
+    if(!ZV.t){
+      const ts=Object.keys(G).sort().reverse();
+      const pureZiy=Object.entries(ZIY).filter(([,z])=>z.yer==yy&&z.tarih&&!G[z.tarih]).sort((a,b)=>(b[1].tarih||'').localeCompare(a[1].tarih||''));
+      const totZiy=(yy=='_'?ts.length:visitDatesOf(yy).length);
+      o=`${isOrphan?`<div class="dkwarn" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>⚠ <b>"${esc(yy)}"</b> yerleşkesi Yerleşkeler listesinde kayıtlı değil. Kayıtları doğru yerleşkeye taşıyabilirsiniz.</span><button type="button" class="p" data-zmoveid="${esc(yy)}" style="padding:5px 11px;font-size:.82rem">Doğru Yerleşkeye Taşı</button></div>`:''}
+      <div class="ph" style="margin:0 0 8px"><div>${back('Yerleşkeler')}<h2 style="margin:10px 0 2px">${esc(nmY(yy))}</h2><small>${totZiy} ziyaret · ${ts.length} raporlu gezi · ${acL.length} açık · ${gdL.length} giderilen${son(yy)?' · Son ziyaret: '+fmtD(son(yy)):''}</small></div><span class="bar">${Y[yy]?`<button type="button" data-zzyadd="${esc(yy)}">＋ Ziyaret Kaydet</button>`:''}<button data-zimp="1">Eski rapordan yükle (.docx)</button>${acL.length?'<button data-zold="1">Eski uygunsuzluklardan getir</button>':''}</span></div>
+      <div class="bar"><button class="${ZV.tab=='g'?'p':''}" data-ztab="g">Geziler (${ts.length+pureZiy.length})</button><button class="${ZV.tab=='a'?'p':''}" data-ztab="a">Açık uygunsuzluklar (${acL.length})</button><button class="${ZV.tab=='d'?'p':''}" data-ztab="d">DÖF (${gdL.length})</button><button class="${ZV.tab=='r'?'p':''}" data-ztab="r">Risk değerlendirmesi</button></div>`;
+      if(ZV.tab=='g'){
+        const allTrips=[...ts.map(t=>({kind:'rap',t})),...pureZiy.map(([zid0,z])=>({kind:'ziy',t:z.tarih,zid:zid0,z}))].sort((a,b)=>(b.t||'').localeCompare(a.t||''));
+        o+=allTrips.map(item=>{
+          if(item.kind=='rap'){
+            const t=item.t,l=G[t],ao=l.filter(([,x])=>isAcik(x)).length;
+            return `<div class="row" data-zt="${t}" style="cursor:pointer"><div><b>${fd(t)}.${t.slice(0,4)} saha gezisi</b> <span class="pill" style="font-size:.73rem;padding:2px 8px">Raporlu</span><br><small>${l.length} tespit · ${ao} açık</small></div><span class="zact"><button type="button" data-zrv="${esc(t)}">👁 İncele</button><button type="button" class="p" data-zr="${esc(key(t))}">↓ Word</button></span></div>`;
+          }
+          const z=item.z;
+          return `<div class="row" style="border-left:4px solid var(--ok)"><div><b>${fmtD(z.tarih)} saha ziyareti</b> <span class="pill ok" style="font-size:.73rem;padding:2px 8px">✓ Onaylı · Tespit yok</span><br><small>${z.planTarih&&z.planTarih!=z.tarih?'Planlanan: '+fmtD(z.planTarih)+(z.not?' · ':''):''}${esc(z.not||'Temiz ziyaret kaydı')}</small></div><span class="zact"><button type="button" data-zydel="${esc(item.zid)}" style="color:#dc2626">Sil</button></span></div>`;
+        }).join('')||'<p><small>Ziyaret veya tespit kaydı yok.</small></p>';
+      }
+      if(ZV.tab=='a'){const sAc=[...acL].sort((p,q)=>((q[1].dofBekliyor?1:0)-(p[1].dofBekliyor?1:0))||(p[1].onceki||p[1].tarih||'').localeCompare(q[1].onceki||q[1].tarih||''));o+=`<div class="box"><div class="bar"><input type="search" data-zaq="1" placeholder="Açık uygunsuzluklarda ara…" style="flex:1;min-width:180px">${acL.length?'<button type="button" class="p" data-zctrl="1">👁 Kontrol Modu</button>':''}</div></div>`+(sAc.map(([id,x])=>renderFindingCard(id,x,{ctx:'acik'})).join('')||'<p><small>Açık uygunsuzluk yok.</small></p>')}
+      if(ZV.tab=='d'){if(!dfInit.has(yy)){dfInit.add(yy);gdL.forEach(([id])=>dfSel.add(id))}const wDof=acL.filter(([,x])=>x.dofBekliyor),oAc=acL.filter(([,x])=>!x.dofBekliyor),sGd=[...gdL].sort((p,q)=>(q[1].sonrasi?.tarih||q[1].tarih||'').localeCompare(p[1].sonrasi?.tarih||p[1].tarih||'')),selN=sGd.filter(([id])=>dfSel.has(id)).length;o+=`<div class="box"><div class="bar" style="justify-content:space-between"><span class="bar"><button data-zimp="1">Eski rapordan yükle (.docx)</button><button data-dfop="">＋ Manuel DÖF</button></span><span class="bar"><input type="date" data-dfrd="1" value="${esc(ZV.dfDt)}"><button class="p" data-dfrgo="1"${selN?'':' disabled'}>DÖF Raporu İndir (${selN})</button></span></div></div>`;if(wDof.length)o+=`<h3 class="gh">DÖF'e alınanlar (${wDof.length})</h3>`+wDof.map(([id,x])=>renderFindingCard(id,x,{ctx:'dofw'})).join('');if(oAc.length)o+=`<h3 class="gh">Diğer açık uygunsuzluklar (${oAc.length})</h3>`+oAc.map(([id,x])=>renderFindingCard(id,x,{ctx:'dofa'})).join('');o+=`<h3 class="gh">Kapatılanlar (${sGd.length})${sGd.length?' <button data-dfall="1" style="padding:4px 8px;font-size:.8rem">Tümü</button> <button data-dfall="0" style="padding:4px 8px;font-size:.8rem">Temizle</button>':''}</h3>`+(sGd.map(([id,x])=>renderFindingCard(id,x,{ctx:'dofok',showDofChk:true,chk:dfSel.has(id)})).join('')||'<p><small>Kapatılan DÖF yok.</small></p>')}
+      if(ZV.tab=='r')o+='<div class="box"><div class="bt">5x5 risk değerlendirmesi</div><small>Tüm modüller tamamlandıktan sonra eklenecek.</small></div>';
+    }else{
+      const all=G[ZV.t]||[],vis=all.filter(([,x])=>sh||x.durum!='giderildi').sort((p,q)=>bSort(p[1],q[1]));
+      o=`<div class="ph" style="margin:0 0 8px"><div>${back(nmY(yy))}<h2 style="margin:10px 0 2px">${fd(ZV.t)}.${ZV.t.slice(0,4)} saha gezisi</h2><small>${esc(nmY(yy))} · ${all.length} tespit · ${all.filter(([,x])=>isAcik(x)).length} açık</small></div><span class="bar"><button type="button" data-zmovetrip="${esc(ZV.t)}">⇄ Yerleşkeyi Değiştir</button><button type="button" data-zrv="${esc(ZV.t)}">👁 İncele</button><button type="button" data-zold="1">Eski uygunsuzluklardan getir</button><button type="button" class="p" data-zr="${esc(key(ZV.t))}">↓ Word Rapor</button></span></div>`+(vis.map(([id,x],idx)=>renderFindingCard(id,x,{ctx:'trip',idx,tot:vis.length})).join('')||'<p><small>Gösterilecek tespit yok.</small></p>');
+    }
+  }
+  $('#zlist').innerHTML=o;
+  hydrateImgs($('#zlist'));
+}
+$('#zsq').oninput=renderF;$('#zsd').onchange=renderF;$('#zso').onchange=renderF;
+$('#zsx').onclick=()=>{$('#zsq').value='';$('#zsd').value='';$('#zso').checked=false;renderF()};
 function fopen(id){zid=id;zph=[];const x=BU[id]||{};zft=fList(x).map(p=>({...p}));$('#zl').innerHTML='<option value="">Yerleşke seç</option>'+yopt();$('#zdt').value=x.tarih||ZV.t||iso(new Date());$('#zl').value=x.yer||(ZV.y&&ZV.y!='_'?ZV.y:'')||(PR[iso(new Date())]||[]).find(i=>Y[i])||'';$('#zt').value=x.tespit||'';$('#zo').value=x.oneri||'';$('#zy').value=(x.yasal||[]).join('\n');$('#zs').value=x.sorumlu??(Y[$('#zl').value]?.rapor||'');$('#zr').value=x.termin||'İvedilikle';$('#zpr').value=x.onceki||'';$('#zn').value='';$('#zd').value=x.durum||'acik';zet=[...(x.etiketler||[])];zetRender();$('#zx').style.display=id?'':'none';zpvRender();$('#zg').showModal()}
 $('#zadd').onclick=()=>fopen('');
-$('#zlist').onclick=e=>{const d=e.target.dataset;if(d.zr)return rapor(d.zr);if(d.zrv)return openSahaViewer({yer:ZV.y=='_'?'':ZV.y,tarih:d.zrv,mode:'trip'});if(d.zctrl)return openSahaViewer({yer:ZV.y=='_'?'':ZV.y,mode:'acik',sort:'desc'});if(d.zimp)return $('#zimf').click();if(d.zold)return zoldOpen(ZV.t||iso(new Date()));if(d.zm)return zmove(d.zid,+d.zm);if(d.ze)return fopen(d.ze);if(d.zdel)return zdel(d.zdel);if(d.dfop!=null)return dofOpen(d.dfop);if(d.dfrgo)return dofRapor();if(d.dftog){const x=BU[d.dftog];if(x){setDoc(doc(db,'users',uid,'bulgular',d.dftog),{dofBekliyor:!x.dofBekliyor},{merge:true}).catch(er=>alert(er.message));tst(x.dofBekliyor?"DÖF'ten çıkarıldı":"DÖF'e alındı ✓")}return}if(d.dfu){setDoc(doc(db,'users',uid,'bulgular',d.dfu),{durum:'acik',dofBekliyor:true},{merge:true}).catch(er=>alert(er.message));dfSel.delete(d.dfu);tst('Tekrar açıldı');return}if(d.dfall!=null){const fy=x=>x.yer||'_';Object.entries(BU).filter(([,x])=>fy(x)==ZV.y&&x.durum=='giderildi').forEach(([id])=>d.dfall=='1'?dfSel.add(id):dfSel.delete(id));return renderF()}if(d.zb){ZV.t?ZV.t='':ZV.y='';return renderF()}if(d.ztab){ZV.tab=d.ztab;return renderF()}if(e.target.matches('input'))return;const y=e.target.closest('[data-zy]');if(y){ZV.y=y.dataset.zy;ZV.t='';ZV.tab='g';return renderF()}const t=e.target.closest('[data-zt]');if(t){ZV.t=t.dataset.zt;return renderF()}const r=e.target.closest('[data-z]');if(r)fopen(r.dataset.z)};
+$('#zlist').onclick=e=>{const d=e.target.dataset;const srtEl=e.target.closest('[data-zsort]');if(srtEl){const k=srtEl.dataset.zsort;if(zSortKey==k)zSortDir=-zSortDir;else{zSortKey=k;zSortDir=(k=='yer'||k=='daire')?1:-1}return renderF()}
+if(d.zmoveid!=null)return openZmvModal({oldYer:d.zmoveid});
+if(d.zmovetrip)return openZmvModal({oldYer:ZV.y,tarih:d.zmovetrip});
+if(d.zzyadd)return openZiyModal({yer:d.zzyadd});
+if(d.zydel&&confirm('Bu ziyaret kaydı silinsin mi?')){deleteDoc(doc(db,'users',uid,'ziyaretler',d.zydel)).catch(err=>alert(err.message));tst('Ziyaret silindi');return}
+if(d.zr)return rapor(d.zr);if(d.zrv)return openSahaViewer({yer:ZV.y=='_'?'':ZV.y,tarih:d.zrv,mode:'trip'});if(d.zctrl)return openSahaViewer({yer:ZV.y=='_'?'':ZV.y,mode:'acik',sort:'desc'});if(d.zimp)return $('#zimf').click();if(d.zold)return zoldOpen(ZV.t||iso(new Date()));if(d.zm)return zmove(d.zid,+d.zm);if(d.ze)return fopen(d.ze);if(d.zdel)return zdel(d.zdel);if(d.dfop!=null)return dofOpen(d.dfop);if(d.dfrgo)return dofRapor();if(d.dftog){const x=BU[d.dftog];if(x){setDoc(doc(db,'users',uid,'bulgular',d.dftog),{dofBekliyor:!x.dofBekliyor},{merge:true}).catch(er=>alert(er.message));tst(x.dofBekliyor?"DÖF'ten çıkarıldı":"DÖF'e alındı ✓")}return}if(d.dfu){setDoc(doc(db,'users',uid,'bulgular',d.dfu),{durum:'acik',dofBekliyor:true},{merge:true}).catch(er=>alert(er.message));dfSel.delete(d.dfu);tst('Tekrar açıldı');return}if(d.dfall!=null){const fy=x=>x.yer||'_';Object.entries(BU).filter(([,x])=>fy(x)==ZV.y&&x.durum=='giderildi').forEach(([id])=>d.dfall=='1'?dfSel.add(id):dfSel.delete(id));return renderF()}if(d.zb){ZV.t?ZV.t='':ZV.y='';return renderF()}if(d.ztab){ZV.tab=d.ztab;return renderF()}if(e.target.matches('input'))return;const y=e.target.closest('[data-zy]');if(y){ZV.y=y.dataset.zy;ZV.t='';ZV.tab='g';return renderF()}const t=e.target.closest('[data-zt]');if(t){ZV.t=t.dataset.zt;return renderF()}const r=e.target.closest('[data-z]');if(r)fopen(r.dataset.z)};
 $('#zlist').onchange=e=>{const d=e.target.dataset;if(d.dfs){e.target.checked?dfSel.add(d.dfs):dfSel.delete(d.dfs);renderF()}if(d.dfrd)ZV.dfDt=e.target.value||iso(new Date())};
 $('#zlist').oninput=e=>{if(e.target.dataset.zaq){const q=norm(e.target.value);$('#zlist').querySelectorAll('[data-arow]').forEach(el=>el.style.display=!q||el.dataset.arow.includes(q)?'':'none')}};
 $('#zfa').onchange=renderF;$('#zl').onchange=()=>{if(!zid)$('#zs').value=Y[$('#zl').value]?.rapor||''};$('#zp').onchange=e=>{zph.push(...e.target.files);e.target.value='';zpvRender()};
