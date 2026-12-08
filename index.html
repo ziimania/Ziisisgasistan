@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v49</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v50</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -173,9 +173,17 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 .kico.red{background:#fee2e2;color:#dc2626}.kico.blu{background:#dbeafe;color:#2563eb}.kico.org{background:#ffedd5;color:#ea580c}.kico.amb{background:#fef3c7;color:#b45309}.kico.ok{background:var(--oks);color:var(--ok)}
 .klbl{font-size:.82rem;font-weight:600;color:var(--fg);line-height:1.25}.ksub{font-size:.74rem;color:var(--mu);line-height:1.25}
 .kdonut{display:flex;align-items:center;gap:11px}
-.qadd-box{background:var(--sf);border:1px solid var(--ln);border-radius:15px;padding:10px 12px;box-shadow:var(--sh);margin-bottom:22px}
+.bsec{background:#f8fafd;border:1.5px solid #cbd5e1;border-radius:18px;padding:15px 17px;margin-bottom:16px;box-shadow:0 1px 4px #0f172a0a}
+.bsec .kgrid,.bsec .bhero{margin-bottom:0}
+.bsec.qsec{background:#eff6ff;border-color:#93c5fd}
+.qadd-box{background:var(--sf);border:1.5px solid #93c5fd;border-radius:13px;padding:11px 12px;box-shadow:var(--sh);margin:8px 0 0}
 .qadd-box form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.qadd-box input,.qadd-box select{border-color:var(--ln);background:var(--bg);padding:9px 12px;font-size:.9rem}
+.qadd-box input,.qadd-box select{border:1.5px solid #94a3b8;background:var(--sf);color:var(--fg);padding:10px 12px;font-size:.92rem;border-radius:10px}
+.qadd-box #ib{border:2px solid #64748b;background:#fff;box-shadow:inset 0 1px 2px #0f172a12}
+.qadd-box #ib::placeholder{color:#64748b;opacity:1}
+.qadd-box input:focus,.qadd-box select:focus{border-color:var(--ac);outline:none;box-shadow:0 0 0 3px #2563eb2e}
+@media(prefers-color-scheme:dark){.bsec{background:#131c2e;border-color:#334155}.bsec.qsec{background:#15223d;border-color:#3b82f688}.qadd-box{border-color:#3b82f688}.qadd-box input,.qadd-box select{border-color:#475569;background:#0f172a}.qadd-box #ib{border-color:#60a5faaa;background:#0b1220}.qadd-box #ib::placeholder{color:#94a3b8}}
+@media(max-width:700px){.bsec{padding:12px 10px;border-radius:14px;margin-bottom:12px}}
 .bitem{display:flex;align-items:center;gap:12px;padding:12px 15px;margin:0 0 8px;background:var(--sf);border:1px solid var(--ln);border-radius:13px;box-shadow:var(--sh);transition:border-color .15s}
 .bitem:hover{border-color:var(--ac)}
 .bitem>div{flex:1;min-width:0}
@@ -246,32 +254,40 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
   <button type="button" id="bwxbtn" class="wxbtn">🌤️ Hava Durumu</button>
 </div>
 <div id="b-todayw">
-  <div class="bhero">
-    <div class="bhcol">
-      <div><h2 class="bhtitle">Bugün Nereye Gidiyorum?</h2><p class="bhsub" id="bd"></p></div>
-      <div class="bcard" id="broute"></div>
+  <div class="bsec">
+    <div class="bsec-h"><span>Genel İstatistiklerim</span></div>
+    <div class="kgrid" id="bs"></div>
+  </div>
+
+  <div class="bsec">
+    <div class="bhero">
+      <div class="bhcol">
+        <div><h2 class="bhtitle">Bugün Nereye Gidiyorum?</h2><p class="bhsub" id="bd"></p></div>
+        <div class="bcard" id="broute"></div>
+      </div>
     </div>
   </div>
 
-  <div class="bsec-h"><span>Genel İstatistiklerim</span></div>
-  <div class="kgrid" id="bs"></div>
+  <div class="bsec qsec">
+    <div><div class="bsec-h" style="margin-bottom:2px"><span>Hızlı İş Ekle</span></div><small>O an aklına gelen işi hemen ekle</small></div>
+    <div class="qadd-box"><form id="if"><input id="ib" placeholder="Yeni bir iş yazın…" style="flex:1;min-width:180px"><select id="iy" style="min-width:190px"></select><input type="date" id="idt"><button class="p">＋ Ekle</button></form></div>
+  </div>
 
-  <div style="margin-bottom:6px"><div class="bsec-h" style="margin-bottom:2px"><span>Hızlı İş Ekle</span></div><small>O an aklına gelen işi ekleme</small></div>
-  <div class="qadd-box"><form id="if"><input id="ib" placeholder="Yeni bir iş ekle…" style="flex:1;min-width:180px"><select id="iy" style="min-width:190px"></select><input type="date" id="idt"><button class="p">＋ Ekle</button></form></div>
-
-  <div class="bsec-h" style="margin-top:4px"><span id="be_hdr">Bugünün İşleri ve Evrak Takibi</span><button type="button" id="bgoev_btn" style="padding:5px 12px;font-size:.82rem">Tüm evrakları gör →</button></div>
-  <div id="bprogw"></div>
-  <div id="bl"></div>
-  <div id="bdue"></div>
-  <div id="be"></div>
+  <div class="bsec">
+    <div class="bsec-h"><span id="be_hdr">Evrak ve İmza Takibi</span><button type="button" id="bgoev_btn" style="padding:5px 12px;font-size:.82rem">Tüm evrakları gör →</button></div>
+    <div id="bprogw"></div>
+    <div id="bl"></div>
+    <div id="bdue"></div>
+    <div id="be"></div>
+  </div>
 </div>
 <div id="b-weekw" hidden>
   <div class="bar" style="justify-content:space-between;margin-bottom:8px">
     <span class="bar" style="padding:0"><button id="wp">◀</button><b id="wt"></b><button id="wn">▶</button><button id="wc">Geçen haftayı kopyala</button></span>
     <button type="button" id="whava" class="wxbtn">🌤️ Haftalık Hava</button>
   </div>
-  <div id="ws"></div>
   <div class="wk" id="wg"></div>
+  <div id="ws" style="margin-top:16px"></div>
 </div>
 </section>
 <section id="t-f" hidden>
@@ -2407,7 +2423,7 @@ const k=e.target.closest('[data-k]');if(k){dk=k.dataset.k;return renderD()}
 const i=e.target.id;if(i=='db')det('');if(i=='de'||i=='de2'){fm(cur,Y[cur])}if(i=='dz'){setDoc(yd(cur),{sonZiyaret:iso(new Date())},{merge:true}).catch(x=>alert(x.message));tst('Ziyaret kaydedildi ✓')}};
 $('#yd').onchange=e=>{const d=e.target.dataset||{};if(d.ydisok){setDoc(doc(db,'users',uid,'isler',d.ydisok),{bitti:true},{merge:true}).catch(x=>alert(x.message));tst('İş tamamlandı ✓')}};
 function renderS(){const iw=new Set(GN.slice(0,5).flatMap((_,i)=>PR[addD(wk,i)]||[])),l=Object.keys(Y).filter(i=>!iw.has(i)).map(i=>[i,son(i)]).sort((a,b)=>a[1].localeCompare(b[1])).slice(0,4);
-$('#ws').innerHTML=l.length?'<b>Uzun süredir gidilmeyenler</b>'+l.map(([i,s])=>`<div class="row"><div>${esc(lab(i))}<br><small>${s?ago(s)+' gündür gidilmedi':'Ziyaret kaydı yok'}</small></div><select>${GN.slice(0,5).map((g,j)=>`<option value="${addD(wk,j)}">${g}</option>`).join('')}</select><button class="p" data-sa="${esc(i)}">Ekle</button></div>`).join(''):''}
+$('#ws').innerHTML=l.length?'<div class="bsec" style="margin-bottom:0"><div class="bsec-h"><span>Uzun süredir gidilmeyenler</span></div>'+l.map(([i,s])=>`<div class="row"><div><b>${esc(lab(i))}</b><br><small>${s?ago(s)+' gündür gidilmedi':'Ziyaret kaydı yok'}</small></div><select>${GN.slice(0,5).map((g,j)=>`<option value="${addD(wk,j)}">${g}</option>`).join('')}</select><button class="p" data-sa="${esc(i)}">Ekle</button></div>`).join('')+'</div>':''}
 $('#ws').onclick=e=>{const i=e.target.dataset.sa;if(!i)return;const d=e.target.parentElement.querySelector('select').value;sd(d,[...(PR[d]||[]),i])};
 let pe=null;const goTab=t=>{if(t=='h'){showMainTab('b');setBMode('week');return}if(t=='k'){showMainTab('f');setFMode('kaza');return}if(t=='dk'){showMainTab('e');setEMode(dkMode=='kur'?'kur':'def');return}if(t=='b'){showMainTab('b');setBMode('today');return}if(t=='f'){showMainTab('f');setFMode('saha');return}if(t=='e'){showMainTab('e');setEMode('evrak');return}showMainTab(t)},dirt=()=>{const p=P[pe.tc];return !!p&&(JSON.stringify(pe.ys)!=JSON.stringify(ys(p))||pe.fg!=(p.fiiliGorev||'')||pe.bi!=(p.birim||''))},mk=(k,v)=>/(^|\s)t\.?c/i.test(k)&&!pf.tc?'•••••••'+String(v).slice(-2):v;
 const isEngelli=p=>{const v=norm(p.engelli||col(p.ham||{},'engelli durum')||''),d=String(p.engelliDerece||col(p.ham||{},'engelli derece')||'').trim();if(d&&d!='0'&&d!='-')return true;return !!v&&!['hayır','hayir','yok','değil','degil','0','-','normal','engelli değil','engelli degil'].includes(v)};
