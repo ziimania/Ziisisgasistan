@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v51</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v52</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -1166,7 +1166,7 @@ onSnapshot(collection(db,'users',uid,'temsilciler'),s=>{TM={};s.forEach(d=>TM[d.
 onSnapshot(collection(db,'users',uid,'meslekibelgeler'),s=>{MB={};s.forEach(d=>MB[d.id]=d.data());renderP();renderE();renderB();if($('#pg').open&&pe)pfill()});
 onSnapshot(collection(db,'users',uid,'akislar'),s=>{AK={};s.forEach(d=>AK[d.id]=d.data());renderE();renderB()});
 setTimeout(()=>{renderQ();checkKzTpl();if(navigator.onLine)qFlush()},2500)});
-const iso=d=>d.toLocaleDateString('sv'),addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},mon=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+const iso=d=>d.toLocaleDateString('sv'),addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},mon=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)},monthPenultimateMon=ym=>{const [y,m]=ym.split('-').map(Number);return addD(mon(iso(new Date(y,m,0,12,0))),-7)};
 const GN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'],AYLAR_TR=['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],fd=s=>s.slice(8)+'.'+s.slice(5,7),lab=i=>i=='__o'?'Ofis / Dökümantasyon':i=='__i'?'İzin / Diğer':(Y[i]?.ad||Y[i]?.kisa||i);
 const yopt=()=>Object.entries(Y).sort((a,b)=>tr(a[1].ad||'',b[1].ad||'')).map(([id,y])=>`<option value="${esc(id)}">${esc(y.ad||y.kisa)}</option>`).join('');
 const isAcik=x=>x.durum=='acik'&&!x.devretti,bSort=(a,b)=>((a.sira??1e15)-(b.sira??1e15))||(a.olusturma||'').localeCompare(b.olusturma||'');
@@ -1465,19 +1465,27 @@ function buildAllAkisItems(){
     if(hasSrcUst&&!(dos.ust_yuk||[]).length)dos.ust_yuk=srcUstFiles;
     map.set(id,{...base,...(ex||{}),id,baslik:base.baslik,yer:base.yer||ex?.yer||'',yers:base.yers||ex?.yers||[],tarih:base.tarih||ex?.tarih||today,dosyalar:dos,adimlar:{...(ex?.adimlar||{})}});
   };
-  // Aylık zorunlu Kurul (mevcut ay)
-  const kurId='ak_kur_'+ym,kdLeg=JSON.parse(localStorage.kurDone||'{}')[ym]||{};
-  if(!map.has(kurId)){
+  const dueDt=monthPenultimateMon(ym);
+  const akHasAct=x=>!!x&&(Object.values(x.adimlar||{}).some(Boolean)||Object.values(x.dosyalar||{}).some(a=>Array.isArray(a)&&a.length>0));
+  // Aylık zorunlu Kurul (son haftadan bir önceki Pazartesi düşer)
+  const kurId='ak_kur_'+ym,exKur=map.get(kurId),kdLeg=JSON.parse(localStorage.kurDone||'{}')[ym]||{};
+  const hasKurAct=akHasAct(exKur)||!!kdLeg.tarama||!!kdLeg.ust;
+  if(exKur){
+    if(!hasKurAct&&exKur.tarih==ym+'-01'){if(today<dueDt)map.delete(kurId);else map.set(kurId,{...exKur,tarih:dueDt})}
+  }else if(today>=dueDt||hasKurAct){
     const dos={};
     if(kdLeg.tarama)dos.tarama=[{ad:'Kurul_Imzali_'+ym,url:kdLeg.tarama,tarih:today}];
     if(kdLeg.ust)dos.ust_yuk=[{ad:'Kurul_UstYazi_'+ym,url:kdLeg.ust,tarih:today}];
-    map.set(kurId,{id:kurId,tur:'kurul',baslik:`${ayLbl} Aylık Kurul Tutanağı`,yer:'',yers:[],tarih:ym+'-01',ofis:true,adimlar:{},dosyalar:dos,virtual:true});
+    map.set(kurId,{id:kurId,tur:'kurul',baslik:`${ayLbl} Aylık Kurul Tutanağı`,yer:'',yers:[],tarih:dueDt,ofis:true,adimlar:{},dosyalar:dos,virtual:true});
   }
-  // Aylık zorunlu Onaylı Defter (mevcut ay)
-  const defId='ak_def_'+ym,dfAy=Object.entries(DF).filter(([,x])=>(x.tarih||'').startsWith(ym)),dfFiles=dfAy.flatMap(([,x])=>x.dosyalar||[]);
-  if(!map.has(defId)){
+  // Aylık zorunlu Onaylı Defter (son haftadan bir önceki Pazartesi düşer)
+  const defId='ak_def_'+ym,exDef=map.get(defId),dfAy=Object.entries(DF).filter(([,x])=>(x.tarih||'').startsWith(ym)),dfFiles=dfAy.flatMap(([,x])=>x.dosyalar||[]);
+  const hasDefAct=akHasAct(exDef)||dfAy.length>0;
+  if(exDef){
+    if(!hasDefAct&&exDef.tarih==ym+'-01'){if(today<dueDt)map.delete(defId);else map.set(defId,{...exDef,tarih:dueDt})}
+  }else if(today>=dueDt||hasDefAct){
     const dos={};if(dfFiles.length)dos.tarama=dfFiles;
-    map.set(defId,{id:defId,tur:'defter',baslik:`${ayLbl} Onaylı Defter`,yer:'',yers:[],tarih:ym+'-01',ofis:true,srcCol:'defter',srcId:dfAy[0]?.[0]||'',adimlar:{},dosyalar:dos,virtual:true});
+    map.set(defId,{id:defId,tur:'defter',baslik:`${ayLbl} Onaylı Defter`,yer:'',yers:[],tarih:dueDt,ofis:true,srcCol:'defter',srcId:dfAy[0]?.[0]||'',adimlar:{},dosyalar:dos,virtual:true});
   }
   // Çalışan Temsilcisi
   Object.entries(TM).forEach(([id,x])=>{if(tmStatus(x)[0]!='ok')return;const p=P[x.tc];
@@ -3012,8 +3020,8 @@ function renderDK(){const el=$('#dkbody');if(!el||!uid)return;if(eMode=='def'||e
   $('#odgen').onclick=async()=>{const b=$('#odgen');b.disabled=true;b.textContent='Hazırlanıyor…';try{odMetin=await aiPrepareOnayliDefter();renderDK();tst('Onaylı defter metni hazır ✓')}catch(err){alert('AI hatası: '+err.message)}b.disabled=false;b.textContent='✨ AI ile Onaylı Defter Metni Hazırla'};
   $('#odm2').onclick=async()=>{const b=$('#odm2');b.disabled=true;b.textContent='Öneriler hazırlanıyor…';try{odM2Oneriler=await aiSuggestDefterMadde2();renderDK();tst('2. madde önerileri hazır ✓')}catch(err){alert('AI hatası: '+err.message)}b.disabled=false;b.textContent='✨ 2. Madde İçin AI Önerisi Al'};
   $('#odcopy').onclick=()=>{if(!odMetin.trim())return;navigator.clipboard?.writeText(odMetin);tst('Metin panoya kopyalandı ✓')};
-  $('#oddoc').onclick=async()=>{if(!odMetin.trim())return alert('Önce defter metnini hazırlayın veya yazın.');await downloadDefterDocx('',odMetin,'',odAy+'-01');akEnsure('ak_def_'+odAy,{tur:'defter',baslik:`${AYLAR_TR[+odAy.slice(5,7)]} ${odAy.slice(0,4)} Onaylı Defter`,yer:'',yers:[],tarih:odAy+'-01',ofis:true});tst('Word indirildi · Evrak iş akışına eklendi ✓')};
-  $('#odsave').onclick=()=>{if(!odMetin.trim())return alert('Kaydedilecek metin boş.');const dfId='df'+Date.now();setDoc(doc(db,'users',uid,'defter',dfId),{yer:'',tarih:odAy+'-01',sayfa:'',tespit:odMetin.trim(),oneri:'',durum:'acik',dosyalar:[],olusturma:new Date().toISOString()}).catch(err=>alert(err.message));akEnsure('ak_def_'+odAy,{tur:'defter',baslik:`${AYLAR_TR[+odAy.slice(5,7)]} ${odAy.slice(0,4)} Onaylı Defter`,yer:'',yers:[],tarih:odAy+'-01',ofis:true,srcCol:'defter',srcId:dfId});tst('Defter kayıtlarına ve Evrak akışına eklendi ✓')};
+  $('#oddoc').onclick=async()=>{if(!odMetin.trim())return alert('Önce defter metnini hazırlayın veya yazın.');const defDt=monthPenultimateMon(odAy);await downloadDefterDocx('',odMetin,'',defDt);akEnsure('ak_def_'+odAy,{tur:'defter',baslik:`${AYLAR_TR[+odAy.slice(5,7)]} ${odAy.slice(0,4)} Onaylı Defter`,yer:'',yers:[],tarih:defDt,ofis:true});tst('Word indirildi · Evrak iş akışına eklendi ✓')};
+  $('#odsave').onclick=()=>{if(!odMetin.trim())return alert('Kaydedilecek metin boş.');const dfId='df'+Date.now(),defDt=monthPenultimateMon(odAy);setDoc(doc(db,'users',uid,'defter',dfId),{yer:'',tarih:defDt,sayfa:'',tespit:odMetin.trim(),oneri:'',durum:'acik',dosyalar:[],olusturma:new Date().toISOString()}).catch(err=>alert(err.message));akEnsure('ak_def_'+odAy,{tur:'defter',baslik:`${AYLAR_TR[+odAy.slice(5,7)]} ${odAy.slice(0,4)} Onaylı Defter`,yer:'',yers:[],tarih:defDt,ofis:true,srcCol:'defter',srcId:dfId});tst('Defter kayıtlarına ve Evrak akışına eklendi ✓')};
   return;
 }
 const openItems=[...Object.entries(BU).filter(([,x])=>isAcik(x)).map(([id,x])=>({src:'Saha',id,yer:x.yer,txt:x.tespit||'',oneri:x.oneri||'',tags:x.etiketler||[]})),...Object.entries(DF).filter(([,x])=>x.durum!='giderildi'&&!(x.bulguId&&BU[x.bulguId]?.durum=='giderildi')).map(([id,x])=>({src:'Defter',id,yer:x.yer,txt:x.tespit||'',oneri:x.oneri||'',tags:x.etiketler||[]}))];
