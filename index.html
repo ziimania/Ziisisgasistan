@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v53</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v54</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -2890,7 +2890,155 @@ function renderImpPreview(){
   $('#ziml').innerHTML=rowsHtml;
 }
 $('#zimdt').onchange=()=>{if(impItems.length)renderImpPreview()};
-async function impDoc(file){if(!file)return;try{up('Word dosyası okunuyor…',null);let html='';if(file.name.toLowerCase().endsWith('.docx')){await yMam();html=(await window.mammoth.convertToHtml({arrayBuffer:await file.arrayBuffer()})).value}else html=await file.text();const d=new DOMParser().parseFromString(html,'text/html'),items=[];for(const row of d.querySelectorAll('tr')){const tds=[...row.querySelectorAll('td')];if(tds.length<2)continue;let ic=0,tc=1;if(tds.length==3&&/^\d+\.?$/.test((tds[0].textContent||'').trim())){ic=1;tc=2}else if(tds.length>2)continue;const t0=extractCellText(tds[0]),t1=extractCellText(tds[tc]);if(/SAHA GÖZETİM RAPORU/i.test(t1)||(/^Fotoğraf$/i.test(t0)&&/^Açıklamalar$/i.test(t1)))continue;const imgs=[];for(const im of [...tds[ic].querySelectorAll('img')].slice(0,4)){const p=await prepUrl(im.src);if(p)imgs.push(p)}const p=parseCellText(t1);if(imgs.length||p.tespit.length>10)items.push({...p,imgs})}$('#up').hidden=true;if(!items.length)return alert('Tablo bulunamadı. Eski .doc ise .docx olarak kaydedin.');impItems=items;const dt0=findDate(file.name)||findDate(d.body.textContent||'')||iso(new Date());$('#zimdt').value=dt0;$('#zimref').value=file.name.replace(/\.[^/.]+$/,'');$('#zimdof').checked=(ZV.tab=='d');renderImpPreview();$('#zimp').showModal()}catch(e){up('✗ Okunamadı: '+esc(e.message),null,'er')}}
+function splitFindingBlocks(txt){
+  const s=String(txt||'').replace(/\u00a0/g,' ').replace(/\r/g,'').trim();
+  if(!s)return [];
+  const re1=/(?=(?:Tesp[iİıI]t\s*[/\-&]\s*Uygunsuzluk|Uygunsuzluk\s*[/\-&]\s*Tesp[iİıI]t)\s*:)/i;
+  let blks=s.split(re1).map(b=>b.trim()).filter(Boolean);
+  if(blks.length>1)return blks;
+  const m2=s.match(/(?:^|\n)\s*(?:Tesp[iİıI]t(?:ler)?|Uygunsuzluk(?:lar)?)\s*:/gi);
+  if(m2&&m2.length>1){
+    blks=s.split(/(?=(?:^|\n)\s*(?:Tesp[iİıI]t(?:ler)?|Uygunsuzluk(?:lar)?)\s*:)/i).map(b=>b.trim()).filter(Boolean);
+    if(blks.length>1)return blks;
+  }
+  return [s];
+}
+function docxElText(el){
+  const lines=[],walkP=p=>{let out='';const go=n=>{if(n.nodeType!=1)return;if(n.localName=='Fallback')return;if(n.localName=='t'){out+=n.textContent||'';return}if(n.localName=='br'||n.localName=='cr'){out+='\n';return}if(n.localName=='tab'){out+=' ';return}for(const c of n.childNodes)go(c)};go(p);return out.replace(/\u00a0/g,' ').trim()};
+  const walk=n=>{if(n.nodeType!=1||n.localName=='Fallback')return;if(n.localName=='p'){const t=walkP(n);if(t)lines.push(t);return}for(const c of n.childNodes)walk(c)};
+  walk(el);return lines.join('\n').trim();
+}
+function docxBlipRids(el){
+  const rids=[],R_NS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const go=n=>{if(n.nodeType!=1||n.localName=='Fallback')return;
+    if(n.localName=='blip'){const id=n.getAttributeNS(R_NS,'embed')||n.getAttribute('r:embed')||'';if(id)rids.push(id)}
+    else if(n.localName=='imagedata'){const id=n.getAttributeNS(R_NS,'id')||n.getAttribute('r:id')||'';if(id)rids.push(id)}
+    for(const c of n.childNodes)go(c);
+  };go(el);return rids;
+}
+function docxImgGroups(tc){
+  const groups=[];let cur=[];
+  for(const ch of tc.childNodes){
+    if(ch.nodeType!=1)continue;
+    if(ch.localName=='tbl'){
+      if(cur.length){groups.push(cur);cur=[]}
+      for(const tr of [...ch.childNodes].filter(n=>n.nodeType==1&&n.localName=='tr')){
+        const rids=docxBlipRids(tr);if(rids.length)groups.push(rids);
+      }
+    }else if(ch.localName=='p'){
+      const rids=docxBlipRids(ch);
+      if(rids.length)cur.push(...rids);
+      else if(cur.length){groups.push(cur);cur=[]}
+    }
+  }
+  if(cur.length)groups.push(cur);
+  return groups;
+}
+async function docxLoadImg(zip,rmap,rid){
+  const tgt=rmap[rid];if(!tgt||/^https?:/i.test(tgt))return null;
+  const clean=tgt.replace(/^(\.\.\/)+/,'').replace(/^\/+/,'');
+  const zf=zip.file(clean.startsWith('word/')?clean:'word/'+clean)||zip.file(clean);
+  if(!zf)return null;
+  const ext=(clean.split('.').pop()||'').toLowerCase(),mime=ext=='png'?'image/png':ext=='webp'?'image/webp':ext=='gif'?'image/gif':'image/jpeg';
+  const blob=new Blob([await zf.async('uint8array')],{type:mime});
+  try{return await prepBlob(blob)}catch{const u=URL.createObjectURL(blob);try{return await prepUrl(u)}finally{URL.revokeObjectURL(u)}}
+}
+async function impDocxXml(file){
+  await yZip();
+  const zip=await window.JSZip.loadAsync(await file.arrayBuffer());
+  const docFile=zip.file('word/document.xml');if(!docFile)throw new Error('Geçersiz .docx dosyası');
+  const xmlDoc=new DOMParser().parseFromString(await docFile.async('string'),'application/xml');
+  const rmap={};
+  const relFile=zip.file('word/_rels/document.xml.rels');
+  if(relFile){
+    const rDoc=new DOMParser().parseFromString(await relFile.async('string'),'application/xml');
+    for(const r of rDoc.getElementsByTagName('*')){if(r.localName=='Relationship'&&r.getAttribute('Id'))rmap[r.getAttribute('Id')]=r.getAttribute('Target')||''}
+  }
+  const body=[...xmlDoc.documentElement.childNodes].find(n=>n.nodeType==1&&n.localName=='body')||xmlDoc.documentElement;
+  const bodyText=docxElText(body);
+  let hdrText='';
+  for(const hf of Object.keys(zip.files).filter(k=>/^word\/header\d*\.xml$/i.test(k))){
+    try{const hd=new DOMParser().parseFromString(await zip.file(hf).async('string'),'application/xml');hdrText+=' '+docxElText(hd.documentElement)}catch{}
+  }
+  const directKids=(el,ln)=>[...el.childNodes].filter(n=>n.nodeType==1&&n.localName==ln);
+  const topTbls=directKids(body,'tbl');
+  const items=[];
+  for(const tbl of topTbls){
+    for(const tr of directKids(tbl,'tr')){
+      const tcs=directKids(tr,'tc');if(tcs.length<2)continue;
+      let ic=0,tcIdx=1;
+      if(tcs.length==3&&/^\d+\.?$/.test(docxElText(tcs[0]))){ic=1;tcIdx=2}
+      else if(tcs.length>2)continue;
+      const t0=docxElText(tcs[ic]),t1=docxElText(tcs[tcIdx]);
+      if(/SAHA\s+G[OÖ]ZET[Iİ]M\s+RAPORU/i.test(t1)||(/^Foto[gğ]raf$/i.test(t0)&&/^A[cç][ıi]klamalar$/i.test(t1)))continue;
+      const blocks=splitFindingBlocks(t1);
+      const groups=docxImgGroups(tcs[ic]);
+      if(blocks.length<=1){
+        const p=parseCellText(blocks[0]||t1),rids=groups.flat().slice(0,4);
+        if(rids.length||p.tespit.length>10){
+          const imgs=[];for(const rid of rids){const im=await docxLoadImg(zip,rmap,rid);if(im)imgs.push(im)}
+          items.push({...p,imgs});
+        }
+      }else{
+        for(let bi=0;bi<blocks.length;bi++){
+          const p=parseCellText(blocks[bi]),rids=(bi<groups.length?groups[bi]:[]).slice(0,4);
+          if(rids.length||p.tespit.length>10){
+            const imgs=[];for(const rid of rids){const im=await docxLoadImg(zip,rmap,rid);if(im)imgs.push(im)}
+            items.push({...p,imgs});
+          }
+        }
+      }
+    }
+  }
+  return {items,fullText:bodyText+' '+hdrText};
+}
+async function impDoc(file){
+  if(!file)return;
+  try{
+    up('Word dosyası okunuyor…',null);
+    let items=[],fullText='';
+    if(file.name.toLowerCase().endsWith('.docx')){
+      const res=await impDocxXml(file);items=res.items;fullText=res.fullText;
+    }else{
+      const html=await file.text(),d=new DOMParser().parseFromString(html,'text/html');
+      fullText=d.body.textContent||'';
+      const topTbls=[...d.body.querySelectorAll('table')].filter(tb=>!tb.parentElement.closest('table'));
+      for(const tbl of topTbls){
+        for(const row of tbl.rows){
+          if(row.closest('table')!=tbl)continue;
+          const tds=[...row.cells];if(tds.length<2)continue;
+          let ic=0,tc=1;
+          if(tds.length==3&&/^\d+\.?$/.test((tds[0].textContent||'').trim())){ic=1;tc=2}
+          else if(tds.length>2)continue;
+          const t0=extractCellText(tds[ic]),t1=extractCellText(tds[tc]);
+          if(/SAHA\s+G[OÖ]ZET[Iİ]M\s+RAPORU/i.test(t1)||(/^Foto[gğ]raf$/i.test(t0)&&/^A[cç][ıi]klamalar$/i.test(t1)))continue;
+          const blocks=splitFindingBlocks(t1),allImgs=[...tds[ic].querySelectorAll('img')];
+          if(blocks.length<=1){
+            const imgs=[];for(const im of allImgs.slice(0,4)){const pr=await prepUrl(im.src);if(pr)imgs.push(pr)}
+            const p=parseCellText(blocks[0]||t1);if(imgs.length||p.tespit.length>10)items.push({...p,imgs});
+          }else{
+            const nTbls=[...tds[ic].querySelectorAll('table')];
+            const imgGrps=nTbls.length?nTbls.flatMap(nt=>[...nt.rows].map(r=>[...r.querySelectorAll('img')]).filter(a=>a.length)):[allImgs];
+            for(let bi=0;bi<blocks.length;bi++){
+              const p=parseCellText(blocks[bi]),g=(bi<imgGrps.length?imgGrps[bi]:[]).slice(0,4),imgs=[];
+              for(const im of g){const pr=await prepUrl(im.src);if(pr)imgs.push(pr)}
+              if(imgs.length||p.tespit.length>10)items.push({...p,imgs});
+            }
+          }
+        }
+      }
+    }
+    $('#up').hidden=true;
+    if(!items.length)return alert('Tablo bulunamadı. Eski .doc ise .docx olarak kaydedin.');
+    impItems=items;
+    const dt0=findDate(file.name)||findDate(fullText)||iso(new Date());
+    $('#zimdt').value=dt0;
+    $('#zimref').value=file.name.replace(/\.[^/.]+$/,'');
+    $('#zimdof').checked=(ZV.tab=='d');
+    renderImpPreview();
+    $('#zimp').showModal();
+  }catch(e){up('✗ Okunamadı: '+esc(e.message),null,'er')}
+}
 $('#zimf').onchange=e=>{impDoc(e.target.files[0]);e.target.value=''};
 $('#zimok').onclick=async()=>{if(impBusy)return;const idxs=[...$('#ziml').querySelectorAll('[data-im]:checked')].map(c=>+c.dataset.im);if(!idxs.length)return alert('En az bir madde seçin.');impBusy=1;try{const yr=ZV.y=='_'?'':ZV.y,dtv=$('#zimdt').value||iso(new Date()),ref=$('#zimref').value.trim()||(fd(dtv)+'.'+dtv.slice(0,4)+' Raporu'),toDof=$('#zimdof').checked,defS=Y[yr]?.rapor||'',now=Date.now(),mx=Object.values(BU).filter(x=>(x.yer||'')==yr&&x.tarih==dtv).reduce((m,x)=>Math.max(m,x.sira??0),-10);$('#zimp').close();let pCnt=0,mergedCnt=0;const ops=[];for(let k=0;k<idxs.length;k++){const x=impItems[idxs[k]],nid='z'+(now+k),metas=[];for(let j=0;j<x.imgs.length;j++){metas.push(await stageItem(nid,x.imgs[j],j,''));pCnt++}const m=findMatchesForImport(yr,dtv,x);let onceki=x.onceki||'',kaynak='',devretti=false;if(m.older){kaynak=m.older.id;const oIlk=m.older.o.onceki||m.older.o.tarih;if(!onceki||(oIlk&&oIlk<onceki))onceki=oIlk;if(!m.older.o.devretti)ops.push(b=>b.set(doc(db,'users',uid,'bulgular',m.older.id),{devretti:true},{merge:true}));mergedCnt++}if(m.newer){devretti=true;const nIlk=onceki||dtv;const curN=m.newer.o.onceki;const updN={};if(!m.newer.o.kaynak)updN.kaynak=nid;if(!curN||(nIlk&&nIlk<curN))updN.onceki=nIlk;if(Object.keys(updN).length)ops.push(b=>b.set(doc(db,'users',uid,'bulgular',m.newer.id),updN,{merge:true}));if(!m.older)mergedCnt++}ops.push(b=>b.set(doc(db,'users',uid,'bulgular',nid),{yer:yr,tarih:dtv,onceki,kaynak,devretti,refAd:ref,tespit:x.tespit||'Eski rapor maddesi',oneri:x.oneri||'',yasal:x.yasal||[],etiketler:[],sorumlu:x.sorumlu||defS,termin:x.termin||'İvedilikle',durum:'acik',dofBekliyor:toDof&&!devretti,foto:metas,th:[],sira:mx+(k+1)*10,olusturma:new Date(now+k).toISOString()}))}await commit(ops);impItems=[];if(toDof)ZV.tab='d';renderF();await renderQ();tst(idxs.length+' madde kaydedildi'+(mergedCnt?` · ${mergedCnt} mükerrer birleştirildi`:'')+' ✓');if(pCnt&&navigator.onLine)qFlush()}finally{impBusy=0}};
 function dfPvRender(){$('#dfb').innerHTML=pvHtml(dfbFt,dfbPh,dfurls,'dfbt','dfbn');$('#dfa').innerHTML=pvHtml(dfaFt,dfaPh,[],'dfat','dfan');hydrateImgs($('#dfb'));hydrateImgs($('#dfa'))}
