@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v56</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v57</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -1051,7 +1051,7 @@ function egOpen({yer='',tc=''}={}){egMode={yer,tc};egSel.clear();
   const drawEgDos=()=>{$('#eg_dosw').innerHTML=`<div class="box" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div class="bt" style="margin:0">Eğitim Katılım Formu / Sınav Taraması (${egDosEdit.length})</div><button type="button" id="eg_dosadd" style="padding:4px 9px;font-size:.78rem">↑ Evrak Yükle (Drive)</button></div>${fileChipsHtml(egDosEdit,'egdrm')||'<small>Henüz eğitim evrakı yüklenmedi.</small>'}${getUyCfg().egt?`<div class="ustbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><small><b>Eğitim Üst Yazısı (${egUstEdit.length?'yüklü':'eksik'})</b></small><button type="button" id="eg_ustadd" style="padding:3px 9px;font-size:.76rem">↑ Üst Yazı Yükle</button></div>${fileChipsHtml(egUstEdit,'egurm')}</div>`:''}</div>`;
     $('#eg_dosadd').onclick=()=>{const d0=parseEgDate($('#eg_tar').value);triggerDrvUpload(drvPath('012',d0.iso),slug($('#eg_yer').value||'egitim'),rec=>{egDosEdit.push(rec);drawEgDos()})};
     const ub=$('#eg_ustadd');if(ub)ub.onclick=()=>{const d0=parseEgDate($('#eg_tar').value);triggerDrvUpload(drvPath('012',d0.iso),'UstYazi_'+slug($('#eg_yer').value||'egitim'),rec=>{egUstEdit.push(rec);drawEgDos()})};
-    $('#eg_dosw').onclick=ev=>{if(ev.target.dataset.egdrm!=null){egDosEdit.splice(+ev.target.dataset.egdrm,1);drawEgDos()}if(ev.target.dataset.egurm!=null){egUstEdit.splice(+ev.target.dataset.egurm,1);drawEgDos()}};
+    $('#eg_dosw').onclick=ev=>{if(ev.target.dataset.egdrm!=null){const rm=egDosEdit.splice(+ev.target.dataset.egdrm,1)[0];if(rm&&confirm('Dosya Google Drive Çöp Kutusuna da taşınsın mı?'))drvTrashFile(rm);drawEgDos()}if(ev.target.dataset.egurm!=null){const rm=egUstEdit.splice(+ev.target.dataset.egurm,1)[0];if(rm&&confirm('Dosya Google Drive Çöp Kutusuna da taşınsın mı?'))drvTrashFile(rm);drawEgDos()}};
     $('#egf')._dos=()=>({dosyalar:egDosEdit,ustYazilar:egUstEdit});
   };drawEgDos();
   $('#egg').showModal();
@@ -1653,7 +1653,8 @@ function renderAkCard(it,prog){
   const cls=ev.tamam?'ak-done':('ak-p'+pr.p);
   const stepsHtml=open?`<div class="aksteps">${ev.steps.map(st=>{
     if(st.kind=='check')return `<label class="akstep${st.done?' dn':''}" style="cursor:pointer"><input type="checkbox" data-akchk="${esc(it.id)}" data-akst="${esc(st.key)}" ${st.done?'checked':''}><span style="flex:1">${esc(st.label)}</span></label>`;
-    return `<div class="akstep${st.done?' dn':''}"><span class="akdot">${st.done?'✓':'○'}</span><div style="flex:1;min-width:0"><b>${esc(st.label)}</b><br><small>Drive: ${esc(st.folder)}</small>${fileChipsHtml(st.files)}</div><button type="button" class="${st.done?'':'p'}" data-akup="${esc(it.id)}" data-akst="${esc(st.key)}" style="padding:5px 10px;font-size:.8rem;white-space:nowrap">↑ ${st.done?'Ek Yükle':'Yükle'}</button></div>`;
+    const chips=st.files.length?`<div class="yefiles">${st.files.map((f,fi)=>`<span class="chip" style="margin:0;padding:4px 9px;font-size:.78rem"><a href="${esc(f.url)}" target="_blank" style="color:inherit;text-decoration:none">📄 ${esc(f.ad||'Dosya '+(fi+1))}</a><button type="button" data-akfrm="${esc(it.id)}" data-akfst="${esc(st.key)}" data-akfi="${fi}" title="Drive'dan ve listeden sil">×</button></span>`).join('')}</div>`:'';
+    return `<div class="akstep${st.done?' dn':''}"><span class="akdot">${st.done?'✓':'○'}</span><div style="flex:1;min-width:0"><b>${esc(st.label)}</b><br><small>Drive: ${esc(st.folder)}</small>${chips}</div><button type="button" class="${st.done?'':'p'}" data-akup="${esc(it.id)}" data-akst="${esc(st.key)}" style="padding:5px 10px;font-size:.8rem;white-space:nowrap">↑ ${st.done?'Ek Yükle':'Yükle'}</button></div>`;
   }).join('')}<div class="bar" style="justify-content:space-between;padding:2px 0 0"><small>Arşiv tarih bazlı: <b>${fmtD(it.tarih)||'-'}</b> · ${esc(TUR_TR[it.tur]||it.tur)}</small>${['saha','dof','egitim'].includes(it.tur)?`<button type="button" data-akdel="${esc(it.id)}" style="padding:3px 9px;font-size:.76rem;color:#dc2626">Listeden Kaldır</button>`:''}</div></div>`:'';
   return `<div class="akcard ${cls}${open?' open':''}" data-akcard="${esc(it.id)}"><div class="akhdr" data-aktog="${esc(it.id)}"><span class="akchev">▸</span><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(it.baslik)}</b> <span class="pill ${pr.cls}" style="font-size:.73rem;padding:2px 8px">${esc(pr.lbl)}</span></div><small>${yerTxt?esc(yerTxt)+' · ':''}${it.tarih?fmtD(it.tarih)+' · ':''}${ev.nextStep?'Sıradaki: <b>'+esc(ev.nextStep.label)+'</b>':'Tüm adımlar tamamlandı ✓'}</small><div class="akbar"><i style="width:${pct}%"></i></div></div><span class="pill ${ev.tamam?'ok':'g'}" style="flex:none">${ev.doneN}/${ev.totN}</span></div>${stepsHtml}</div>`;
 }
@@ -1679,6 +1680,22 @@ function handleAkEvent(e){
       }
       if(it.tur=='kurul'){const ym0=(it.tarih||iso(new Date())).slice(0,7),kd=JSON.parse(localStorage.kurDone||'{}');kd[ym0]={...(kd[ym0]||{}),[stKey=='ust_yuk'?'ust':'tarama']:rec.url};localStorage.kurDone=JSON.stringify(kd)}
     });
+    return true;
+  }
+  if(d.akfrm){
+    const id=d.akfrm,stKey=d.akfst,fi=+d.akfi,all=buildAllAkisItems(),it=all.find(x=>x.id==id);if(!it)return true;
+    const st=it._ev.steps.find(s=>s.key==stKey),fObj=st?.files?.[fi];if(!fObj)return true;
+    if(!confirm(`"${fObj.ad||'Bu dosya'}" hem sistemden hem de Google Drive'dan (Çöp Kutusu) silinsin mi?`))return true;
+    (async()=>{
+      up('Dosya Drive Çöp Kutusuna taşınıyor…',40);
+      await drvTrashFile(fObj);
+      const curDos={...(it.dosyalar||{})},nextArr=(curDos[stKey]||[]).filter((f,idx)=>fObj.url?f.url!=fObj.url:idx!=fi);
+      curDos[stKey]=nextArr;
+      const adim={...(it.adimlar||{})};if(!nextArr.length)adim[stKey]=false;
+      await akSave(id,{tur:it.tur,baslik:it.baslik,yer:it.yer||'',yers:it.yers||[],tarih:it.tarih||iso(new Date()),ofis:!!it.ofis,srcCol:it.srcCol||'',srcId:it.srcId||'',ad:it.ad||'',isOrtam:!!it.isOrtam,isRisk:!!it.isRisk,adimlar:adim,dosyalar:curDos});
+      if(fObj.url)await purgeUrlEverywhere(fObj.url);
+      up('✓ Dosya sistemden ve Drive\'dan silindi',100,'ok');
+    })();
     return true;
   }
   if(d.akdel&&confirm('Bu iş akışı kartı listeden kaldırılsın mı?')){if(d.akdel.startsWith('ak_saha_')||d.akdel.startsWith('ak_dof_'))akSave(d.akdel,{gizli:true});else deleteDoc(doc(db,'users',uid,'akislar',d.akdel)).catch(err=>alert(err.message));tst('Kaldırıldı');return true}
@@ -1793,17 +1810,47 @@ function drvPath(code,dateStr=''){
   if(['002','003','004','007','010','011','012','016','017'].includes(code))return `${base}/${yr}`;
   return base;
 }
-async function drvUploadBlob({folder,fileName,blob,mime}){
+const DRV_CHUNK=8*256*1024;
+async function drvUploadBlob({folder,fileName,blob,mime,onProgress}){
   const b=blob.type?.startsWith('image/')?await kucult(blob):blob;
-  const v=await b64(b);
-  const j=await post({alt:folder,ad:fileName,tur:mime||b.type||'application/octet-stream',veri:v});
-  return {id:j.id||'',ad:fileName,url:j.url,tarih:iso(new Date())};
+  const mt=mime||b.type||'application/octet-stream';
+  if(b.size<=DRV_CHUNK){
+    onProgress?.(25,'Yükleniyor…');
+    const v=await b64(b);
+    const j=await post({alt:folder,ad:fileName,tur:mt,veri:v});
+    onProgress?.(100,'Tamamlandı');
+    return {id:j.id||'',ad:fileName,url:j.url,tarih:iso(new Date())};
+  }
+  const mb=(b.size/1048576).toFixed(1),totParts=Math.ceil(b.size/DRV_CHUNK);
+  onProgress?.(3,`Büyük dosya (${mb} MB) — Drive oturumu açılıyor…`);
+  let init;
+  try{init=await post({initUpload:1,alt:folder,ad:fileName,tur:mt,total:b.size})}
+  catch(er){throw new Error(/Dosya verisi boş|base64/i.test(er.message)?'Büyük dosya yükleme için güncel Code.gs dosyasını Apps Script\'e yapıştırıp "Yeni sürüm" olarak dağıtın.':er.message)}
+  if(!init.uploadUrl)throw new Error('Büyük dosya yükleme için güncel Code.gs dosyasını Apps Script\'e yapıştırıp "Yeni sürüm" olarak dağıtın.');
+  let fileId='',fileUrl='';
+  for(let start=0,part=1;start<b.size;start+=DRV_CHUNK,part++){
+    const slice=b.slice(start,Math.min(start+DRV_CHUNK,b.size));
+    const pct=Math.min(95,Math.max(5,Math.round(start/b.size*100)));
+    onProgress?.(pct,`Parça ${part}/${totParts} gönderiliyor… (${mb} MB)`);
+    const v=await b64(slice);
+    const res=await post({uploadChunk:1,uploadUrl:init.uploadUrl,start,total:b.size,tur:mt,veri:v});
+    if(res.done){fileId=res.id||'';fileUrl=res.url||''}
+  }
+  onProgress?.(100,'Tamamlandı');
+  return {id:fileId,ad:fileName,url:fileUrl,tarih:iso(new Date())};
+}
+async function drvTrashFile(f){
+  if(!f||!navigator.onLine||!gd().u||!gd().t)return false;
+  const id=typeof f=='string'?'':(f.fileId||f.id||fid(f)||'');
+  const url=typeof f=='string'?f:(f.url||'');
+  if(!id&&!url)return false;
+  try{const j=await post({sil:id,silUrl:url});return !!j.trashed}catch{return false}
 }
 const fileChipsHtml=(list,rmAttr='')=>(list||[]).length?`<div class="yefiles">${list.map((f,i)=>`<span class="chip" style="margin:0;padding:4px 9px;font-size:.78rem"><a href="${esc(f.url)}" target="_blank" style="color:inherit;text-decoration:none">📄 ${esc(f.ad||'Dosya '+(i+1))}</a>${rmAttr?`<button type="button" data-${rmAttr}="${i}">×</button>`:''}</span>`).join('')}</div>`:'';
 let drvHook=null;
 $('#drvf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!drvHook)return;const hk=drvHook;drvHook=null;
-  up(`"${esc(f.name)}" Drive'a yükleniyor…`,35);
-  try{const rec=await drvUploadBlob({folder:hk.folder,fileName:hk.prefix?`${hk.prefix}_${f.name}`:f.name,blob:f,mime:f.type});
+  up(`"${esc(f.name)}" Drive'a yükleniyor…`,10);
+  try{const rec=await drvUploadBlob({folder:hk.folder,fileName:hk.prefix?`${hk.prefix}_${f.name}`:f.name,blob:f,mime:f.type,onProgress:(p,m)=>up(`"${esc(f.name)}" — ${esc(m)}`,p)});
     await hk.onDone(rec);
     up(`✓ ${esc(f.name)} yüklendi`,100,'ok');
   }catch(err){up('✗ Yükleme başarısız: '+esc(hm(err)),null,'er')}
@@ -1812,11 +1859,11 @@ function triggerDrvUpload(folder,prefix,onDone){drvHook={folder,prefix,onDone};$
 const up=(m,p,c)=>{const d=$('#up');d.hidden=false;d.className=c||'';d.innerHTML=`<div>${m}</div>${p==null?'':`<div class="pb"><i style="width:${p}%"></i></div>`}${c?'<button id="upx">Tamam</button>':''}`;if(c)$('#upx').onclick=()=>d.hidden=true};
 let yk=0;
 async function yukle(id,files){if(yk)return alert('Bir yükleme sürüyor, bitmesini bekleyin.');yk=1;onbeforeunload=()=>'';const x=EV[id],l=[...(x.dosyalar||[])],n=files.length,k0=l.length;
-try{for(const [i,f] of files.entries()){const at=`Dosya ${i+1}/${n}`;up(`${at}: hazırlanıyor…`,Math.round(i/n*100));const b=await kucult(f),ad=slug(x.baslik).slice(0,40)+'-'+Date.now()+'-'+(i+1)+(b.type=='application/pdf'?'.pdf':'.jpg'),v=await b64(b);
-let fr=0;const tm=setInterval(()=>{fr+=(0.9-fr)*0.06;up(`${at}: yükleniyor…`,Math.round((i+fr)/n*100))},300);let j;try{j=await post({alt:'Evrak',ad,tur:b.type||'image/jpeg',veri:v})}finally{clearInterval(tm)}l.push({id:j.id||'',ad,url:j.url});up(`${at}: tamamlandı`,Math.round((i+1)/n*100))}
+try{for(const [i,f] of files.entries()){const at=`Dosya ${i+1}/${n}`;up(`${at}: hazırlanıyor…`,Math.round(i/n*100));const ext=(f.name.match(/\.[^.]+$/)||[''])[0]||(f.type=='application/pdf'?'.pdf':'.jpg'),ad=slug(x.baslik).slice(0,40)+'-'+Date.now()+'-'+(i+1)+ext;
+const rec=await drvUploadBlob({folder:'Evrak',fileName:ad,blob:f,mime:f.type,onProgress:(p,m)=>up(`${at}: ${esc(m)}`,Math.round((i+p/100)/n*100))});l.push({id:rec.id||'',ad,url:rec.url});up(`${at}: tamamlandı`,Math.round((i+1)/n*100))}
 ud(id,{dosyalar:l});up(`✓ ${n} dosya Drive'a yüklendi`,100,'ok');
 if(x.durum=='tarama')setTimeout(()=>{if(confirm('Yükleme tamam. Sonraki aşamaya geçilsin mi?'))ud(id,{durum:nx(x)})},100)}
-catch(e){if(l.length>k0)ud(id,{dosyalar:l});up(`✗ Yükleme başarısız: ${esc(e.message)}${l.length>k0?`<br>${l.length-k0} dosya yüklendi, kalanları tekrar seçin.`:''}`,null,'er')}
+catch(e){if(l.length>k0)ud(id,{dosyalar:l});up(`✗ Yükleme başarısız: ${esc(hm(e))}${l.length>k0?`<br>${l.length-k0} dosya yüklendi, kalanları tekrar seçin.`:''}`,null,'er')}
 finally{yk=0;onbeforeunload=null}}
 $('#gs').onclick=()=>{document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.remove('on'));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!='t-s');$('#s-u').value=gd().u||'';$('#s-t').value=gd().t||'';$('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh;initUyUI()};$('#gs2').onclick=()=>$('#gs').click();
 $('#sf').onsubmit=e=>{e.preventDefault();localStorage.setItem('gsUrl',$('#s-u').value.trim());localStorage.setItem('gsTok',$('#s-t').value.trim());msg('Ayarlar bu cihaza kaydedildi.')};
@@ -1910,7 +1957,7 @@ $('#ac_ekip').value=x.ekip||defEkip||AC_EKIPLER[0];$('#ac_tar').value=x.sertifik
 let acDosEdit=Array.isArray(x.dosyalar)?x.dosyalar.map(f=>({...f})):[];
   const drawAcDos=()=>{$('#ac_dosw').innerHTML=`<div class="box" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div class="bt" style="margin:0">Atama / Sertifika Evrakları (${acDosEdit.length})</div><button type="button" id="ac_dosadd" style="padding:4px 9px;font-size:.78rem">↑ Dosya Yükle (Drive)</button></div>${fileChipsHtml(acDosEdit,'acdrm')||'<small>Henüz atama yazısı veya sertifika yüklenmedi.</small>'}</div>`;
     $('#ac_dosadd').onclick=()=>triggerDrvUpload(drvPath('006'),slug($('#ac_ad').value||'acildurum'),rec=>{acDosEdit.push(rec);drawAcDos()});
-    $('#ac_dosw').onclick=ev=>{if(ev.target.dataset.acdrm!=null){acDosEdit.splice(+ev.target.dataset.acdrm,1);drawAcDos()}};
+    $('#ac_dosw').onclick=ev=>{if(ev.target.dataset.acdrm!=null){const rm=acDosEdit.splice(+ev.target.dataset.acdrm,1)[0];if(rm&&confirm('Dosya Google Drive Çöp Kutusuna da taşınsın mı?'))drvTrashFile(rm);drawAcDos()}};
     $('#acf')._dos=()=>acDosEdit;
   };drawAcDos();
   $('#acx').style.display=id?'':'none';$('#ac_sal').hidden=true;acSelUpdate();$('#acg').showModal()}
@@ -2006,7 +2053,7 @@ function eqOpen(id,defYer=''){eqid=id;const x=EQ[id]||{};
   let eqDosEdit=Array.isArray(x.dosyalar)?x.dosyalar.map(f=>({...f})):[];
   const drawEqDos=()=>{$('#eq_dosw').innerHTML=`<div class="box" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div class="bt" style="margin:0">Kontrol / Ölçüm Raporları (${eqDosEdit.length})</div><button type="button" id="eq_dosadd" style="padding:4px 9px;font-size:.78rem">↑ Rapor Yükle (Drive)</button></div>${fileChipsHtml(eqDosEdit,'eqdrm')||'<small>Henüz rapor dosyası yüklenmedi.</small>'}</div>`;
     $('#eq_dosadd').onclick=()=>{const code=$('#eq_kat').value=='Ortam Ölçümleri (İş Hijyeni)'?'017':'016';triggerDrvUpload(drvPath(code,$('#eq_son').value),slug($('#eq_ad').value||'ekipman'),rec=>{eqDosEdit.push(rec);drawEqDos()})};
-    $('#eq_dosw').onclick=ev=>{if(ev.target.dataset.eqdrm!=null){eqDosEdit.splice(+ev.target.dataset.eqdrm,1);drawEqDos()}};
+    $('#eq_dosw').onclick=ev=>{if(ev.target.dataset.eqdrm!=null){const rm=eqDosEdit.splice(+ev.target.dataset.eqdrm,1)[0];if(rm&&confirm('Dosya Google Drive Çöp Kutusuna da taşınsın mı?'))drvTrashFile(rm);drawEqDos()}};
     $('#eqf')._dos=()=>eqDosEdit;
   };drawEqDos();
   const hist=(x.gecmis||[]).slice().reverse();
@@ -2197,7 +2244,7 @@ function yeDurum(x){
 const yeNextPreview=()=>{const mod=$('#ye_pmod').value;$('#ye_perw').style.display=mod=='tehlike'?'none':'';const per=mod=='tehlike'?yeRiskYil()*12:(+$('#ye_per').value||0),tar=$('#ye_tar').value,nx=tar&&per?am(tar,per):'';$('#ye_nxp').innerHTML=nx?`Geçerlilik bitiş tarihi: <b>${fmtD(nx)}</b> (${mod=='tehlike'?yeRiskYil()+' yıl · '+esc(KR().teh):per+' ay'})`:(mod=='tehlike'?`Tehlike sınıfına göre geçerlilik: <b>${yeRiskYil()} yıl (${esc(KR().teh)})</b>`:'Tarih ve periyot girildiğinde bitiş tarihi otomatik hesaplanır.')};
 $('#ye_pmod').onchange=yeNextPreview;$('#ye_per').oninput=yeNextPreview;$('#ye_tar').onchange=yeNextPreview;
 function yeDosRender(){$('#ye_dosw').innerHTML=yeDosEdit.length?`<div class="bt" style="margin:4px 0 2px">Yüklü Dosyalar (${yeDosEdit.length})</div><div class="yefiles">${yeDosEdit.map((f,i)=>`<span class="chip" style="margin:0;padding:4px 9px;font-size:.8rem"><a href="${esc(f.url)}" target="_blank" style="color:inherit;text-decoration:none">${esc(f.ad||'Dosya '+(i+1))}</a><button type="button" data-yedrm="${i}">×</button></span>`).join('')}</div>`:''}
-$('#ye_dosw').onclick=e=>{if(e.target.dataset.yedrm!=null){yeDosEdit.splice(+e.target.dataset.yedrm,1);yeDosRender()}};
+$('#ye_dosw').onclick=e=>{if(e.target.dataset.yedrm!=null){const rm=yeDosEdit.splice(+e.target.dataset.yedrm,1)[0];if(rm&&confirm('Dosya Google Drive Çöp Kutusuna da taşınsın mı?'))drvTrashFile(rm);yeDosRender()}};
 function yeOpen(id,defGrup=''){yeid=id;const x=YE[id]||{};
   $('#yemt').textContent=id?'Yasal Evrak Düzenle':'Yeni Yasal Evrak Ekle';
   $('#ye_ad').value=x.ad||'';
@@ -2228,9 +2275,10 @@ $('#yef').onsubmit=e=>{e.preventDefault();const ad=$('#ye_ad').value.trim();if(!
 };
 const yeFolder=x=>{if(!x)return drvPath('002');if(x.id=='ye-egitim'||norm(x.ad).includes('eğitim plan'))return drvPath('011',x.tarih);if(x.id=='ye-degerlendirme'||norm(x.ad).includes('değerlendirme'))return drvPath('003',x.tarih);if(x.id=='ye-risk'||norm(x.ad).includes('risk'))return drvPath('005');if(x.id=='ye-adep'||norm(x.ad).includes('acil durum'))return drvPath('006');return drvPath(x.grup=='risk'?'005':'002',x.tarih)};
 async function yeUploadFile(id,file,isUst=false){const x=YE[id];if(!x||!file)return null;
-  up(`"${esc(x.ad)}" yükleniyor…`,30);
-  try{const b=file.type.startsWith('image/')?await kucult(file):file,ext=(file.name.match(/\.[^.]+$/)||[''])[0]||(b.type=='application/pdf'?'.pdf':'.jpg'),ad=slug(x.ad).slice(0,40)+'-'+iso(new Date())+ext,v=await b64(b),j=await post({alt:yeFolder({...x,id}),ad:(isUst?'UstYazi_':'')+ad,tur:b.type||file.type||'application/octet-stream',veri:v});
-    const rec={id:j.id||'',ad:file.name||ad,url:j.url,tarih:iso(new Date())};
+  up(`"${esc(x.ad)}" yükleniyor…`,10);
+  try{const ext=(file.name.match(/\.[^.]+$/)||[''])[0]||(file.type=='application/pdf'?'.pdf':'.jpg'),ad=(isUst?'UstYazi_':'')+slug(x.ad).slice(0,40)+'-'+iso(new Date())+ext;
+    const upRec=await drvUploadBlob({folder:yeFolder({...x,id}),fileName:ad,blob:file,mime:file.type,onProgress:(p,m)=>up(`"${esc(x.ad)}" — ${esc(m)}`,p)});
+    const rec={id:upRec.id||'',ad:file.name||ad,url:upRec.url,tarih:iso(new Date())};
     const field=isUst?'ustYazilar':'dosyalar';const list=[...(x[field]||[]),rec];
     const upd={[field]:list};if(!x.tarih)upd.tarih=iso(new Date());
     setDoc(doc(db,'users',uid,'yasalevraklar',id),upd,{merge:true}).catch(e=>alert(e.message));
@@ -2303,7 +2351,7 @@ function tbOpen(id,defYer=''){tbid=id;const x=TB[id]||{};tbYer=x.yer||defYer||cu
   let tbDosEdit=Array.isArray(x.dosyalar)?x.dosyalar.map(f=>({...f})):[];
   const drawTbDos=()=>{$('#tb_dosw').innerHTML=`<div class="box" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div class="bt" style="margin:0">Tatbikat Tutanağı &amp; Görseller (${tbDosEdit.length})</div><button type="button" id="tb_dosadd" style="padding:4px 9px;font-size:.78rem">↑ Tutanak Yükle (Drive)</button></div>${fileChipsHtml(tbDosEdit,'tbdrm')||'<small>Henüz tatbikat tutanağı yüklenmedi.</small>'}</div>`;
     $('#tb_dosadd').onclick=()=>triggerDrvUpload(drvPath('007',$('#tb_tar').value),slug(lab(tbYer)||'tatbikat'),rec=>{tbDosEdit.push(rec);drawTbDos()});
-    $('#tb_dosw').onclick=ev=>{if(ev.target.dataset.tbdrm!=null){tbDosEdit.splice(+ev.target.dataset.tbdrm,1);drawTbDos()}};
+    $('#tb_dosw').onclick=ev=>{if(ev.target.dataset.tbdrm!=null){const rm=tbDosEdit.splice(+ev.target.dataset.tbdrm,1)[0];if(rm&&confirm('Dosya Google Drive Çöp Kutusuna da taşınsın mı?'))drvTrashFile(rm);drawTbDos()}};
     $('#tbf')._dos=()=>tbDosEdit;
   };drawTbDos();
   const hist=(x.gecmis||[]).slice().reverse();
@@ -2359,7 +2407,7 @@ function tmOpen(id=''){tmid=id;const x=TM[id]||{};tmTc=x.tc||'';
   let tmDosEdit=Array.isArray(x.dosyalar)?x.dosyalar.map(f=>({...f})):[];
   const drawTmDos=()=>{$('#tm_dosw').innerHTML=`<div class="box" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div class="bt" style="margin:0">Seçim / Atama Tutanağı ve Belgeler (${tmDosEdit.length})</div><button type="button" id="tm_dosadd" style="padding:4px 9px;font-size:.78rem">↑ Evrak Yükle (Drive)</button></div>${fileChipsHtml(tmDosEdit,'tmdrm')||'<small>Henüz seçim tutanağı veya atama yazısı yüklenmedi.</small>'}</div>`;
     $('#tm_dosadd').onclick=()=>triggerDrvUpload(drvPath('014'),slug($('#tm_ad').value||'temsilci'),rec=>{tmDosEdit.push(rec);drawTmDos()});
-    $('#tm_dosw').onclick=ev=>{if(ev.target.dataset.tmdrm!=null){tmDosEdit.splice(+ev.target.dataset.tmdrm,1);drawTmDos()}};
+    $('#tm_dosw').onclick=ev=>{if(ev.target.dataset.tmdrm!=null){const rm=tmDosEdit.splice(+ev.target.dataset.tmdrm,1)[0];if(rm&&confirm('Dosya Google Drive Çöp Kutusuna da taşınsın mı?'))drvTrashFile(rm);drawTmDos()}};
     $('#tmf')._dos=()=>tmDosEdit;
   };drawTmDos();
   $('#tmx').style.display=id?'':'none';$('#tm_sal').hidden=true;tmSelUpd();$('#tmg').showModal();
@@ -2414,7 +2462,7 @@ function mbOpen({id='',tc='',tur=''}={}){mbid=id;const x=MB[id]||{};mbTc=x.tc||t
   let mbDosEdit=Array.isArray(x.dosyalar)?x.dosyalar.map(f=>({...f})):[];
   const drawMbDos=()=>{$('#mb_dosw').innerHTML=`<div class="box" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div class="bt" style="margin:0">Belge Dosyası (${mbDosEdit.length})</div><button type="button" id="mb_dosadd" style="padding:4px 9px;font-size:.78rem">↑ Belge Yükle (Drive)</button></div>${fileChipsHtml(mbDosEdit,'mbdrm')||'<small>Henüz belge dosyası yüklenmedi.</small>'}</div>`;
     $('#mb_dosadd').onclick=()=>triggerDrvUpload(drvPath('019'),slug(($('#mb_ad').value||'personel')+'_'+($('#mb_tur').value||'belge')),rec=>{mbDosEdit.push(rec);drawMbDos()});
-    $('#mb_dosw').onclick=ev=>{if(ev.target.dataset.mbdrm!=null){mbDosEdit.splice(+ev.target.dataset.mbdrm,1);drawMbDos()}};
+    $('#mb_dosw').onclick=ev=>{if(ev.target.dataset.mbdrm!=null){const rm=mbDosEdit.splice(+ev.target.dataset.mbdrm,1)[0];if(rm&&confirm('Dosya Google Drive Çöp Kutusuna da taşınsın mı?'))drvTrashFile(rm);drawMbDos()}};
     $('#mbf')._dos=()=>mbDosEdit;
   };drawMbDos();
   $('#mbx').style.display=id?'':'none';$('#mb_sal').hidden=true;mbSelUpd();$('#mbg').showModal();
@@ -2764,7 +2812,7 @@ function kmDist(a,b){if(!a||!b)return 0;const R=6371,r=d=>d*Math.PI/180,dLat=r(b
 function fmtSure(km){if(!km)return '';const dk=Math.max(10,Math.round(km/55*60));return dk>=60?`~${(dk/60).toFixed(1).replace('.0','')} Saat`:`~${dk} dk`}
 const llp=y=>{let m=String(y.ll||'').match(/(-?\d+\.\d+)\s*[,; ]\s*(-?\d+\.\d+)/);if(!m&&y.konum)m=y.konum.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||y.konum.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||y.konum.match(/[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/)||y.konum.match(/\/maps\/(?:search|place)\/(-?\d+\.\d+),[+\s]*(-?\d+\.\d+)/);return m?[+m[1],+m[2]]:null},LQ={};
 const ll=id=>llp(Y[id]||{})||(coz(id),MER);
-const hm=e=>{const s=String(e.message||e);return /Yetkisiz/.test(s)?'Gizli metin (TOKEN) yanlış. Ayarlar ile Code.gs aynı olmalı.':/base64|veri|Invalid argument/i.test(s)?'Apps Script eski sürümde. Yeni Code.gs dosyasını yapıştırıp Yeni sürüm olarak dağıtın.':/Geçersiz yanıt/.test(s)?'Apps Script bir giriş veya izin sayfası döndürdü ('+s.slice(14,110)+'). Erişim Herkes olmalı ve izin verilmiş olmalı.':/Failed to fetch|NetworkError|Bağlantı kurulamadı/i.test(s)?'Adrese ulaşılamadı. Dağıtım erişimi Herkes olmalı (Google hesabı olan herkes yetmez), adres /exec ile bitmeli.':s};
+const hm=e=>{const s=String(e.message||e);return /Yetkisiz/.test(s)?'Gizli metin (TOKEN) yanlış. Ayarlar ile Code.gs aynı olmalı.':/Yeni sürüm|initUpload|uploadChunk/i.test(s)?s:/base64|veri|Invalid argument/i.test(s)?'Apps Script eski sürümde. Güncel Code.gs dosyasını yapıştırıp "Yeni sürüm" olarak dağıtın.':/Geçersiz yanıt/.test(s)?'Apps Script beklenen yanıtı vermedi ('+s.slice(14,110)+'). Erişim "Herkes" olmalı ve güncel Code.gs "Yeni sürüm" olarak dağıtılmalı.':/Failed to fetch|NetworkError|Bağlantı kurulamadı/i.test(s)?'Sunucuya ulaşılamadı veya dosya isteği reddedildi. İnternetinizi ve Apps Script\'te güncel Code.gs\'nin "Yeni sürüm / Herkes" olarak dağıtıldığını kontrol edin.':s};
 async function geo(y){const ws=[...new Set(((y.kisa||'')+' '+(y.ad||'')).split(/\s+/).filter(w=>w.length>2))].slice(0,5);for(const w of ws){try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=tr&countryCode=TR&name='+encodeURIComponent(w)),j=await r.json(),t=(j.results||[]).find(x=>x.country_code=='TR');if(t)return [Math.round(t.latitude*1e4)/1e4,Math.round(t.longitude*1e4)/1e4,t.name]}catch(e){}}return null}
 async function bul(u){const m=llp({konum:u});if(m)return m;const j=await post({coz:u});return [j.lat,j.lon]}
 async function coz(id){const y=Y[id];if(!y||!/^https?:/.test(y.konum||'')||LQ[id])return;LQ[id]=1;try{const c=await bul(y.konum);setDoc(yd(id),{ll:c[0]+', '+c[1]},{merge:true});tst('Konum bulundu: '+(y.ad||y.kisa))}catch(e){const g=await geo(y);if(g){setDoc(yd(id),{ll:g[0]+', '+g[1]},{merge:true});tst('Konum yerleşke adından bulundu: '+g[2])}else if(!/Önce Ayarlar/.test(e.message))up('✗ Konum çözülemedi ('+esc(y.ad||y.kisa)+'): '+esc(hm(e)),null,'er')}}
@@ -3527,7 +3575,7 @@ $('#kz_ad').onchange=kzFillPersonel;$('#kz_ad').oninput=kzFillPersonel;
 function kzOpen(id){kzid=id;kzInitOpts();const x=KZ[id]||{};$('#kz_yer').innerHTML='<option value="">Yerleşke seç</option>'+yopt();$('#kz_ad').value=x.ad||'';$('#kz_tc').value=x.tc||'';$('#kz_gor').value=x.gorev||'';$('#kz_dai').value=x.daire||'';$('#kz_yer').value=x.yer||'';$('#kz_ogr').value=mapEgitim(x.ogrenim)||'';$('#kz_dog').value=x.dogum||'';$('#kz_gir').value=x.iseGiris||'';$('#kz_tar').value=x.tarih||iso(new Date());$('#kz_saat').value=x.saat||'';$('#kz_ilk').value=x.ilkMudahale||'';$('#kz_svk').value=x.hastaneSevk||'';$('#kz_ig').value=x.isGoremezlik||'';$('#kz_kay').value=x.kayipGun??0;$('#kz_kyer').value=x.kazaYeri||'';$('#kz_ols').value=x.olusSekli||'';$('#kz_uzv').value=matchOpt(x.uzuv,KZ_BOLGE)||'';$('#kz_uk').value=x.uzuvKaybi||'Yok';$('#kz_tan').value=x.tanik||'';$('#kz_ned').value=matchOpt(x.kazaNedeni,KZ_NED)||'';$('#kz_tur').value=matchOpt(x.kazaTuru,KZ_TUR)||'';$('#kz_ysb').value=x.yaralanmaSebebi||'';$('#kz_th').value=x.tehlikeliHareket||'';$('#kz_td').value=x.tehlikeliDurum||'';$('#kz_onl').value=x.onleyici||'';let kzDosEdit=Array.isArray(x.dosyalar)?x.dosyalar.map(f=>({...f})):[];
   const drawKzDos=()=>{$('#kz_dosw').innerHTML=`<div class="box" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><div class="bt" style="margin:0">Kaza Tutanağı / SGK &amp; Kök Neden Dosyaları (${kzDosEdit.length})</div><button type="button" id="kz_dosadd" style="padding:4px 9px;font-size:.78rem">↑ Dosya Yükle (Drive)</button></div>${fileChipsHtml(kzDosEdit,'kzdrm')||'<small>Henüz kaza evrakı yüklenmedi.</small>'}</div>`;
     $('#kz_dosadd').onclick=()=>triggerDrvUpload(drvPath('010',$('#kz_tar').value),slug($('#kz_ad').value||'kaza'),rec=>{kzDosEdit.push(rec);drawKzDos()});
-    $('#kz_dosw').onclick=ev=>{if(ev.target.dataset.kzdrm!=null){kzDosEdit.splice(+ev.target.dataset.kzdrm,1);drawKzDos()}};
+    $('#kz_dosw').onclick=ev=>{if(ev.target.dataset.kzdrm!=null){const rm=kzDosEdit.splice(+ev.target.dataset.kzdrm,1)[0];if(rm&&confirm('Dosya Google Drive Çöp Kutusuna da taşınsın mı?'))drvTrashFile(rm);drawKzDos()}};
     $('#kzf')._dos=()=>kzDosEdit;
   };drawKzDos();
   $('#kzautow').style.display=id?'none':'';$('#kzauto').checked=!id;$('#kzx').style.display=id?'':'none';$('#kzg').showModal()}
@@ -3605,11 +3653,38 @@ function akKodOf(x){
   if(x.tur=='yasal')return yeKodOf(x.srcId,YE[x.srcId]||{ad:x.ad,grup:x.isRisk?'risk':'plan'});
   return '';
 }
+async function purgeUrlEverywhere(url){
+  if(!url||!uid)return;
+  const ops=[];
+  Object.entries(AR).forEach(([id,a])=>{if(a.url==url)ops.push(b=>b.delete(doc(db,'users',uid,'arsiv',id)))});
+  Object.entries(AK).forEach(([id,x])=>{
+    if(!x?.dosyalar)return;
+    let chg=false;const dos={...x.dosyalar},adim={...(x.adimlar||{})};
+    Object.keys(dos).forEach(k=>{
+      const arr=dos[k]||[],flt=arr.filter(f=>f.url!=url);
+      if(flt.length!=arr.length){dos[k]=flt;if(!flt.length)adim[k]=false;chg=true}
+    });
+    if(chg)ops.push(b=>b.set(doc(db,'users',uid,'akislar',id),{dosyalar:dos,adimlar:adim},{merge:true}));
+  });
+  Object.entries(YE).forEach(([id,x])=>{
+    const d1=(x.dosyalar||[]).filter(f=>f.url!=url),u1=(x.ustYazilar||[]).filter(f=>f.url!=url);
+    if(d1.length!=(x.dosyalar||[]).length||u1.length!=(x.ustYazilar||[]).length)
+      ops.push(b=>b.set(doc(db,'users',uid,'yasalevraklar',id),{dosyalar:d1,ustYazilar:u1},{merge:true}));
+  });
+  const cols=[['defter',DF],['acildurum',AC],['tatbikatlar',TB],['kazalar',KZ],['temsilciler',TM],['ekipmanlar',EQ],['meslekibelgeler',MB]];
+  cols.forEach(([cn,obj])=>{
+    Object.entries(obj).forEach(([id,x])=>{
+      const d1=(x.dosyalar||[]).filter(f=>f.url!=url);
+      if(d1.length!=(x.dosyalar||[]).length)ops.push(b=>b.set(doc(db,'users',uid,cn,id),{dosyalar:d1},{merge:true}));
+    });
+  });
+  if(ops.length)await commit(ops);
+}
 function collectArsivDocs(){
   const byUrl=new Map(),noUrl=[];
   const add=d=>{
     if(!d.kod)return;
-    const rec={arId:d.arId||'',kod:d.kod,ad:d.ad||d.dosyaAd||'Belge',dosyaAd:d.dosyaAd||d.ad||'Belge',tarih:d.tarih||'',bitis:d.bitis||'',yer:d.yer||'',tur:d.tur||'PDF / İmzalı Tarama',not:d.not||'',url:d.url||'',kaynak:d.kaynak||'Arşiv'};
+    const rec={arId:d.arId||'',fileId:d.fileId||d.id||'',kod:d.kod,ad:d.ad||d.dosyaAd||'Belge',dosyaAd:d.dosyaAd||d.ad||'Belge',tarih:d.tarih||'',bitis:d.bitis||'',yer:d.yer||'',tur:d.tur||'PDF / İmzalı Tarama',not:d.not||'',url:d.url||'',kaynak:d.kaynak||'Arşiv'};
     if(rec.url){
       const ex=byUrl.get(rec.url);
       if(!ex||(rec.arId&&!ex.arId))byUrl.set(rec.url,rec);
@@ -3826,7 +3901,7 @@ function renderArsiv(){
     if(open){
       const docRows=ev.docs.map(d=>{
         const expTag=d.bitis?(d.bitis<iso(new Date())?` <span class="pill r" style="font-size:.7rem;padding:1px 6px">Süresi doldu: ${fmtD(d.bitis)}</span>`:egDaysLeft(d.bitis)<=30?` <span class="pill w" style="font-size:.7rem;padding:1px 6px">Bitiş: ${fmtD(d.bitis)}</span>`:` <small>Geçerlilik: ${fmtD(d.bitis)}</small>`):'';
-        return `<div class="row" style="margin:0;padding:8px 10px"><div><b>${esc(d.dosyaAd||d.ad)}</b> <span class="pill g" style="font-size:.71rem;padding:1px 7px">${esc(d.tur)}</span>${expTag}<br><small>${d.tarih?fmtD(d.tarih)+' · ':''}${d.yer?esc(lab(d.yer))+' · ':''}${esc(d.kaynak)}${d.not?' · '+esc(d.not.slice(0,90)):''}</small></div><span class="zact">${d.url?`<a class="b" href="${esc(d.url)}" target="_blank" style="padding:4px 9px;font-size:.78rem">Drive'da Aç ↗</a>`:''}${d.arId?`<button type="button" data-ardel="${esc(d.arId)}" style="padding:4px 9px;font-size:.78rem;color:#dc2626">Sil</button>`:''}</span></div>`;
+        return `<div class="row" style="margin:0;padding:8px 10px"><div><b>${esc(d.dosyaAd||d.ad)}</b> <span class="pill g" style="font-size:.71rem;padding:1px 7px">${esc(d.tur)}</span>${expTag}<br><small>${d.tarih?fmtD(d.tarih)+' · ':''}${d.yer?esc(lab(d.yer))+' · ':''}${esc(d.kaynak)}${d.not?' · '+esc(d.not.slice(0,90)):''}</small></div><span class="zact">${d.url?`<a class="b" href="${esc(d.url)}" target="_blank" style="padding:4px 9px;font-size:.78rem">Drive'da Aç ↗</a>`:''}${(d.arId||d.url)?`<button type="button" data-ardel="${esc(d.arId)}" data-arurl="${esc(d.url)}" data-arfid="${esc(d.fileId)}" style="padding:4px 9px;font-size:.78rem;color:#dc2626">Sil</button>`:''}</span></div>`;
       }).join('');
       bodyHtml=`<div class="ar-body">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><small>${esc(ev.meta.acik)} · <b>Drive yolu:</b> ${esc(drvPath(ev.meta.kod,arYear=='all'?iso(new Date()):arYear+'-01-15'))}</small><button type="button" class="p" data-arup="${ev.meta.kod}" style="padding:5px 11px;font-size:.8rem">＋ Bu Klasöre Yükle</button></div>
@@ -3879,8 +3954,18 @@ $('#arlist').onclick=e=>{
   const d=e.target.dataset||{};
   if(d.arm&&d.armo){e.stopPropagation();return arOpenModal(d.arm,d.armo)}
   if(d.arup){e.stopPropagation();return arOpenModal(d.arup,arYear=='all'?iso(new Date()):arYear+'-'+iso(new Date()).slice(5,10))}
-  if(d.ardel&&confirm('Bu arşiv kaydı listeden silinsin mi? (Drive dosyasının kendisi silinmez)')){
-    deleteDoc(doc(db,'users',uid,'arsiv',d.ardel)).catch(err=>alert(err.message));tst('Kayıt silindi');return;
+  if(d.ardel!=null&&(d.ardel||d.arurl)){
+    if(!confirm('Bu belge hem sistemden hem de Google Drive\'dan (Çöp Kutusu) silinsin mi?'))return;
+    const arRec=d.ardel?AR[d.ardel]:null,url=arRec?.url||d.arurl||'',fId=arRec?.fileId||d.arfid||'';
+    (async()=>{
+      up('Dosya Drive Çöp Kutusuna taşınıyor…',40);
+      const trashed=await drvTrashFile({id:fId,url});
+      if(d.ardel)await deleteDoc(doc(db,'users',uid,'arsiv',d.ardel)).catch(()=>{});
+      if(url)await purgeUrlEverywhere(url);
+      up(trashed?'✓ Dosya sistemden ve Drive\'dan silindi (Çöp Kutusu)':'✓ Kayıt sistemden silindi',100,'ok');
+      renderArsiv();
+    })();
+    return;
   }
   const tog=e.target.closest('[data-artog]');
   if(tog){const k=tog.dataset.artog;arOpenSet.has(k)?arOpenSet.delete(k):arOpenSet.add(k);renderArsiv()}
@@ -3895,8 +3980,8 @@ $('#arf').onsubmit=async e=>{
   try{
     const uploaded=[];
     for(const [i,f] of files.entries()){
-      up(`Belge ${i+1}/${files.length} Drive'a yükleniyor (${esc(folder)})…`,Math.round((i+0.3)/files.length*100));
-      const rec=await drvUploadBlob({folder,fileName:f.name,blob:f,mime:f.type});
+      up(`Belge ${i+1}/${files.length} hazırlanıyor (${esc(f.name)})…`,Math.round((i+0.05)/files.length*100));
+      const rec=await drvUploadBlob({folder,fileName:f.name,blob:f,mime:f.type,onProgress:(p,m)=>up(`Belge ${i+1}/${files.length} (${esc(f.name)}) — ${esc(m)}`,Math.round((i+p/100)/files.length*100))});
       const arId='ar'+(Date.now()+i);
       await setDoc(doc(db,'users',uid,'arsiv',arId),{kod,ad:not||f.name,tarih:tar,bitis:bit,yer,tur,not,url:rec.url,fileId:rec.id||'',dosyaAd:f.name,drivePath:folder,olusturma:new Date().toISOString()},{merge:true});
       uploaded.push(rec);
