@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v58</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v59</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -285,6 +285,17 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 #prvg{width:min(920px,97vw);padding:14px}
 #prvg iframe{width:100%;height:74vh;border:1px solid var(--ln);border-radius:10px;background:#fff;display:block}
 #aredg,#skipg{width:min(580px,95vw)}
+#bsrg{width:min(980px,97vw);padding:16px}
+.bsr-drop{border:2px dashed var(--ac);background:var(--as);border-radius:14px;padding:16px;text-align:center;cursor:pointer;transition:background .15s}
+.bsr-drop.drop-over{background:var(--oks);border-color:var(--ok)}
+.bsr-list{max-height:50vh;overflow:auto;display:grid;gap:7px;margin:10px 0}
+.bsr-row{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:9px 11px;display:grid;gap:7px}
+.bsr-row.ok{border-left:4px solid var(--ok);background:var(--oks)}
+.bsr-row.err{border-left:4px solid #dc2626}
+.bsr-row-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bsr-row-grid{display:grid;grid-template-columns:minmax(150px,1.2fr) 136px minmax(145px,1fr) minmax(180px,1.4fr);gap:6px;align-items:center}
+.bsr-row-grid input,.bsr-row-grid select{padding:6px 8px;font-size:.82rem;border-radius:8px;width:100%}
+@media(max-width:760px){.bsr-row-grid{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <div id="ld" style="padding:40px 16px">Yükleniyor…</div>
 <div id="lg" hidden style="padding:60px 16px;text-align:center"><h2>İSG Takip</h2><button class="p" id="gi">Google ile giriş yap</button></div>
@@ -339,7 +350,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
   <div class="pseg" id="fmode"><button type="button" data-fm="saha" class="on">Saha Gözetim</button><button type="button" data-fm="kaza">İş Kazaları <span id="fkzc"></span></button></div>
 </div>
 <div id="f-sahaw">
-  <div class="ph"><div><h2>Saha Gözetim</h2><div id="zpc" class="bar" style="padding:4px 0 0"></div></div><button class="p" id="zadd">＋ Tespit ekle</button></div>
+  <div class="ph"><div><h2>Saha Gözetim</h2><div id="zpc" class="bar" style="padding:4px 0 0"></div></div><span class="bar"><button type="button" id="zbsr">📂 Toplu Rapor Yükle (Drive)</button><button class="p" id="zadd">＋ Tespit ekle</button></span></div>
   <input type="file" id="zimf" accept=".docx,.doc,.html,.htm" hidden>
   <div id="zq"></div>
   <div id="zfbar" class="pbar"><div class="row1">
@@ -372,7 +383,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
   <div id="dkbody"></div>
 </div>
 <div id="e-arsivw" hidden>
-  <div class="ph"><div><h2>21 Klasör İSG Arşivi</h2><div id="arpc" class="bar" style="padding:4px 0 0"></div></div><span class="bar"><button type="button" id="arsync">↻ Drive ile Eşitle</button><button type="button" id="arex">↓ Durum Raporu İndir (.xlsx)</button><button type="button" class="p" id="aradd">＋ Belge Yükle</button></span></div>
+  <div class="ph"><div><h2>21 Klasör İSG Arşivi</h2><div id="arpc" class="bar" style="padding:4px 0 0"></div></div><span class="bar"><button type="button" id="arbsr">📂 Toplu Saha Raporu</button><button type="button" id="arsync">↻ Drive ile Eşitle</button><button type="button" id="arex">↓ Durum Raporu (.xlsx)</button><button type="button" class="p" id="aradd">＋ Belge Yükle</button></span></div>
   <small id="arsyncst" style="display:block;margin:-8px 0 8px">Dosyaları sürükleyip doğrudan klasör kartının üzerine bırakabilirsiniz.</small>
   <div class="pbar"><div class="row1">
     <input type="search" id="arq" placeholder="Klasör, dosya adı, yerleşke veya açıklama ara…" style="flex:1;min-width:170px">
@@ -828,6 +839,35 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <small>Bu adım görevlerden ve açık evrak listesinden düşer; ancak dosyalara bakarken ve Excel durum raporunda <b>"Atla işaretlendi"</b> notuyla görünür. İstediğiniz zaman geri alabilirsiniz.</small>
 <div class="bar"><button class="p">Evet, Atla</button><button type="button" data-cl="skipg">Vazgeç</button></div>
 </form></dialog>
+<dialog id="bsrg"><div class="ph" style="margin:0 0 8px"><div><h2>📂 Toplu Saha Raporu Yükle, Klasörle ve Eşleştir</h2><small>Klasördeki tüm .docx / .pdf / üst yazı raporlarını seçin; sistem yerleşke ve tarihini okuyup Drive <b>021-SAHA RAPORLARI/YYYY/AA-YYYY</b> klasörüne atar ve uygulamadaki saha gezileriyle eşleştirir.</small></div><button type="button" data-cl="bsrg">Kapat</button></div>
+<input type="file" id="bsr_dir" webkitdirectory directory multiple hidden>
+<input type="file" id="bsr_files" multiple accept=".docx,.pdf,.jpg,.jpeg,.png" hidden>
+<div class="bsr-drop" id="bsr_drop">
+  <b>Rapor dosyalarını buraya sürükleyip bırakın</b><br>
+  <small>veya bilgisayarınızdan klasör / çoklu dosya seçin (.docx, .pdf, .jpg, .png)</small>
+  <div class="bar" style="justify-content:center;margin-top:8px">
+    <button type="button" class="p" id="bsr_pickdir">📁 Klasör Seç (Tümü)</button>
+    <button type="button" id="bsr_pickfiles">📄 Çoklu Dosya Seç</button>
+  </div>
+</div>
+<div class="bar" style="justify-content:space-between;margin-top:8px" id="bsr_bar" hidden>
+  <span class="bar" style="padding:0">
+    <label class="chk" style="font-size:.84rem"><input type="checkbox" id="bsr_all" checked> Tümünü seç</label>
+    <label class="chk" style="font-size:.84rem"><input type="checkbox" id="bsr_std" checked> Standart isimle kaydet</label>
+    <small id="bsr_sum"></small>
+  </span>
+  <span class="bar" style="padding:0">
+    <button type="button" id="bsr_clr" style="padding:5px 10px;font-size:.8rem">Listeyi temizle</button>
+    <button type="button" id="bsr_retry" hidden style="padding:5px 10px;font-size:.8rem;border-color:var(--wr);color:var(--wr)">↻ Başarısızları Tekrar Dene</button>
+    <button type="button" class="p" id="bsr_go">↑ Seçilenleri Drive'a Yükle ve Eşleştir</button>
+  </span>
+</div>
+<div id="bsr_list" class="bsr-list"></div>
+</dialog>
+<dialog id="syncg"><div class="ph" style="margin:0 0 8px"><h2>↻ Drive Eşitleme Önizlemesi</h2><button type="button" data-cl="syncg">Vazgeç</button></div>
+<div id="sync_body" style="display:grid;gap:8px;max-height:60vh;overflow:auto"></div>
+<div class="bar" style="margin-top:10px"><button type="button" class="p" id="sync_ok">Seçilenleri Uygula</button><button type="button" data-cl="syncg">Vazgeç</button></div>
+</dialog>
 <nav>
 <div class="navbrand"><span>İSG Takip</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 15a8 8 0 0 1 16 0v1H4v-1z" fill="#f59e0b"/><path d="M10 7.3V13M14 7.3V13" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/><rect x="2.5" y="15.5" width="19" height="2.4" rx="1.2" fill="#fbbf24"/></svg></div>
 <div class="navlinks"><button data-t="b" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Ana Sayfa</span></button><button data-t="f"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/></svg><span>Saha</span></button><button data-t="e"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Evrak</span></button><button data-t="y"><svg class="ic" viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M3 21h18M8 8h2M8 12h2M8 16h2"/></svg><span class="nl-f">Yerleşkeler</span><span class="nl-s">Yerleşke</span></button><button data-t="p"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span>Personel</span></button></div>
@@ -891,7 +931,7 @@ $('#pgn').onclick=e=>{const i=e.target.dataset.pg;if(i!=null&&!e.target.disabled
 const exr=()=>shown.map(p=>({'Ad Soyad':p.ad,'TC Kimlik No':pf.tc?p.tc:p.tc.slice(0,3)+'******'+p.tc.slice(-2),'Meslek':p.meslek||'','Fiili görev':p.fiiliGorev||'','Birim':p.birim||'','Yerleşke':ys(p).map(i=>Y[i]?.ad||Y[i]?.kisa||i).join('; '),'İşe giriş':p.giris||'','Durum':p.durum=='cikis'?'İşten çıkmış':p.durum=='nakil'?'Başka daireye geçti'+(p.nakilBirim||p.nakilIsyeri?' ('+(p.nakilBirim||p.nakilIsyeri)+')':''):'Aktif'}));
 $('#xe').onclick=()=>{if(typeof XLSX=='undefined')return alert('Excel kütüphanesi yüklenemedi (ağ engelli olabilir)');const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(exr()),'Personel');XLSX.writeFile(w,'personel.xlsx')};
 $('#xc').onclick=()=>{if(typeof XLSX=='undefined')return alert('Excel kütüphanesi yüklenemedi (ağ engelli olabilir)');const c=XLSX.utils.sheet_to_csv(XLSX.utils.json_to_sheet(exr())),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv;charset=utf-8'}));a.download='personel.csv';a.click()};
-async function ik(f){const rows=await readX(f),n={};let bad=0;
+async function ik(f){const rows=await readXSmart(f,['tc','soyad','birim','meslek','iş yeri','isyeri']);const n={};let bad=0;
 const skipCol=k=>{const s=norm(k);return (s.includes('çalışma')&&s.includes('grup'))||(s.includes('calisma')&&s.includes('grup'))||s.includes('sicil')};
 const pick=(r,fn)=>{const k=Object.keys(r).find(x=>!skipCol(x)&&fn(norm(x)));return k!=null?r[k]:''};
 for(const r of rows){const tc=String(col(r,'tc')).replace(/\D/g,'');if(!tc)continue;if(!tcOk(tc)){bad++;continue}
@@ -919,12 +959,12 @@ if(hasSel){
 }
 const sil=(tm&&hasSel)?Object.values(P).filter(p=>{const x=n[p.tc];const ky=x?iyk(x):(p.isyeri||p.birim||'');return ky&&!sb.has(ky)}):[];
 const allChk=allKeys.length>0&&sb.size==allKeys.length;
-$('#pv').innerHTML=`<div class="pv"><b>İK listesi: aktarılacak iş yerlerini seçin (Sadece aktif çalışanı olan İş Yeri Ad)</b>
+$('#pv').innerHTML=`<div class="pv"><div style="flex:1;min-width:0"><b>İK listesi: aktarılacak iş yerlerini seçin (Sadece aktif çalışanı olan İş Yeri Ad)</b>
 <label class="chk" style="margin:8px 0 4px;font-weight:700"><input type="checkbox" id="ikall" ${allChk?'checked':''}> Tümünü seç / bırak <small>(${sb.size}/${allKeys.length})</small></label>
-<div style="margin:4px 0 8px;max-height:220px;overflow:auto;border:1px solid var(--ln);border-radius:10px;padding:8px;background:var(--sf)">${allKeys.length?allKeys.map(b=>`<label class="chk" style="margin:3px 0"><input type="checkbox" data-b="${esc(b)}" ${sb.has(b)?'checked':''}> ${esc(b)} <small>(${bc[b]} aktif)</small></label>`).join(''):'<small>Aktif çalışan (İşten Ayrılış Tarihi boş) bulunamadı.</small>'}</div>
-<label class="chk"><input type="checkbox" id="ik2" ${tm?'checked':''}> Seçili olmayan iş yerlerindeki kayıtlı kişileri sistemden sil</label>
-<p>${hasSel?`${yeni.length} yeni giriş · ${ek.length} kişi güncellenecek · ${cik.length} işten çıkış${nak.length?` · <span style="color:#6d28d9;font-weight:700">${nak.length} başka daireye geçiş (nakil)</span>`:''}${sil.length?` · <span class="wr">${sil.length} kişi silinecek</span>`:''}`:'<span class="wr">Aktarım için yukarıdan en az bir İş Yeri Ad seçin.</span>'}${bad?` · ${bad} geçersiz TC`:''}<br><small>Önce İşten Ayrılış Tarihi kontrol edilir; boşsa İş Yeri Ad ve Birim değişikliği "Başka daireye geçti" olarak işlenir. Mevcut yerleşke ve fiili görevler korunur.</small></p>
-<button class="p" id="ok"${hasSel?'':' disabled'}>Onayla</button> <button id="no">Vazgeç</button></div>`;
+<div style="margin:4px 0 8px;max-height:260px;overflow:auto;border:1px solid var(--ln);border-radius:10px;padding:8px 10px;background:var(--sf);display:grid;gap:4px">${allKeys.length?allKeys.map(b=>`<label class="chk" style="margin:0;padding:3px 2px;cursor:pointer"><input type="checkbox" data-b="${esc(b)}" ${sb.has(b)?'checked':''}> <span style="flex:1;min-width:0">${esc(b)}</span> <small style="flex:none">(${bc[b]} aktif)</small></label>`).join(''):'<small>Aktif çalışan (İşten Ayrılış Tarihi boş) bulunamadı.</small>'}</div>
+<label class="chk" style="margin:6px 0"><input type="checkbox" id="ik2" ${tm?'checked':''}> Seçili olmayan iş yerlerindeki kayıtlı kişileri sistemden sil</label>
+<p style="margin:6px 0 10px">${hasSel?`${yeni.length} yeni giriş · ${ek.length} kişi güncellenecek · ${cik.length} işten çıkış${nak.length?` · <span style="color:#6d28d9;font-weight:700">${nak.length} başka daireye geçiş (nakil)</span>`:''}${sil.length?` · <span class="wr">${sil.length} kişi silinecek</span>`:''}`:'<span class="wr">Aktarım için yukarıdan en az bir İş Yeri Ad seçin.</span>'}${bad?` · ${bad} geçersiz TC`:''}<br><small>Önce İşten Ayrılış Tarihi kontrol edilir; boşsa İş Yeri Ad ve Birim değişikliği "Başka daireye geçti" olarak işlenir. Mevcut yerleşke ve fiili görevler korunur.</small></p>
+<div class="bar" style="padding:0"><button class="p" id="ok"${hasSel?'':' disabled'}>Onayla</button> <button id="no">Vazgeç</button></div></div><button type="button" class="pvx" id="ikx" title="Kapat">×</button></div>`;
 $('#ok').onclick=()=>{if(!sb.size)return;const todayStr=iso(new Date()),ops=[];
 yeni.forEach(x=>ops.push(b=>b.set(pd(x.tc),{...x,durum:'aktif',yeni:!ilk,yerleskeler:[],fiiliGorev:''})));
 ek.forEach(x=>ops.push(b=>b.set(pd(x.tc),{...x,durum:'aktif',nakilIsyeri:'',nakilBirim:'',nakilTarih:''},{merge:true})));
@@ -932,8 +972,8 @@ cik.forEach(({p,ayrilis,x})=>ops.push(b=>b.set(pd(p.tc),{...(x||{}),durum:'cikis
 nak.forEach(({p,x})=>ops.push(b=>b.set(pd(p.tc),{...x,durum:'nakil',nakilIsyeri:x.isyeri||'',nakilBirim:x.birim||'',nakilTarih:todayStr},{merge:true})));
 sil.forEach(p=>ops.push(b=>b.delete(pd(p.tc))));
 commit(ops);pvMsg('Kaydedildi. Mevcut yerleşke ve fiili görevler korunarak özlük bilgileri güncellendi.')};
-$('#no').onclick=()=>$('#pv').innerHTML=''};
-$('#pv').onchange=e=>{const d=e.target.dataset;if(e.target.id=='ikall'){sb=e.target.checked?new Set(allKeys):new Set()}else if(d.b!=null){e.target.checked?sb.add(d.b):sb.delete(d.b)}else if(e.target.id=='ik2'){tm=e.target.checked}else return;draw()};draw()}
+$('#no').onclick=$('#ikx').onclick=pvClear};
+$('#pv').onchange=e=>{const d=e.target.dataset;if(e.target.id=='ikall'){sb=e.target.checked?new Set(allKeys):new Set()}else if(d.b!=null){e.target.checked?sb.add(d.b):sb.delete(d.b)}else if(e.target.id=='ik2'){tm=e.target.checked}else return;draw()};scrollTo({top:0,behavior:'smooth'});draw()}
 const egPeriyotYil=()=>KR().teh=='Az tehlikeli'?3:KR().teh=='Tehlikeli'?2:1;
 const egBitis=tarih=>tarih&&/^\d{4}-\d{2}-\d{2}$/.test(tarih)?am(tarih,egPeriyotYil()*12):'';
 const trAscii=s=>norm(s).replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c');
@@ -1203,7 +1243,7 @@ $('#yf').onsubmit=e=>{e.preventDefault();delete LQ[eid||slug($('#f-ad').value.tr
 let bMode='today',bScope='today',fMode='saha',eMode='evrak';
 function setBMode(m){bMode=m||'today';$('#bmode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.bm==bMode));$('#b-todayw').hidden=bMode!='today';$('#b-weekw').hidden=bMode!='week';if(bMode=='week')renderH();else renderB()}
 function setFMode(m){fMode=m||'saha';$('#fmode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.fm==fMode));$('#f-sahaw').hidden=fMode!='saha';$('#f-kazaw').hidden=fMode!='kaza';if(fMode=='kaza')renderK();else{renderF();renderQ()}}
-function setEMode(m){eMode=m||'evrak';$('#emode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.em==eMode));$('#e-evrakw').hidden=eMode!='evrak';$('#e-dkw').hidden=(eMode!='def'&&eMode!='kur');$('#e-arsivw').hidden=eMode!='arsiv';if(eMode=='def'||eMode=='kur'){dkMode=eMode;renderDK()}else if(eMode=='arsiv'){renderArsiv();maybeAutoSyncDrive()}else{renderE();maybeAutoSyncDrive()}}
+function setEMode(m){eMode=m||'evrak';$('#emode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.em==eMode));$('#e-evrakw').hidden=eMode!='evrak';$('#e-dkw').hidden=(eMode!='def'&&eMode!='kur');$('#e-arsivw').hidden=eMode!='arsiv';if(eMode=='def'||eMode=='kur'){dkMode=eMode;renderDK()}else if(eMode=='arsiv')renderArsiv();else renderE()}
 $('#bmode').onclick=e=>{const b=e.target.closest('[data-bm]');if(b)setBMode(b.dataset.bm)};
 $('#fmode').onclick=e=>{const b=e.target.closest('[data-fm]');if(b)setFMode(b.dataset.fm)};
 $('#emode').onclick=e=>{const b=e.target.closest('[data-em]');if(b)setEMode(b.dataset.em)};
@@ -1215,7 +1255,7 @@ function showMainTab(t){
   if(t=='b'){if(bMode=='week')renderH();else renderB()}
   if(t=='y'&&cur)det('');
   if(t=='f'){if(fMode=='kaza')renderK();else{renderF();renderQ()}}
-  if(t=='e'){if(eMode=='evrak'){renderE();maybeAutoSyncDrive()}else if(eMode=='arsiv'){renderArsiv();maybeAutoSyncDrive()}else renderDK()}
+  if(t=='e'){if(eMode=='evrak')renderE();else if(eMode=='arsiv')renderArsiv();else renderDK()}
 }
 document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>showMainTab(b.dataset.t));
 $('#gi').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert(e.message));$('#u').onclick=$('#u2').onclick=()=>signOut(auth);
@@ -1901,8 +1941,9 @@ async function drvUploadBlob({folder,fileName,blob,mime,onProgress}){
     onProgress?.(25,'Yükleniyor…');
     const v=await b64(b);
     const j=await post({alt:folder,ad:fileName,tur:mt,veri:v});
+    if(!j.id&&!j.url)throw new Error('Drive dosya kimliği döndürmedi. Code.gs sürümünü kontrol edin.');
     onProgress?.(100,'Tamamlandı');
-    return {id:j.id||'',ad:fileName,url:j.url,tarih:iso(new Date())};
+    return {id:j.id||'',ad:fileName,url:j.url||('https://drive.google.com/file/d/'+j.id+'/view'),tarih:iso(new Date())};
   }
   const mb=(b.size/1048576).toFixed(1),totParts=Math.ceil(b.size/DRV_CHUNK);
   onProgress?.(3,`Büyük dosya (${mb} MB) — Drive oturumu açılıyor…`);
@@ -1919,8 +1960,9 @@ async function drvUploadBlob({folder,fileName,blob,mime,onProgress}){
     const res=await post({uploadChunk:1,uploadUrl:init.uploadUrl,start,total:b.size,tur:mt,veri:v});
     if(res.done){fileId=res.id||'';fileUrl=res.url||''}
   }
+  if(!fileId&&!fileUrl)throw new Error('Parçalı yükleme tamamlandı ancak Drive dosya kimliği döndürmedi.');
   onProgress?.(100,'Tamamlandı');
-  return {id:fileId,ad:fileName,url:fileUrl,tarih:iso(new Date())};
+  return {id:fileId,ad:fileName,url:fileUrl||('https://drive.google.com/file/d/'+fileId+'/view'),tarih:iso(new Date())};
 }
 async function drvTrashFile(f){
   if(!f||!navigator.onLine||!gd().u||!gd().t)return false;
@@ -3284,12 +3326,17 @@ const akId='ak_saha_'+(yr||'_')+'_'+dtv,locNm=yr?lab(yr):'Yerleşke seçilmemiş
 akEnsure(akId,{tur:'saha',baslik:`Saha Raporu — ${locNm} (${ds0})`,yer:yr,yers:yr?[yr]:[],tarih:dtv});
 if(srcDocx&&srcDocx.name.toLowerCase().endsWith('.docx')&&navigator.onLine&&gd().u&&gd().t){
   const fp=drvPath('021',dtv);
-  drvUploadBlob({folder:fp,fileName:srcDocx.name,blob:srcDocx,mime:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}).then(rec=>{
+  try{
+    up(`"${esc(srcDocx.name)}" Drive'a (${esc(fp)}) yükleniyor…`,15);
+    const rec=await drvUploadBlob({folder:fp,fileName:srcDocx.name,blob:srcDocx,mime:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',onProgress:(p,m)=>up(`"${esc(srcDocx.name)}" — ${esc(m)}`,p)});
     const curAk=AK[akId]||{},curDos={...(curAk.dosyalar||{})},curAd={...(curAk.adimlar||{})};
     curDos.doc=[...(curDos.doc||[]),rec];curAd.doc=true;
-    akSave(akId,{tur:'saha',baslik:`Saha Raporu — ${locNm} (${ds0})`,yer:yr,yers:yr?[yr]:[],tarih:dtv,gizli:false,adimlar:curAd,dosyalar:curDos});
-    setDoc(doc(db,'users',uid,'arsiv','ar'+Date.now()),{kod:'021',ad:ref,tarih:dtv,bitis:'',yer:yr,tur:'Word (.docx)',not:'Saha raporu içe aktarıldı',url:rec.url,fileId:rec.id||'',dosyaAd:rec.ad,drivePath:fp,olusturma:new Date().toISOString()},{merge:true}).catch(()=>{});
-  }).catch(()=>{});
+    await akSave(akId,{tur:'saha',baslik:`Saha Raporu — ${locNm} (${ds0})`,yer:yr,yers:yr?[yr]:[],tarih:dtv,gizli:false,adimlar:curAd,dosyalar:curDos});
+    await setDoc(doc(db,'users',uid,'arsiv','ar'+Date.now()),{kod:'021',ad:ref,tarih:dtv,bitis:'',yer:yr,tur:'Word (.docx)',not:'Saha raporu içe aktarıldı',url:rec.url,fileId:rec.id||'',dosyaAd:rec.ad,drivePath:fp,kaynak:'Saha İçe Aktarma',eslesmedi:false,olusturma:new Date().toISOString()},{merge:true});
+    up(`✓ Word dosyası Drive'a (${esc(fp)}) kaydedildi`,100,'ok');
+  }catch(dErr){
+    up(`⚠ Maddeler sisteme kaydedildi ancak Word dosyası Drive'a yüklenemedi: ${esc(hm(dErr))}`,null,'er');
+  }
 }
 if(toDof)ZV.tab='d';renderF();await renderQ();tst(idxs.length+' madde kaydedildi'+(mergedCnt?` · ${mergedCnt} mükerrer birleştirildi`:'')+' · Evrak takibine eklendi ✓');if(pCnt&&navigator.onLine)qFlush()}finally{impBusy=0}};
 function dfPvRender(){$('#dfb').innerHTML=pvHtml(dfbFt,dfbPh,dfurls,'dfbt','dfbn');$('#dfa').innerHTML=pvHtml(dfaFt,dfaPh,[],'dfat','dfan');hydrateImgs($('#dfb'));hydrateImgs($('#dfa'))}
@@ -3419,7 +3466,7 @@ function renderF(){
         o+=allTrips.map(item=>{
           if(item.kind=='rap'){
             const t=item.t,l=G[t],ao=l.filter(([,x])=>isAcik(x)).length,dv=l.filter(([,x])=>x.devretti).length;
-            return `<div class="row" data-zt="${t}" style="cursor:pointer"><div><b>${fd(t)}.${t.slice(0,4)} saha gezisi</b> <span class="pill" style="font-size:.73rem;padding:2px 8px">Raporlu</span><br><small>${l.length} tespit · ${ao} açık${dv?' · '+dv+' devretti':''}</small></div><span class="zact"><button type="button" data-zrv="${esc(t)}">👁 İncele</button><button type="button" class="p" data-zr="${esc(key(t))}">↓ Word</button></span></div>`;
+            return `<div class="row" data-zt="${t}" style="cursor:pointer"><div><b>${fd(t)}.${t.slice(0,4)} saha gezisi</b> <span class="pill" style="font-size:.73rem;padding:2px 8px">Raporlu</span><br><small>${l.length} tespit · ${ao} açık${dv?' · '+dv+' devretti':''}</small></div><span class="zact"><button type="button" data-zrv="${esc(t)}">👁 İncele</button><button type="button" data-zrdrv="${esc(key(t))}" title="Word raporunu oluşturup Drive 021 klasörüne gönder">↑ Drive</button><button type="button" class="p" data-zr="${esc(key(t))}">↓ Word</button></span></div>`;
           }
           const z=item.z;
           return `<div class="row" style="border-left:4px solid var(--ok)"><div><b>${fmtD(z.tarih)} saha ziyareti</b> <span class="pill ok" style="font-size:.73rem;padding:2px 8px">✓ Onaylı · Tespit yok</span><br><small>${z.planTarih&&z.planTarih!=z.tarih?'Planlanan: '+fmtD(z.planTarih)+(z.not?' · ':''):''}${esc(z.not||'Temiz ziyaret kaydı')}</small></div><span class="zact"><button type="button" data-zydel="${esc(item.zid)}" style="color:#dc2626">Sil</button></span></div>`;
@@ -3430,7 +3477,7 @@ function renderF(){
       if(ZV.tab=='r')o+='<div class="box"><div class="bt">5x5 risk değerlendirmesi</div><small>Tüm modüller tamamlandıktan sonra eklenecek.</small></div>';
     }else{
       const all=G[ZV.t]||[],vis=all.filter(([,x])=>sh||x.durum!='giderildi').sort((p,q)=>bSort(p[1],q[1]));
-      o=`<div class="ph" style="margin:0 0 8px"><div>${back(nmY(yy))}<h2 style="margin:10px 0 2px">${fd(ZV.t)}.${ZV.t.slice(0,4)} saha gezisi</h2><small>${esc(nmY(yy))} · ${all.length} tespit · ${all.filter(([,x])=>isAcik(x)).length} açık${all.filter(([,x])=>x.devretti).length?' · '+all.filter(([,x])=>x.devretti).length+' devretti':''}</small></div><span class="bar"><button type="button" data-zmovetrip="${esc(ZV.t)}">⇄ Yerleşkeyi Değiştir</button><button type="button" data-zrv="${esc(ZV.t)}">👁 İncele</button><button type="button" data-zold="1">Eski uygunsuzluklardan getir</button><button type="button" class="p" data-zr="${esc(key(ZV.t))}">↓ Word Rapor</button></span></div>`+(vis.map(([id,x],idx)=>renderFindingCard(id,x,{ctx:'trip',idx,tot:vis.length})).join('')||'<p><small>Gösterilecek tespit yok.</small></p>');
+      o=`<div class="ph" style="margin:0 0 8px"><div>${back(nmY(yy))}<h2 style="margin:10px 0 2px">${fd(ZV.t)}.${ZV.t.slice(0,4)} saha gezisi</h2><small>${esc(nmY(yy))} · ${all.length} tespit · ${all.filter(([,x])=>isAcik(x)).length} açık${all.filter(([,x])=>x.devretti).length?' · '+all.filter(([,x])=>x.devretti).length+' devretti':''}</small></div><span class="bar"><button type="button" data-zmovetrip="${esc(ZV.t)}">⇄ Yerleşkeyi Değiştir</button><button type="button" data-zrv="${esc(ZV.t)}">👁 İncele</button><button type="button" data-zold="1">Eski uygunsuzluklardan getir</button><button type="button" data-zrdrv="${esc(key(ZV.t))}">↑ Drive'a Gönder</button><button type="button" class="p" data-zr="${esc(key(ZV.t))}">↓ Word Rapor</button></span></div>`+(vis.map(([id,x],idx)=>renderFindingCard(id,x,{ctx:'trip',idx,tot:vis.length})).join('')||'<p><small>Gösterilecek tespit yok.</small></p>');
     }
   }
   $('#zlist').innerHTML=o;
@@ -3446,7 +3493,7 @@ if(d.zmovetrip)return openZmvModal({oldYer:ZV.y,tarih:d.zmovetrip});
 if(d.zdedupe!=null)return dedupeSiteFindings(d.zdedupe);
 if(d.zzyadd)return openZiyModal({yer:d.zzyadd});
 if(d.zydel&&confirm('Bu ziyaret kaydı silinsin mi?')){deleteDoc(doc(db,'users',uid,'ziyaretler',d.zydel)).catch(err=>alert(err.message));tst('Ziyaret silindi');return}
-if(d.zr)return rapor(d.zr);if(d.zrv)return openSahaViewer({yer:ZV.y=='_'?'':ZV.y,tarih:d.zrv,mode:'trip'});if(d.zctrl)return openSahaViewer({yer:ZV.y=='_'?'':ZV.y,mode:'acik',sort:'desc'});if(d.zimp)return $('#zimf').click();if(d.zold)return zoldOpen(ZV.t||iso(new Date()));if(d.zm)return zmove(d.zid,+d.zm);if(d.ze)return fopen(d.ze);if(d.zdel)return zdel(d.zdel);if(d.dfop!=null)return dofOpen(d.dfop);if(d.dfrgo)return dofRapor();if(d.dftog){const x=BU[d.dftog];if(x){setDoc(doc(db,'users',uid,'bulgular',d.dftog),{dofBekliyor:!x.dofBekliyor},{merge:true}).catch(er=>alert(er.message));tst(x.dofBekliyor?"DÖF'ten çıkarıldı":"DÖF'e alındı ✓")}return}if(d.dfu){setDoc(doc(db,'users',uid,'bulgular',d.dfu),{durum:'acik',dofBekliyor:true},{merge:true}).catch(er=>alert(er.message));dfSel.delete(d.dfu);tst('Tekrar açıldı');return}if(d.dfall!=null){const fy=x=>x.yer||'_';Object.entries(BU).filter(([,x])=>fy(x)==ZV.y&&x.durum=='giderildi').forEach(([id])=>d.dfall=='1'?dfSel.add(id):dfSel.delete(id));return renderF()}if(d.zb){ZV.t?ZV.t='':ZV.y='';return renderF()}if(d.ztab){ZV.tab=d.ztab;return renderF()}if(e.target.matches('input'))return;const y=e.target.closest('[data-zy]');if(y){ZV.y=y.dataset.zy;ZV.t='';ZV.tab='g';return renderF()}const t=e.target.closest('[data-zt]');if(t){ZV.t=t.dataset.zt;return renderF()}const r=e.target.closest('[data-z]');if(r)fopen(r.dataset.z)};
+if(d.zr)return rapor(d.zr,false);if(d.zrdrv)return rapor(d.zrdrv,true);if(d.zrv)return openSahaViewer({yer:ZV.y=='_'?'':ZV.y,tarih:d.zrv,mode:'trip'});if(d.zctrl)return openSahaViewer({yer:ZV.y=='_'?'':ZV.y,mode:'acik',sort:'desc'});if(d.zimp)return $('#zimf').click();if(d.zold)return zoldOpen(ZV.t||iso(new Date()));if(d.zm)return zmove(d.zid,+d.zm);if(d.ze)return fopen(d.ze);if(d.zdel)return zdel(d.zdel);if(d.dfop!=null)return dofOpen(d.dfop);if(d.dfrgo)return dofRapor();if(d.dftog){const x=BU[d.dftog];if(x){setDoc(doc(db,'users',uid,'bulgular',d.dftog),{dofBekliyor:!x.dofBekliyor},{merge:true}).catch(er=>alert(er.message));tst(x.dofBekliyor?"DÖF'ten çıkarıldı":"DÖF'e alındı ✓")}return}if(d.dfu){setDoc(doc(db,'users',uid,'bulgular',d.dfu),{durum:'acik',dofBekliyor:true},{merge:true}).catch(er=>alert(er.message));dfSel.delete(d.dfu);tst('Tekrar açıldı');return}if(d.dfall!=null){const fy=x=>x.yer||'_';Object.entries(BU).filter(([,x])=>fy(x)==ZV.y&&x.durum=='giderildi').forEach(([id])=>d.dfall=='1'?dfSel.add(id):dfSel.delete(id));return renderF()}if(d.zb){ZV.t?ZV.t='':ZV.y='';return renderF()}if(d.ztab){ZV.tab=d.ztab;return renderF()}if(e.target.matches('input'))return;const y=e.target.closest('[data-zy]');if(y){ZV.y=y.dataset.zy;ZV.t='';ZV.tab='g';return renderF()}const t=e.target.closest('[data-zt]');if(t){ZV.t=t.dataset.zt;return renderF()}const r=e.target.closest('[data-z]');if(r)fopen(r.dataset.z)};
 $('#zlist').onchange=e=>{const d=e.target.dataset;if(d.dfs){e.target.checked?dfSel.add(d.dfs):dfSel.delete(d.dfs);renderF()}if(d.dfrd)ZV.dfDt=e.target.value||iso(new Date())};
 $('#zlist').oninput=e=>{if(e.target.dataset.zaq){const q=norm(e.target.value);$('#zlist').querySelectorAll('[data-arow]').forEach(el=>el.style.display=!q||el.dataset.arow.includes(q)?'':'none')}};
 $('#zfa').onchange=renderF;$('#zl').onchange=()=>{if(!zid)$('#zs').value=Y[$('#zl').value]?.rapor||''};$('#zp').onchange=e=>{zph.push(...e.target.files);e.target.value='';zpvRender()};
@@ -3456,9 +3503,21 @@ $('#zf').onsubmit=async e=>{e.preventDefault();if(zbusy)return;const t=$('#zt').
 const KR=()=>({ad:KR_DOC.ad||localStorage.kad||'MERSİN BÜYÜKŞEHİR BELEDİYESİ',sc:KR_DOC.sc||localStorage.ksc||'1 3900 01 01 1170275 033 12 53',teh:KR_DOC.teh||localStorage.kteh||'Çok tehlikeli'});
 $('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh;
 $('#kf').onsubmit=e=>{e.preventDefault();const ad=$('#ka').value.trim(),sc=$('#ks').value.trim(),teh=$('#kt').value||'Çok tehlikeli';localStorage.kad=ad;localStorage.ksc=sc;localStorage.kteh=teh;KR_DOC={ad,sc,teh};if(uid)setDoc(doc(db,'users',uid,'ayarlar','kurum'),{ad,sc,teh},{merge:true}).catch(()=>{});renderB();renderD();if($('#eglg').open)renderEgList();if($('#yelg').open)renderYeList();tst('Kurum ve tehlike sınıfı kaydedildi ✓')};
-async function rapor(key){const [yr,t]=key.split('|'),it=Object.values(BU).filter(x=>(x.yer||'')==yr&&x.tarih==t).sort(bSort);if(!it.length)return;try{up('Word raporu hazırlanıyor…',null);await yDocx();const D=window.docx,{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ImageRun,PageOrientation,PageNumber,Footer,Header,BorderStyle,ShadingType,VerticalAlign}=D,allP=it.flatMap(x=>fList(x).slice(0,4)),resM=new Map();for(const p of allP){const r=await imgGet(p,true);if(r)resM.set(p,r)}const y=Y[yr]||{},loc=y.kisa||y.ad||'..................',dep=y.daire||'',dU=dep.toLocaleUpperCase('tr'),K=KR(),ds=fd(t)+'.'+t.slice(0,4),F='Times New Roman',T=(x,o={})=>new TextRun({text:x,font:F,size:24,...o}),L=x=>T(x,{bold:true,underline:{}}),R=x=>T(x,{bold:true,color:'FF0000'}),P=(c,o={})=>new Paragraph({children:c,...o}),C=AlignmentType.CENTER,J=AlignmentType.JUSTIFIED;let lg=null;try{const r=await fetch('logo.png');if(r.ok)lg=new Uint8Array(await r.arrayBuffer())}catch(e){}const logo=(w,h)=>lg?new ImageRun({data:lg,transformation:{width:w,height:h},type:'png'}):T('[LOGO]',{bold:true}),cv=(x,sz,b,af)=>P([T(x,{size:sz,bold:b})],{alignment:C,spacing:{after:af}}),cover=[P([logo(322,263)],{alignment:C,spacing:{before:480,after:360}}),cv('T.C.',48,false,120),cv(K.ad,48,false,120),cv(dU,48,false,240),cv('Sicil No: '+K.sc,48,false,200),cv('İSG Saha Gözetim Raporu',48,true,240),cv(ds,48,false,200)],bd={style:BorderStyle.SINGLE,size:6,color:'000000'},bdi={style:BorderStyle.SINGLE,size:4,color:'000000'},B={top:bd,bottom:bd,left:bd,right:bd,insideHorizontal:bdi,insideVertical:bdi},hc=(w,c,o={})=>new TableCell({width:{size:w,type:WidthType.DXA},verticalAlign:VerticalAlign.CENTER,children:c,...o}),hm0={top:0,bottom:0,left:120,right:80},hdr=new Header({children:[new Table({width:{size:14544,type:WidthType.DXA},columnWidths:[2592,8784,3168],borders:B,rows:[new TableRow({children:[hc(2592,[P([logo(125,102)],{alignment:C,spacing:{after:0}})],{rowSpan:2}),hc(8784,['İŞ SAĞLIĞI VE GÜVENLİĞİ SAHA GÖZETİM RAPORU',K.ad,dU,'Sicil No : '+K.sc].map(x=>P([T(x,{bold:true})],{alignment:C,spacing:{after:0}})),{rowSpan:2}),hc(3168,[P([T('Tarih: ',{bold:true,size:22}),T(ds,{size:22})],{spacing:{before:200,after:200}})],{margins:hm0})]}),new TableRow({children:[hc(3168,[P([T('Bölüm: ',{bold:true,size:22}),T(loc,{size:22})],{spacing:{before:200,after:200}})],{margins:hm0})]})]}),P([],{spacing:{before:60,after:0}})]}),ftr=new Footer({children:[P([new TextRun({children:[PageNumber.CURRENT,' / ',PageNumber.TOTAL_PAGES_IN_SECTION],font:F,size:20})],{alignment:C})]}),cl=(w,x,sh)=>new TableCell({width:{size:w,type:WidthType.DXA},verticalAlign:sh?VerticalAlign.CENTER:VerticalAlign.TOP,margins:{top:120,bottom:120,left:160,right:140},shading:sh?{type:ShadingType.CLEAR,fill:'F2F2F2',color:'auto'}:undefined,children:x}),rows=[new TableRow({tableHeader:true,children:[cl(5904,[P([T('Fotoğraf',{bold:true})],{alignment:C,spacing:{after:0}})],1),cl(8640,[P([T('Açıklamalar',{bold:true})],{alignment:C,spacing:{after:0}})],1)]})];for(const x of it){const th=fList(x).slice(0,4).map(p=>resM.get(p)).filter(Boolean);let ph;if(!th.length)ph=[P([T('Görsel Eklenmedi',{size:22})],{alignment:C,spacing:{after:0}})];else if(th.length==1){const p=th[0],k=Math.min(307/p.w,460/p.h);ph=[P([new ImageRun({data:bts(p.d),transformation:{width:Math.round(p.w*k),height:Math.round(p.h*k)},type:imgType(p.d)})],{alignment:C,spacing:{after:0}})]}else{ph=[];for(let i=0;i<th.length;i+=2){const pair=th.slice(i,i+2),runs=[];pair.forEach((p,j)=>{if(j)runs.push(T(' '));const k=Math.min(181/p.w,322/p.h);runs.push(new ImageRun({data:bts(p.d),transformation:{width:Math.round(p.w*k),height:Math.round(p.h*k)},type:imgType(p.d)}))});ph.push(P(runs,{alignment:C,spacing:{after:i+2<th.length?80:0}}))}}const tRuns=[L('Tespit / Uygunsuzluk:'),T(' ')];if(x.onceki)tRuns.push(R(fd(x.onceki)+'.'+x.onceki.slice(0,4)+' tarihinde de bildirilen;'),T(' '));tRuns.push(T(x.tespit||''));if(x.onceki)tRuns.push(T(' '),R('uygunsuzluğu devam etmektedir.'));rows.push(new TableRow({children:[new TableCell({width:{size:5904,type:WidthType.DXA},verticalAlign:VerticalAlign.CENTER,margins:{top:120,bottom:120,left:70,right:70},children:ph}),cl(8640,[P(tRuns,{alignment:J,spacing:{after:120}}),P([L('Öneri:'),T(' '+(x.oneri||''))],{alignment:J,spacing:{after:120}}),P([L('Yasal Dayanak:')],{spacing:{after:40}}),...(x.yasal||[]).map(l=>P([T('•  '+l.replace(/^[•\-\s]+/,''))],{indent:{left:360},spacing:{before:0,after:40}})),P([L('Sorumlular:'),T(' '+(x.sorumlu||''))],{spacing:{after:80}}),P([L('Termin:'),T(' '+(x.termin||''))],{spacing:{after:0}})])]}))}const pg={margin:{top:864,bottom:720,left:1152,right:1152},size:{orientation:PageOrientation.LANDSCAPE}},doc2=new Document({features:{updateFields:true},styles:{default:{document:{paragraph:{spacing:{after:200,line:276,lineRule:'auto'}}}}},sections:[{properties:{page:{...pg,margin:{...pg.margin,top:284}}},children:[...cover,P([T(ds+' tarihinde '+dep+'’na Bağlı '),T(loc+' ',{bold:true}),T('İş Güvenliği Uzmanı tarafından yapılan saha denetiminde, tespit edilen hususlara ilişkin “Tespit / Uygunsuzluk ve Öneriler” aşağıda belirtilmiştir.')],{alignment:J,spacing:{after:0}})]},{properties:{page:{...pg,pageNumbers:{start:1}}},headers:{default:hdr},footers:{default:ftr},children:[new Table({width:{size:14544,type:WidthType.DXA},columnWidths:[5904,8640],borders:B,rows}),P([],{spacing:{after:120}}),P([T('İş bu rapor '+it.length+' madde tehlike ve buna bağlı oluşabilecek riskler ve alınması gereken önlemler olmak üzere toplam '),new TextRun({children:[PageNumber.TOTAL_PAGES_IN_SECTION],font:F,size:24}),T(' sayfadan ibarettir. ('+ds+')')])]}]});const bl=await Packer.toBlob(doc2),fn='Saha_Raporu-'+loc.replace(/\s+/g,'_')+'_'+ds+'.docx',a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;a.click();
-akEnsure('ak_saha_'+(yr||'_')+'_'+t,{tur:'saha',baslik:`Saha Raporu — ${loc} (${ds})`,yer:yr||'',yers:yr?[yr]:[],tarih:t});
-up(`✓ Saha raporu indirildi · Evrak iş akışına eklendi (${esc(ds)})`,100,'ok');
+async function rapor(key,uploadToDrive=false){const [yr,t]=key.split('|'),it=Object.values(BU).filter(x=>(x.yer||'')==yr&&x.tarih==t).sort(bSort);if(!it.length)return;try{up('Word raporu hazırlanıyor…',null);await yDocx();const D=window.docx,{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ImageRun,PageOrientation,PageNumber,Footer,Header,BorderStyle,ShadingType,VerticalAlign}=D,allP=it.flatMap(x=>fList(x).slice(0,4)),resM=new Map();for(const p of allP){const r=await imgGet(p,true);if(r)resM.set(p,r)}const y=Y[yr]||{},loc=y.kisa||y.ad||'..................',dep=y.daire||'',dU=dep.toLocaleUpperCase('tr'),K=KR(),ds=fd(t)+'.'+t.slice(0,4),F='Times New Roman',T=(x,o={})=>new TextRun({text:x,font:F,size:24,...o}),L=x=>T(x,{bold:true,underline:{}}),R=x=>T(x,{bold:true,color:'FF0000'}),P=(c,o={})=>new Paragraph({children:c,...o}),C=AlignmentType.CENTER,J=AlignmentType.JUSTIFIED;let lg=null;try{const r=await fetch('logo.png');if(r.ok)lg=new Uint8Array(await r.arrayBuffer())}catch(e){}const logo=(w,h)=>lg?new ImageRun({data:lg,transformation:{width:w,height:h},type:'png'}):T('[LOGO]',{bold:true}),cv=(x,sz,b,af)=>P([T(x,{size:sz,bold:b})],{alignment:C,spacing:{after:af}}),cover=[P([logo(322,263)],{alignment:C,spacing:{before:480,after:360}}),cv('T.C.',48,false,120),cv(K.ad,48,false,120),cv(dU,48,false,240),cv('Sicil No: '+K.sc,48,false,200),cv('İSG Saha Gözetim Raporu',48,true,240),cv(ds,48,false,200)],bd={style:BorderStyle.SINGLE,size:6,color:'000000'},bdi={style:BorderStyle.SINGLE,size:4,color:'000000'},B={top:bd,bottom:bd,left:bd,right:bd,insideHorizontal:bdi,insideVertical:bdi},hc=(w,c,o={})=>new TableCell({width:{size:w,type:WidthType.DXA},verticalAlign:VerticalAlign.CENTER,children:c,...o}),hm0={top:0,bottom:0,left:120,right:80},hdr=new Header({children:[new Table({width:{size:14544,type:WidthType.DXA},columnWidths:[2592,8784,3168],borders:B,rows:[new TableRow({children:[hc(2592,[P([logo(125,102)],{alignment:C,spacing:{after:0}})],{rowSpan:2}),hc(8784,['İŞ SAĞLIĞI VE GÜVENLİĞİ SAHA GÖZETİM RAPORU',K.ad,dU,'Sicil No : '+K.sc].map(x=>P([T(x,{bold:true})],{alignment:C,spacing:{after:0}})),{rowSpan:2}),hc(3168,[P([T('Tarih: ',{bold:true,size:22}),T(ds,{size:22})],{spacing:{before:200,after:200}})],{margins:hm0})]}),new TableRow({children:[hc(3168,[P([T('Bölüm: ',{bold:true,size:22}),T(loc,{size:22})],{spacing:{before:200,after:200}})],{margins:hm0})]})]}),P([],{spacing:{before:60,after:0}})]}),ftr=new Footer({children:[P([new TextRun({children:[PageNumber.CURRENT,' / ',PageNumber.TOTAL_PAGES_IN_SECTION],font:F,size:20})],{alignment:C})]}),cl=(w,x,sh)=>new TableCell({width:{size:w,type:WidthType.DXA},verticalAlign:sh?VerticalAlign.CENTER:VerticalAlign.TOP,margins:{top:120,bottom:120,left:160,right:140},shading:sh?{type:ShadingType.CLEAR,fill:'F2F2F2',color:'auto'}:undefined,children:x}),rows=[new TableRow({tableHeader:true,children:[cl(5904,[P([T('Fotoğraf',{bold:true})],{alignment:C,spacing:{after:0}})],1),cl(8640,[P([T('Açıklamalar',{bold:true})],{alignment:C,spacing:{after:0}})],1)]})];for(const x of it){const th=fList(x).slice(0,4).map(p=>resM.get(p)).filter(Boolean);let ph;if(!th.length)ph=[P([T('Görsel Eklenmedi',{size:22})],{alignment:C,spacing:{after:0}})];else if(th.length==1){const p=th[0],k=Math.min(307/p.w,460/p.h);ph=[P([new ImageRun({data:bts(p.d),transformation:{width:Math.round(p.w*k),height:Math.round(p.h*k)},type:imgType(p.d)})],{alignment:C,spacing:{after:0}})]}else{ph=[];for(let i=0;i<th.length;i+=2){const pair=th.slice(i,i+2),runs=[];pair.forEach((p,j)=>{if(j)runs.push(T(' '));const k=Math.min(181/p.w,322/p.h);runs.push(new ImageRun({data:bts(p.d),transformation:{width:Math.round(p.w*k),height:Math.round(p.h*k)},type:imgType(p.d)}))});ph.push(P(runs,{alignment:C,spacing:{after:i+2<th.length?80:0}}))}}const tRuns=[L('Tespit / Uygunsuzluk:'),T(' ')];if(x.onceki)tRuns.push(R(fd(x.onceki)+'.'+x.onceki.slice(0,4)+' tarihinde de bildirilen;'),T(' '));tRuns.push(T(x.tespit||''));if(x.onceki)tRuns.push(T(' '),R('uygunsuzluğu devam etmektedir.'));rows.push(new TableRow({children:[new TableCell({width:{size:5904,type:WidthType.DXA},verticalAlign:VerticalAlign.CENTER,margins:{top:120,bottom:120,left:70,right:70},children:ph}),cl(8640,[P(tRuns,{alignment:J,spacing:{after:120}}),P([L('Öneri:'),T(' '+(x.oneri||''))],{alignment:J,spacing:{after:120}}),P([L('Yasal Dayanak:')],{spacing:{after:40}}),...(x.yasal||[]).map(l=>P([T('•  '+l.replace(/^[•\-\s]+/,''))],{indent:{left:360},spacing:{before:0,after:40}})),P([L('Sorumlular:'),T(' '+(x.sorumlu||''))],{spacing:{after:80}}),P([L('Termin:'),T(' '+(x.termin||''))],{spacing:{after:0}})])]}))}const pg={margin:{top:864,bottom:720,left:1152,right:1152},size:{orientation:PageOrientation.LANDSCAPE}},doc2=new Document({features:{updateFields:true},styles:{default:{document:{paragraph:{spacing:{after:200,line:276,lineRule:'auto'}}}}},sections:[{properties:{page:{...pg,margin:{...pg.margin,top:284}}},children:[...cover,P([T(ds+' tarihinde '+dep+'’na Bağlı '),T(loc+' ',{bold:true}),T('İş Güvenliği Uzmanı tarafından yapılan saha denetiminde, tespit edilen hususlara ilişkin “Tespit / Uygunsuzluk ve Öneriler” aşağıda belirtilmiştir.')],{alignment:J,spacing:{after:0}})]},{properties:{page:{...pg,pageNumbers:{start:1}}},headers:{default:hdr},footers:{default:ftr},children:[new Table({width:{size:14544,type:WidthType.DXA},columnWidths:[5904,8640],borders:B,rows}),P([],{spacing:{after:120}}),P([T('İş bu rapor '+it.length+' madde tehlike ve buna bağlı oluşabilecek riskler ve alınması gereken önlemler olmak üzere toplam '),new TextRun({children:[PageNumber.TOTAL_PAGES_IN_SECTION],font:F,size:24}),T(' sayfadan ibarettir. ('+ds+')')])]}]});const bl=await Packer.toBlob(doc2),fn='Saha_Raporu-'+loc.replace(/\s+/g,'_')+'_'+ds+'.docx';
+const akId='ak_saha_'+(yr||'_')+'_'+t;
+akEnsure(akId,{tur:'saha',baslik:`Saha Raporu — ${loc} (${ds})`,yer:yr||'',yers:yr?[yr]:[],tarih:t});
+if(uploadToDrive){
+  const fp=drvPath('021',t);
+  const rec=await drvUploadBlob({folder:fp,fileName:fn,blob:bl,mime:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',onProgress:(p,m)=>up(`"${esc(fn)}" Drive'a gönderiliyor — ${esc(m)}`,p)});
+  const curAk=AK[akId]||{},curDos={...(curAk.dosyalar||{})},curAd={...(curAk.adimlar||{})},curAtl={...(curAk.atlanan||{})};
+  curDos.doc=[...(curDos.doc||[]),rec];curAd.doc=true;curAtl.doc=null;
+  await akSave(akId,{tur:'saha',baslik:`Saha Raporu — ${loc} (${ds})`,yer:yr||'',yers:yr?[yr]:[],tarih:t,gizli:false,adimlar:curAd,dosyalar:curDos,atlanan:curAtl});
+  await setDoc(doc(db,'users',uid,'arsiv','ar'+Date.now()),{kod:'021',ad:`Saha Raporu — ${loc} (${ds})`,tarih:t,bitis:'',yer:yr||'',tur:'Word (.docx)',not:'Uygulamadan üretilip Drive\'a gönderildi',url:rec.url,fileId:rec.id||'',dosyaAd:fn,drivePath:fp,kaynak:'Saha Gözetim',eslesmedi:false,olusturma:new Date().toISOString()},{merge:true});
+  up(`✓ "${esc(fn)}" Drive'a (${esc(fp)}) yüklendi ve iş akışına bağlandı`,100,'ok');
+}else{
+  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;a.click();
+  up(`✓ Saha raporu indirildi · Evrak iş akışına eklendi (${esc(ds)})`,100,'ok');
+}
 }catch(x){up('✗ Rapor hatası: '+esc(x.message),null,'er')}}
 let dkMode='def',defEditId='',defDraft=null,kurState=null,odAy=iso(new Date()).slice(0,7),odDaire='Veteriner İşleri Dairesi Başkanlığı',odEbys='',odMetin='',odM2Oneriler=[],odSelTrips=new Set();
 const odTripsOfMonth=ym=>{const m={};Object.entries(BU).forEach(([id,x])=>{if(!(x.tarih||'').startsWith(ym))return;const k=(x.yer||'_')+'|'+x.tarih;(m[k]??={key:k,yer:x.yer||'',tarih:x.tarih,items:[]}).items.push([id,x])});return Object.values(m).sort((a,b)=>a.tarih.localeCompare(b.tarih)||tr(lab(a.yer),lab(b.yer)))};
@@ -4052,40 +4111,90 @@ function inferTurFromDriveFile(f){
   if(/\.xlsx?$/i.test(f.name||''))return 'Excel / Tablo';
   return 'PDF / İmzalı Tarama';
 }
-async function syncDrive(silent=false){
+let syncPlan=null;
+async function syncDrive(){
   if(syncBusy||!uid)return;
   if(!navigator.onLine||!gd().u||!gd().t){
-    if(!silent)up('Önce Ayarlar bölümünde Google Drive bağlantısını girin.',null,'er');
+    up('Önce Ayarlar bölümünde Google Drive bağlantısını girin.',null,'er');
     return;
   }
   syncBusy=1;lastSyncTs=Date.now();
   const btns=[$('#esync'),$('#arsync')].filter(Boolean);
-  btns.forEach(b=>{b.disabled=true;b.textContent='↻ Eşitleniyor…'});
-  if(!silent)up('Google Drive klasörleri taranıyor…',25);
+  btns.forEach(b=>{b.disabled=true;b.textContent='↻ Taranıyor…'});
+  up('Google Drive klasörleri taranıyor (henüz hiçbir kayıt değiştirilmez)…',30);
   try{
     const res=await post({scan:1});
     if(!res||!Array.isArray(res.files)){
-      throw new Error('Drive taraması desteklenmiyor. Güncel Code_gs-v3.js dosyasını Apps Script\'e yapıştırıp "Yeni sürüm" olarak dağıtın.');
+      throw new Error('Drive taraması desteklenmiyor. Güncel Code_gs-v4.js dosyasını Apps Script\'e yapıştırıp "Yeni sürüm" olarak dağıtın.');
     }
     const liveIds=new Set(res.files.map(f=>f.id));
-    const ops=[];let removedCnt=0,addedCnt=0;
-
-    // 1. Drive'da silinmiş (çöp kutusunda / yok) dosyaları sistemden düşür
     const isGone=f=>{const id=f?.fileId||f?.id||fid(f)||'';return !!id&&!liveIds.has(id)};
-    Object.entries(AR).forEach(([id,a])=>{
-      if(isGone(a)){ops.push(b=>b.delete(doc(db,'users',uid,'arsiv',id)));removedCnt++}
-    });
+    const knownIds=new Set();
+    collectArsivDocs().forEach(d=>{const id=d.fileId||fid({url:d.url});if(id&&liveIds.has(id))knownIds.add(id)});
+
+    const toAdd=res.files.filter(f=>f.kod&&!knownIds.has(f.id));
+    const missingList=[];
+    if(res.files.length>0){
+      Object.entries(AR).forEach(([id,a])=>{if(isGone(a))missingList.push({src:'Arşiv',ad:a.dosyaAd||a.ad||id})});
+      Object.entries(AK).forEach(([id,x])=>{
+        if(!x?.dosyalar)return;
+        Object.entries(x.dosyalar).forEach(([k,arr])=>(arr||[]).forEach(f=>{if(isGone(f))missingList.push({src:'Evrak Akışı',ad:(x.baslik||id)+' / '+(f.ad||k)})}));
+      });
+      Object.entries(YE).forEach(([id,x])=>{
+        [...(x.dosyalar||[]),...(x.ustYazilar||[])].forEach(f=>{if(isGone(f))missingList.push({src:'Yasal Evrak',ad:(x.ad||id)+' / '+(f.ad||'dosya')})});
+      });
+    }
+    const nowStr=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+    const stEl=$('#arsyncst');
+    if(stEl)stEl.innerHTML=`Son Drive kontrolü: <b>${nowStr}</b> (${res.rootName?esc(res.rootName)+' · ':''}${res.files.length} dosya) · Sürükle-bırak destekli.`;
+    $('#up').hidden=true;
+
+    if(res.files.length==0){
+      up(`⚠ Drive kök klasöründe (${esc(res.rootName||'ROOT_FOLDER_ID')}) hiç dosya bulunamadı. Güvenlik nedeniyle sistemdeki hiçbir kayıt silinmedi. Code.gs içindeki ROOT_FOLDER_ID değerini kontrol edin.`,100,'er');
+      return;
+    }
+    if(!toAdd.length&&!missingList.length){
+      up(`✓ Drive ile tam uyumlu (${res.files.length} dosya kontrol edildi, fark yok)`,100,'ok');
+      return;
+    }
+
+    syncPlan={res,liveIds,toAdd,missingList};
+    $('#sync_body').innerHTML=`
+      <div class="box" style="margin:0"><small>Taranan kök klasör:</small> <b>${esc(res.rootName||'İSG Takip')}</b> · Toplam <b>${res.files.length}</b> canlı dosya bulundu.</div>
+      ${toAdd.length?`<div class="box" style="margin:0;border-left:4px solid var(--ok)">
+        <label class="chk" style="font-weight:700"><input type="checkbox" id="sync_add" checked> Drive'da bulunan ${toAdd.length} yeni dosyayı sisteme ekle ve eşleştir</label>
+        <div style="max-height:150px;overflow:auto;margin-top:6px;font-size:.82rem">${toAdd.slice(0,30).map(f=>`<div>• <b>${esc(f.kod)}</b> — ${esc(f.name)} <small>(${esc(f.path)})</small></div>`).join('')}${toAdd.length>30?`<small>…ve ${toAdd.length-30} dosya daha</small>`:''}</div>
+      </div>`:''}
+      ${missingList.length?`<div class="box" style="margin:0;border-left:4px solid var(--wr)">
+        <label class="chk" style="font-weight:700"><input type="checkbox" id="sync_rm"> Drive'da görünmeyen ${missingList.length} eski kaydı sistemden düşür (iş akışlarını tekrar açar)</label>
+        <small style="display:block;margin-top:3px">Drive'dan elle sildiğiniz dosyalar varsa bunu işaretleyebilirsiniz; emin değilseniz işaretlemeyin.</small>
+        <div style="max-height:130px;overflow:auto;margin-top:6px;font-size:.82rem">${missingList.slice(0,25).map(m=>`<div>• <small>[${esc(m.src)}]</small> ${esc(m.ad)}</div>`).join('')}${missingList.length>25?`<small>…ve ${missingList.length-25} kayıt daha</small>`:''}</div>
+      </div>`:''}`;
+    $('#syncg').showModal();
+  }catch(err){
+    up('✗ Drive tarama hatası: '+esc(hm(err)),null,'er');
+  }finally{
+    syncBusy=0;
+    btns.forEach(b=>{b.disabled=false;b.textContent='↻ Drive ile Eşitle'});
+  }
+}
+$('#sync_ok').onclick=async()=>{
+  if(!syncPlan)return;
+  const doAdd=$('#sync_add')?$('#sync_add').checked:false;
+  const doRm=$('#sync_rm')?$('#sync_rm').checked:false;
+  if(!doAdd&&!doRm){$('#syncg').close();return}
+  const {liveIds,toAdd}=syncPlan;syncPlan=null;
+  $('#syncg').close();
+  const isGone=f=>{const id=f?.fileId||f?.id||fid(f)||'';return !!id&&!liveIds.has(id)};
+  const ops=[];let addedCnt=0,removedCnt=0;
+  if(doRm){
+    Object.entries(AR).forEach(([id,a])=>{if(isGone(a)){ops.push(b=>b.delete(doc(db,'users',uid,'arsiv',id)));removedCnt++}});
     Object.entries(AK).forEach(([id,x])=>{
       if(!x?.dosyalar)return;
       let chg=false;const dos={...x.dosyalar},adim={...(x.adimlar||{})};
       Object.keys(dos).forEach(k=>{
         const arr=dos[k]||[],kept=arr.filter(f=>!isGone(f));
-        if(kept.length!=arr.length){
-          removedCnt+=(arr.length-kept.length);
-          dos[k]=kept;
-          if(!kept.length&&!x.atlanan?.[k])adim[k]=false;
-          chg=true;
-        }
+        if(kept.length!=arr.length){removedCnt+=(arr.length-kept.length);dos[k]=kept;if(!kept.length&&!x.atlanan?.[k])adim[k]=false;chg=true}
       });
       if(chg)ops.push(b=>b.set(doc(db,'users',uid,'akislar',id),{dosyalar:dos,adimlar:adim},{merge:true}));
     });
@@ -4100,27 +4209,12 @@ async function syncDrive(silent=false){
     modCols.forEach(([cn,obj])=>{
       Object.entries(obj).forEach(([id,x])=>{
         const d1=(x.dosyalar||[]).filter(f=>!isGone(f));
-        if(d1.length!=(x.dosyalar||[]).length){
-          removedCnt+=((x.dosyalar||[]).length-d1.length);
-          ops.push(b=>b.set(doc(db,'users',uid,cn,id),{dosyalar:d1},{merge:true}));
-        }
+        if(d1.length!=(x.dosyalar||[]).length){removedCnt+=((x.dosyalar||[]).length-d1.length);ops.push(b=>b.set(doc(db,'users',uid,cn,id),{dosyalar:d1},{merge:true}))}
       });
     });
-    // Eski kurDone localStorage temizliği
-    try{
-      const kd=JSON.parse(localStorage.kurDone||'{}');let kdChg=false;
-      Object.keys(kd).forEach(ym0=>{
-        if(kd[ym0].tarama&&isGone({url:kd[ym0].tarama})){delete kd[ym0].tarama;kdChg=true}
-        if(kd[ym0].ust&&isGone({url:kd[ym0].ust})){delete kd[ym0].ust;kdChg=true}
-      });
-      if(kdChg)localStorage.kurDone=JSON.stringify(kd);
-    }catch{}
-
-    // 2. Drive'da olup sistemde olmayan dosyaları (001-021) içeri al
-    const knownIds=new Set();
-    collectArsivDocs().forEach(d=>{const id=d.fileId||fid({url:d.url});if(id&&liveIds.has(id))knownIds.add(id)});
-    for(const f of res.files){
-      if(!f.kod||knownIds.has(f.id))continue;
+  }
+  if(doAdd){
+    for(const f of toAdd){
       const tar=inferDateFromDriveFile(f),tur=inferTurFromDriveFile(f),yer=inferSiteFromName(f.name||'');
       const hasExactDate=!!findDate(f.name||'');
       const eslesmedi=(f.kod=='021'&&(!yer||!hasExactDate));
@@ -4130,7 +4224,6 @@ async function syncDrive(silent=false){
         url:f.url,fileId:f.id,drivePath:f.path||'',kaynak:'Drive Senkron',eslesmedi,olusturma:f.updated||new Date().toISOString()
       },{merge:true}));
       addedCnt++;
-      // Eğer Saha / Kurul / Defter akışıyla eşleşiyorsa otomatik bağla
       const rec={id:f.id,ad:f.name,url:f.url,tarih:tar},stKey=tur=='Word (.docx)'?'doc':tur=='Üst Yazı'?'ust_yuk':'tarama';
       if(f.kod=='021'&&yer&&hasExactDate){
         const akId='ak_saha_'+yer+'_'+tar,curAk=AK[akId]||{},curDos={...(curAk.dosyalar||{})},curAd={...(curAk.adimlar||{})},curAtl={...(curAk.atlanan||{})};
@@ -4150,26 +4243,190 @@ async function syncDrive(silent=false){
         }
       }
     }
-    if(ops.length)await commit(ops);
-    const nowStr=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-    const stEl=$('#arsyncst');
-    if(stEl)stEl.innerHTML=`Son Drive eşitleme: <b>${nowStr}</b> (${res.files.length} dosya tarandı${addedCnt?' · <b>'+addedCnt+' yeni</b>':''}${removedCnt?' · <b class="wr">'+removedCnt+' silinen güncellendi</b>':''}) · Sürükle-bırak destekli.`;
-    if(!silent){
-      const msgTxt=(addedCnt||removedCnt)?`✓ Drive eşitlendi: ${addedCnt} yeni dosya eklendi, ${removedCnt} silinen dosya güncellendi`:`✓ Drive ile tam uyumlu (${res.files.length} dosya kontrol edildi)`;
-      up(msgTxt,100,'ok');
-    }else if(addedCnt||removedCnt){
-      tst(`Drive eşitlendi: ${addedCnt?addedCnt+' yeni ':''}${removedCnt?removedCnt+' silinen güncellendi':''}`);
+  }
+  if(ops.length)await commit(ops);
+  up(`✓ Eşitleme uygulandı: ${addedCnt} yeni dosya eklendi${removedCnt?`, ${removedCnt} eksik kayıt güncellendi`:''}`,100,'ok');
+  renderE();renderB();if(eMode=='arsiv')renderArsiv();
+};
+$('#esync').onclick=()=>syncDrive();
+$('#arsync').onclick=()=>syncDrive();
+
+// === TOPLU SAHA RAPORU YÜKLE, KLASÖRLE VE EŞLEŞTİR (#bsrg) ===
+let bsrRows=[],bsrBusy=0;
+function allSahaTripsList(){
+  const m=new Map();
+  Object.values(BU).forEach(x=>{
+    if(!x.tarih)return;
+    const yr=x.yer||'',k=(yr||'_')+'|'+x.tarih;
+    if(!m.has(k))m.set(k,{key:k,yer:yr,tarih:x.tarih,cnt:0});
+    m.get(k).cnt++;
+  });
+  return [...m.values()].sort((a,b)=>(b.tarih||'').localeCompare(a.tarih||'')||tr(lab(a.yer),lab(b.yer)));
+}
+async function peekDocxMeta(file){
+  try{
+    await yZip();
+    const zip=await window.JSZip.loadAsync(await file.arrayBuffer());
+    let txt='';
+    for(const k of ['word/document.xml',...Object.keys(zip.files).filter(n=>/^word\/header\d*\.xml$/i.test(n))]){
+      const zf=zip.file(k);if(!zf)continue;
+      const xml=await zf.async('string');
+      txt+=' '+xml.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,4500);
     }
-  }catch(err){
-    if(!silent)up('✗ Drive eşitleme hatası: '+esc(hm(err)),null,'er');
+    return {tarih:findDate(txt),yer:inferSiteFromName(txt)};
+  }catch{return {tarih:'',yer:''}}
+}
+function guessTripMatch(yer,tarih,trips){
+  if(!yer)return {tripKey:'',exact:false};
+  const exact=trips.find(t=>t.yer==yer&&t.tarih==tarih);
+  if(exact)return {tripKey:exact.key,exact:true};
+  if(tarih){
+    const d0=new Date(tarih+'T12:00').getTime();
+    let best=null,bestDiff=1e15;
+    trips.filter(t=>t.yer==yer&&t.tarih).forEach(t=>{
+      const diff=Math.abs(new Date(t.tarih+'T12:00').getTime()-d0)/864e5;
+      if(diff<=14&&diff<bestDiff){bestDiff=diff;best=t}
+    });
+    if(best)return {tripKey:best.key,exact:false};
+  }
+  return {tripKey:'',exact:false};
+}
+async function bsrAddFiles(fileList){
+  const valid=[...fileList].filter(f=>{
+    const nm=f.name||'';
+    if(!nm||nm.startsWith('~$')||nm.startsWith('.'))return false;
+    return /\.(docx|pdf|jpe?g|png)$/i.test(nm);
+  });
+  if(!valid.length)return alert('Desteklenen rapor dosyası (.docx, .pdf, .jpg, .png) bulunamadı.');
+  const trips=allSahaTripsList();
+  up(`${valid.length} dosya analiz ediliyor (yerleşke ve tarih tespiti)…`,20);
+  for(let i=0;i<valid.length;i++){
+    const f=valid[i],rel=f.webkitRelativePath||f.name;
+    let tar=findDate(f.name)||findDate(rel);
+    let yer=inferSiteFromName(f.name)||inferSiteFromName(rel);
+    if((!tar||!yer)&&/\.docx$/i.test(f.name)){
+      const pk=await peekDocxMeta(f);
+      if(!tar&&pk.tarih)tar=pk.tarih;
+      if(!yer&&pk.yer)yer=pk.yer;
+    }
+    if(!tar&&f.lastModified)tar=iso(new Date(f.lastModified));
+    const tur=inferTurFromDriveFile({name:f.name,mime:f.type});
+    const m=guessTripMatch(yer,tar,trips);
+    bsrRows.push({file:f,rel,chk:true,yer,tarih:tar||iso(new Date()),tur,tripKey:m.tripKey,exact:m.exact,st:'wait',msg:''});
+  }
+  $('#up').hidden=true;
+  bsrRender();
+}
+function bsrRender(){
+  const trips=allSahaTripsList();
+  $('#bsr_bar').hidden=!bsrRows.length;
+  const chkN=bsrRows.filter(r=>r.chk&&r.st!='ok').length,okN=bsrRows.filter(r=>r.st=='ok').length,errN=bsrRows.filter(r=>r.st=='err').length;
+  const matchN=bsrRows.filter(r=>r.tripKey).length;
+  $('#bsr_sum').textContent=`${bsrRows.length} dosya · ${matchN} gezi eşleşti${okN?' · '+okN+' yüklendi':''}${errN?' · '+errN+' hata':''}`;
+  $('#bsr_all').checked=bsrRows.length>0&&bsrRows.every(r=>r.chk);
+  $('#bsr_go').textContent=`↑ Seçilenleri Drive'a Yükle (${chkN})`;
+  $('#bsr_go').disabled=bsrBusy||chkN==0;
+  $('#bsr_retry').hidden=bsrBusy||errN==0;
+
+  const yOpts='<option value="">Yerleşke seçilmedi</option>'+yopt();
+  const turOpts=['Word (.docx)','PDF / İmzalı Tarama','Üst Yazı','Diğer'];
+  $('#bsr_list').innerHTML=bsrRows.map((r,i)=>{
+    const fp=drvPath('021',r.tarih);
+    const siteTrips=r.yer?trips.filter(t=>t.yer==r.yer):trips;
+    const tripOpts='<option value="">Sadece Arşiv (021) — Yeni akış</option>'+siteTrips.map(t=>`<option value="${esc(t.key)}"${r.tripKey==t.key?' selected':''}>${esc(t.yer?lab(t.yer):'Yerleşkesiz')} · ${fmtD(t.tarih)} (${t.cnt} tespit)</option>`).join('');
+    const badge=r.st=='ok'?'<span class="pill ok" style="font-size:.72rem;padding:1px 7px">✓ Yüklendi</span>'
+      :r.st=='err'?`<span class="pill r" style="font-size:.72rem;padding:1px 7px">✕ ${esc(r.msg||'Hata')}</span>`
+      :r.st=='run'?`<span class="pill" style="font-size:.72rem;padding:1px 7px">⏳ ${esc(r.msg||'Yükleniyor…')}</span>`
+      :r.tripKey?(r.exact?'<span class="pill ok" style="font-size:.72rem;padding:1px 7px">✓ Tam eşleşme</span>':'<span class="pill" style="font-size:.72rem;padding:1px 7px">↻ Gezi eşleşti</span>')
+      :'<span class="pill w" style="font-size:.72rem;padding:1px 7px">Yerleşke / Gezi kontrol et</span>';
+    const sz=(r.file.size/1048576).toFixed(1)+' MB';
+    return `<div class="bsr-row${r.st=='ok'?' ok':r.st=='err'?' err':''}" data-bsri="${i}">
+      <div class="bsr-row-top">
+        <input type="checkbox" data-bsrchk="${i}" ${r.chk?'checked':''}${r.st=='ok'||bsrBusy?' disabled':''}>
+        <div style="flex:1;min-width:180px"><b>${esc(r.file.name)}</b> <small>(${sz})</small> ${badge}<br><small>Hedef Drive: <b>${esc(fp)}</b></small></div>
+        <button type="button" data-bsrrm="${i}"${bsrBusy?' disabled':''} style="padding:3px 8px;font-size:.76rem">×</button>
+      </div>
+      <div class="bsr-row-grid">
+        <select data-bsry="${i}"${r.st=='ok'||bsrBusy?' disabled':''}>${yOpts.replace(`value="${esc(r.yer)}"`,`value="${esc(r.yer)}" selected`)}</select>
+        <input type="date" data-bsrd="${i}" value="${esc(r.tarih)}"${r.st=='ok'||bsrBusy?' disabled':''}>
+        <select data-bsrt="${i}"${r.st=='ok'||bsrBusy?' disabled':''}>${turOpts.map(t=>`<option value="${esc(t)}"${r.tur==t?' selected':''}>${esc(t)}</option>`).join('')}</select>
+        <select data-bsrm="${i}"${r.st=='ok'||bsrBusy?' disabled':''}>${tripOpts}</select>
+      </div>
+    </div>`;
+  }).join('');
+}
+function openBsrModal(){bsrRender();$('#bsrg').showModal()}
+$('#zbsr').onclick=openBsrModal;$('#arbsr').onclick=openBsrModal;
+$('#bsr_pickdir').onclick=()=>$('#bsr_dir').click();
+$('#bsr_pickfiles').onclick=()=>$('#bsr_files').click();
+$('#bsr_dir').onchange=e=>{bsrAddFiles(e.target.files);e.target.value=''};
+$('#bsr_files').onchange=e=>{bsrAddFiles(e.target.files);e.target.value=''};
+$('#bsr_drop').ondragover=e=>{e.preventDefault();$('#bsr_drop').classList.add('drop-over')};
+$('#bsr_drop').ondragleave=()=>$('#bsr_drop').classList.remove('drop-over');
+$('#bsr_drop').ondrop=e=>{e.preventDefault();$('#bsr_drop').classList.remove('drop-over');if(e.dataTransfer?.files?.length)bsrAddFiles(e.dataTransfer.files)};
+$('#bsr_all').onchange=e=>{bsrRows.forEach(r=>{if(r.st!='ok')r.chk=e.target.checked});bsrRender()};
+$('#bsr_clr').onclick=()=>{if(!bsrBusy){bsrRows=[];bsrRender()}};
+$('#bsr_list').onclick=e=>{const i=e.target.dataset?.bsrrm;if(i!=null&&!bsrBusy){bsrRows.splice(+i,1);bsrRender()}};
+$('#bsr_list').onchange=e=>{
+  const d=e.target.dataset||{},trips=allSahaTripsList();
+  if(d.bsrchk!=null){bsrRows[+d.bsrchk].chk=e.target.checked;bsrRender()}
+  else if(d.bsry!=null){const r=bsrRows[+d.bsry];r.yer=e.target.value;const m=guessTripMatch(r.yer,r.tarih,trips);r.tripKey=m.tripKey;r.exact=m.exact;bsrRender()}
+  else if(d.bsrd!=null){const r=bsrRows[+d.bsrd];r.tarih=e.target.value||iso(new Date());const m=guessTripMatch(r.yer,r.tarih,trips);r.tripKey=m.tripKey;r.exact=m.exact;bsrRender()}
+  else if(d.bsrt!=null){bsrRows[+d.bsrt].tur=e.target.value;bsrRender()}
+  else if(d.bsrm!=null){
+    const r=bsrRows[+d.bsrm];r.tripKey=e.target.value;
+    if(r.tripKey){const [ty,td]=r.tripKey.split('|');if(ty&&ty!='_')r.yer=ty;if(td)r.tarih=td;r.exact=true}else r.exact=false;
+    bsrRender();
+  }
+};
+async function bsrRun(onlyFailed=false){
+  if(bsrBusy)return;
+  if(!navigator.onLine||!gd().u||!gd().t)return alert('Önce Ayarlar bölümünde Google Drive bağlantısını girin.');
+  const targets=bsrRows.filter(r=>onlyFailed?(r.st=='err'):(r.chk&&r.st!='ok'));
+  if(!targets.length)return alert('Yüklenecek dosya seçilmedi.');
+  const useStd=$('#bsr_std').checked;
+  bsrBusy=1;bsrRender();
+  let okCnt=0,errCnt=0;
+  try{
+    for(let idx=0;idx<targets.length;idx++){
+      const r=targets[idx];
+      let yr=r.yer||'',tar=r.tarih||iso(new Date());
+      if(r.tripKey){const [ty,td]=r.tripKey.split('|');if(ty&&ty!='_')yr=ty;if(td)tar=td}
+      const fp=drvPath('021',tar);
+      const fName=useStd?stdFileName({origName:r.file.name,tarih:tar,yer:yr,tur:r.tur,kod:'021'}):r.file.name;
+      r.st='run';r.msg='Başlıyor…';bsrRender();
+      try{
+        const rec=await drvUploadBlob({
+          folder:fp,fileName:fName,blob:r.file,mime:r.file.type,
+          onProgress:(p,m)=>{r.msg=`%${p}`;up(`Toplu yükleme ${idx+1}/${targets.length}: ${esc(fName)} — ${esc(m)}`,Math.round((idx+p/100)/targets.length*100))}
+        });
+        const arId='ar'+(Date.now()+idx);
+        await setDoc(doc(db,'users',uid,'arsiv',arId),{
+          kod:'021',ad:fName,dosyaAd:fName,tarih:tar,bitis:'',yer:yr,tur:r.tur,
+          not:'Toplu saha raporu yükleme',url:rec.url,fileId:rec.id||'',drivePath:fp,
+          kaynak:'Toplu Yükleme',eslesmedi:!yr,olusturma:new Date().toISOString()
+        },{merge:true});
+        // Bağlı Saha Gezisi iş akışını güncelle
+        const akId='ak_saha_'+(yr||'_')+'_'+tar,stKey=r.tur=='Word (.docx)'?'doc':r.tur=='Üst Yazı'?'ust_yuk':'tarama';
+        const curAk=AK[akId]||{},curDos={...(curAk.dosyalar||{})},curAd={...(curAk.adimlar||{})},curAtl={...(curAk.atlanan||{})};
+        if(!(curDos[stKey]||[]).some(x=>x.url==rec.url))curDos[stKey]=[...(curDos[stKey]||[]),rec];
+        curAd[stKey]=true;curAtl[stKey]=null;
+        const locNm=yr?lab(yr):'Yerleşke seçilmemiş';
+        await akSave(akId,{tur:'saha',baslik:curAk.baslik||`Saha Raporu — ${locNm} (${fmtD(tar)})`,yer:yr,yers:yr?[yr]:[],tarih:tar,gizli:false,adimlar:curAd,dosyalar:curDos,atlanan:curAtl});
+        r.st='ok';r.msg='Tamam';r.chk=false;okCnt++;
+      }catch(err){
+        r.st='err';r.msg=hm(err).slice(0,80);errCnt++;
+      }
+      bsrRender();
+    }
+    up(errCnt?`⚠ ${okCnt} dosya yüklendi, ${errCnt} dosyada hata oluştu (Tekrar dene ile gönderebilirsiniz)`:`✓ ${okCnt} saha raporu Drive'a klasörlendi ve eşleştirildi`,100,errCnt?'er':'ok');
+    renderE();renderB();if(eMode=='arsiv')renderArsiv();
   }finally{
-    syncBusy=0;
-    btns.forEach(b=>{b.disabled=false;b.textContent='↻ Drive ile Eşitle'});
+    bsrBusy=0;bsrRender();
   }
 }
-function maybeAutoSyncDrive(){if(Date.now()-lastSyncTs>180000&&navigator.onLine&&gd().u&&gd().t)syncDrive(true)}
-$('#esync').onclick=()=>syncDrive(false);
-$('#arsync').onclick=()=>syncDrive(false);
+$('#bsr_go').onclick=()=>bsrRun(false);
+$('#bsr_retry').onclick=()=>bsrRun(true);
 
 // === Belge Düzenle / Bağla (#aredg) ===
 let aredCtx=null;
