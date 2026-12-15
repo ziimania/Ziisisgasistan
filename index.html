@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v59</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v60</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -296,6 +296,11 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 .bsr-row-grid{display:grid;grid-template-columns:minmax(150px,1.2fr) 136px minmax(145px,1fr) minmax(180px,1.4fr);gap:6px;align-items:center}
 .bsr-row-grid input,.bsr-row-grid select{padding:6px 8px;font-size:.82rem;border-radius:8px;width:100%}
 @media(max-width:760px){.bsr-row-grid{grid-template-columns:1fr 1fr}}
+.day.wempty{border:1.5px dashed #d97706aa}
+.day .chip.v-hol{background:#fef2f2;color:#b91c1c;border:1.5px solid #dc262655}
+.wempty-ban{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 13px;margin:0 0 10px;border-radius:12px;background:var(--ws);border:1.5px solid #e5a93caa;border-left:4px solid var(--wr);font-size:.86rem;color:var(--wr)}
+@media(prefers-color-scheme:dark){.day .chip.v-hol{background:#450a0a;color:#fca5a5;border-color:#ef444466}}
+#wwag{width:min(540px,95vw);padding:16px}
 </style></head><body>
 <div id="ld" style="padding:40px 16px">Yükleniyor…</div>
 <div id="lg" hidden style="padding:60px 16px;text-align:center"><h2>İSG Takip</h2><button class="p" id="gi">Google ile giriş yap</button></div>
@@ -339,8 +344,9 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="b-weekw" hidden>
   <div class="bar" style="justify-content:space-between;margin-bottom:8px">
     <span class="bar" style="padding:0"><button id="wp">◀</button><b id="wt"></b><button id="wn">▶</button><button id="wc">Geçen haftayı kopyala</button></span>
-    <span class="bar" style="padding:0"><button type="button" class="p" id="wzyadd" style="padding:7px 12px;font-size:.84rem">＋ Ziyaret Kaydet</button><button type="button" id="whava" class="wxbtn">🌤️ Haftalık Hava</button></span>
+    <span class="bar" style="padding:0"><button type="button" id="wwa" style="padding:7px 11px;font-size:.84rem">💬 WhatsApp Mesajı</button><button type="button" class="p" id="wzyadd" style="padding:7px 12px;font-size:.84rem">＋ Ziyaret Kaydet</button><button type="button" id="whava" class="wxbtn">🌤️ Haftalık Hava</button></span>
   </div>
+  <div id="wempty"></div>
   <div class="wk" id="wg"></div>
   <div id="ws" style="margin-top:16px"></div>
 </div>
@@ -400,6 +406,10 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <form id="sf" class="box"><div class="bt">Google Drive bağlantısı</div><input id="s-u" placeholder="Apps Script adresi (.../exec ile biter)"><input id="s-t" type="password" placeholder="Gizli metin (TOKEN)"><div class="bar"><button class="p">Kaydet</button><button type="button" id="s-test">Bağlantıyı test et</button><button type="button" id="s-mk21">21 İSG Klasörünü Oluştur</button></div><small>Dosyalar tarihine göre ilgili klasör ve yıl/ay (<b>YYYY/AA-YYYY</b>) alt klasörüne otomatik yerleşir.</small></form>
 <div class="box"><div class="bt">Hava durumu uyarı eşikleri</div><div class="bar"><label>Yağış olasılığı ≥ <input type="number" id="wr1" style="width:80px"> %</label><label>Rüzgâr ≥ <input type="number" id="wr2" style="width:80px"> km/s</label></div><small>Eşiği geçen günler Haftalık Programda kırmızı çerçeve ile uyarılır.</small></div>
 <form id="kf" class="box"><div class="bt">Kurum ve İşyeri Bilgileri (Tek Sicil · Merkezi Tehlike Sınıfı)</div><input id="ka" placeholder="Kurum adı"><input id="ks" placeholder="Sicil no"><label class="fld"><span>İşyeri Tehlike Sınıfı (Eğitim ve periyodik takip süreleri buradan hesaplanır)</span><select id="kt"><option>Çok tehlikeli</option><option>Tehlikeli</option><option>Az tehlikeli</option></select></label><div class="bar"><button class="p">Kaydet</button></div><small>Çok tehlikeli: 1 yıl · Tehlikeli: 2 yıl · Az tehlikeli: 3 yıl. Raporda logo için depoya logo.png dosyası yükleyin.</small></form>
+<div class="box"><div class="bt">Resmî Tatil ve İdari İzin Günleri</div>
+<div class="bar"><input type="date" id="tat_dt"><input id="tat_ad" placeholder="Açıklama (örn. İdari İzin, Bayram Arifesi)" style="flex:1;min-width:170px"><button type="button" class="p" id="tat_add">＋ Ekle</button></div>
+<div id="tat_list" class="bar" style="padding-top:4px"></div>
+<small>Ulusal bayramlar ile 2025–2035 Ramazan/Kurban Bayramları otomatik işaretlenir; buradan ek idari izin veya özel tatil günleri ekleyebilirsiniz.</small></div>
 <div class="box"><div class="bt">Üst Yazı Ekleme Ayarları (Drive Arşiv &amp; Hatırlatma)</div>
 <div class="bar">
 <label class="chk"><input type="checkbox" id="uy_kur"> Kurul Tutanakları</label>
@@ -868,6 +878,20 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="sync_body" style="display:grid;gap:8px;max-height:60vh;overflow:auto"></div>
 <div class="bar" style="margin-top:10px"><button type="button" class="p" id="sync_ok">Seçilenleri Uygula</button><button type="button" data-cl="syncg">Vazgeç</button></div>
 </dialog>
+<dialog id="wwag"><div class="ph" style="margin:0 0 8px"><div><h2>💬 Haftalık Program — WhatsApp Mesajı</h2><small id="wwa_sub"></small></div><button type="button" data-cl="wwag">Kapat</button></div>
+<div id="wwa_warn"></div>
+<textarea id="wwa_txt" rows="7" style="width:100%;font-size:.95rem;line-height:1.55"></textarea>
+<div class="bar" style="margin-top:6px">
+  <label class="chk" style="font-size:.82rem"><input type="checkbox" id="wwa_hdr"> Tarih başlığı ekle</label>
+  <label class="chk" style="font-size:.82rem"><input type="checkbox" id="wwa_holname"> Bayram adını yaz</label>
+  <label class="chk" style="font-size:.82rem"><input type="checkbox" id="wwa_empty"> Boş günleri (-) göster</label>
+</div>
+<div class="bar" style="margin-top:6px">
+  <button type="button" class="p" id="wwa_copy">📋 Tek Tuşla Kopyala</button>
+  <a class="b" id="wwa_open" target="_blank" href="#">💬 WhatsApp'ta Aç</a>
+  <button type="button" data-cl="wwag">Kapat</button>
+</div>
+</dialog>
 <nav>
 <div class="navbrand"><span>İSG Takip</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 15a8 8 0 0 1 16 0v1H4v-1z" fill="#f59e0b"/><path d="M10 7.3V13M14 7.3V13" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/><rect x="2.5" y="15.5" width="19" height="2.4" rx="1.2" fill="#fbbf24"/></svg></div>
 <div class="navlinks"><button data-t="b" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Ana Sayfa</span></button><button data-t="f"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/></svg><span>Saha</span></button><button data-t="e"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Evrak</span></button><button data-t="y"><svg class="ic" viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M3 21h18M8 8h2M8 12h2M8 16h2"/></svg><span class="nl-f">Yerleşkeler</span><span class="nl-s">Yerleşke</span></button><button data-t="p"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span>Personel</span></button></div>
@@ -884,7 +908,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} f
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {cfg} from "./config.js";
 const app=initializeApp(cfg),auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-let uid,Y={},P={},PR={},PR_ST={},ZIY={},IS={},EV={},SB={},BU={},DF={},ET_DOC={},KR_DOC={},UY_DOC=null,KZ={},RK={},EQ={},AC={},TB={},YE={},TM={},MB={},AK={},AR={},shown=[];const sel=new Set(),$=s=>document.querySelector(s)||(console.warn('Eksik öğe: '+s),stub());
+let uid,Y={},P={},PR={},PR_ST={},ZIY={},IS={},EV={},SB={},BU={},DF={},ET_DOC={},KR_DOC={},UY_DOC=null,TATIL_DOC=null,KZ={},RK={},EQ={},AC={},TB={},YE={},TM={},MB={},AK={},AR={},shown=[];const sel=new Set(),$=s=>document.querySelector(s)||(console.warn('Eksik öğe: '+s),stub());
 function stub(){return new Proxy(function(){},{get:(t,k)=>k=='style'?{}:k=='classList'?{toggle(){},add(){},remove(){}}:stub(),set:()=>true,apply:()=>stub()})}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s??'').trim().toLocaleLowerCase('tr'),slug=s=>norm(s).replace(/[^\p{L}\p{N}]+/gu,'-');
@@ -1272,7 +1296,7 @@ onSnapshot(collection(db,'users',uid,'evraklar'),s=>{EV={};s.forEach(d=>EV[d.id]
 onSnapshot(collection(db,'users',uid,'sablonlar'),s=>{SB={};s.forEach(d=>SB[d.id]=d.data());if(!s.size&&!s.metadata.fromCache&&!localStorage.sbSeed){localStorage.sbSeed=1;seed()}fillS();renderE()});
 onSnapshot(collection(db,'users',uid,'bulgular'),s=>{BU={};s.forEach(d=>BU[d.id]=d.data());renderF();renderY();renderH();renderB();if(dkMode=='def')renderDK();if($('#srvg').open)renderSahaViewer()});
 onSnapshot(collection(db,'users',uid,'defter'),s=>{DF={};s.forEach(d=>DF[d.id]=d.data());if(dkMode=='def')renderDK();renderE();renderB()});
-onSnapshot(collection(db,'users',uid,'ayarlar'),s=>{s.forEach(d=>{if(d.id=='etiketler')ET_DOC=d.data();if(d.id=='kurum'){KR_DOC=d.data();$('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh}if(d.id=='ustyazi'){UY_DOC=d.data();localStorage.uyCfg=JSON.stringify({...UY_DEF,...UY_DOC});initUyUI();renderE();renderB()}});zetRender();renderB();renderD();if($('#eglg').open)renderEgList();if(pMode=='eg')renderPEg();if($('#yelg').open)renderYeList()});
+onSnapshot(collection(db,'users',uid,'ayarlar'),s=>{s.forEach(d=>{if(d.id=='etiketler')ET_DOC=d.data();if(d.id=='kurum'){KR_DOC=d.data();$('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh}if(d.id=='ustyazi'){UY_DOC=d.data();localStorage.uyCfg=JSON.stringify({...UY_DEF,...UY_DOC});initUyUI();renderE();renderB()}if(d.id=='tatiller'){TATIL_DOC=d.data().items||{};localStorage.customHolidays=JSON.stringify(TATIL_DOC);renderH();renderB();renderTatList()}});zetRender();renderB();renderD();if($('#eglg').open)renderEgList();if(pMode=='eg')renderPEg();if($('#yelg').open)renderYeList()});
 onSnapshot(collection(db,'users',uid,'kazalar'),s=>{KZ={};s.forEach(d=>KZ[d.id]=d.data());renderK();renderD();renderE()});
 onSnapshot(collection(db,'users',uid,'ramakkala'),s=>{RK={};s.forEach(d=>RK[d.id]=d.data());renderK()});
 onSnapshot(collection(db,'users',uid,'ekipmanlar'),s=>{EQ={};s.forEach(d=>EQ[d.id]=d.data());renderD();renderB();renderE();if($('#eqlg').open)renderEqList()});
@@ -1285,7 +1309,72 @@ onSnapshot(collection(db,'users',uid,'akislar'),s=>{AK={};s.forEach(d=>AK[d.id]=
 onSnapshot(collection(db,'users',uid,'arsiv'),s=>{AR={};s.forEach(d=>AR[d.id]=d.data());renderE();renderB()});
 setTimeout(()=>{renderQ();checkKzTpl();if(navigator.onLine)qFlush()},2500)});
 const iso=d=>d.toLocaleDateString('sv'),addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},mon=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)},monthPenultimateMon=ym=>{const [y,m]=ym.split('-').map(Number);return addD(mon(iso(new Date(y,m,0,12,0))),-7)};
-const GN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'],AYLAR_TR=['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],fd=s=>s.slice(8)+'.'+s.slice(5,7),lab=i=>i=='__o'?'Ofis / Dökümantasyon':i=='__i'?'İzin / Diğer':(Y[i]?.ad||Y[i]?.kisa||i);
+const GN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'],AYLAR_TR=['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],fd=s=>s.slice(8)+'.'+s.slice(5,7),lab=i=>i=='__o'?'Dökümantasyon':i=='__i'?'İzin / Diğer':i=='__t'?'Resmî Tatil':(Y[i]?.ad||Y[i]?.kisa||i);
+const TR_FIXED_HOL={'01-01':'Yılbaşı','04-23':'23 Nisan Ulusal Egemenlik ve Çocuk Bayramı','05-01':'1 Mayıs Emek ve Dayanışma Günü','05-19':'19 Mayıs Atatürk\'ü Anma, Gençlik ve Spor Bayramı','07-15':'15 Temmuz Demokrasi ve Millî Birlik Günü','08-30':'30 Ağustos Zafer Bayramı','10-29':'29 Ekim Cumhuriyet Bayramı'};
+const TR_REL_HOL={
+  '2025-03-30':'Ramazan Bayramı','2025-03-31':'Ramazan Bayramı','2025-04-01':'Ramazan Bayramı',
+  '2025-06-06':'Kurban Bayramı','2025-06-07':'Kurban Bayramı','2025-06-08':'Kurban Bayramı','2025-06-09':'Kurban Bayramı',
+  '2026-03-20':'Ramazan Bayramı','2026-03-21':'Ramazan Bayramı','2026-03-22':'Ramazan Bayramı',
+  '2026-05-27':'Kurban Bayramı','2026-05-28':'Kurban Bayramı','2026-05-29':'Kurban Bayramı','2026-05-30':'Kurban Bayramı',
+  '2027-03-09':'Ramazan Bayramı','2027-03-10':'Ramazan Bayramı','2027-03-11':'Ramazan Bayramı',
+  '2027-05-16':'Kurban Bayramı','2027-05-17':'Kurban Bayramı','2027-05-18':'Kurban Bayramı','2027-05-19':'Kurban Bayramı',
+  '2028-02-26':'Ramazan Bayramı','2028-02-27':'Ramazan Bayramı','2028-02-28':'Ramazan Bayramı',
+  '2028-05-04':'Kurban Bayramı','2028-05-05':'Kurban Bayramı','2028-05-06':'Kurban Bayramı','2028-05-07':'Kurban Bayramı',
+  '2029-02-14':'Ramazan Bayramı','2029-02-15':'Ramazan Bayramı','2029-02-16':'Ramazan Bayramı',
+  '2029-04-23':'Kurban Bayramı','2029-04-24':'Kurban Bayramı','2029-04-25':'Kurban Bayramı','2029-04-26':'Kurban Bayramı',
+  '2030-02-03':'Ramazan Bayramı','2030-02-04':'Ramazan Bayramı','2030-02-05':'Ramazan Bayramı',
+  '2030-04-13':'Kurban Bayramı','2030-04-14':'Kurban Bayramı','2030-04-15':'Kurban Bayramı','2030-04-16':'Kurban Bayramı',
+  '2031-01-23':'Ramazan Bayramı','2031-01-24':'Ramazan Bayramı','2031-01-25':'Ramazan Bayramı',
+  '2031-04-02':'Kurban Bayramı','2031-04-03':'Kurban Bayramı','2031-04-04':'Kurban Bayramı','2031-04-05':'Kurban Bayramı',
+  '2032-01-13':'Ramazan Bayramı','2032-01-14':'Ramazan Bayramı','2032-01-15':'Ramazan Bayramı',
+  '2032-03-21':'Kurban Bayramı','2032-03-22':'Kurban Bayramı','2032-03-23':'Kurban Bayramı','2032-03-24':'Kurban Bayramı',
+  '2033-01-02':'Ramazan Bayramı','2033-01-03':'Ramazan Bayramı','2033-01-04':'Ramazan Bayramı',
+  '2033-03-11':'Kurban Bayramı','2033-03-12':'Kurban Bayramı','2033-03-13':'Kurban Bayramı','2033-03-14':'Kurban Bayramı',
+  '2033-12-22':'Ramazan Bayramı','2033-12-23':'Ramazan Bayramı','2033-12-24':'Ramazan Bayramı',
+  '2034-02-28':'Kurban Bayramı','2034-03-01':'Kurban Bayramı','2034-03-02':'Kurban Bayramı','2034-03-03':'Kurban Bayramı',
+  '2034-12-12':'Ramazan Bayramı','2034-12-13':'Ramazan Bayramı','2034-12-14':'Ramazan Bayramı',
+  '2035-02-18':'Kurban Bayramı','2035-02-19':'Kurban Bayramı','2035-02-20':'Kurban Bayramı','2035-02-21':'Kurban Bayramı'
+};
+const getCustomHols=()=>{try{return {...JSON.parse(localStorage.customHolidays||'{}'),...(TATIL_DOC||{})}}catch{return {...(TATIL_DOC||{})}}};
+function hijriHolidayFallback(d){
+  try{
+    const yr=+d.slice(0,4);if(yr>=2025&&yr<=2035)return '';
+    const pts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',day:'numeric'}).formatToParts(new Date(d+'T12:00'));
+    const hm0=+(pts.find(p=>p.type=='month')?.value||0),hd0=+(pts.find(p=>p.type=='day')?.value||0);
+    if(hm0==10&&hd0>=1&&hd0<=3)return 'Ramazan Bayramı';
+    if(hm0==12&&hd0>=10&&hd0<=13)return 'Kurban Bayramı';
+  }catch{}
+  return '';
+}
+function getHolidayInfo(d){
+  if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return '';
+  const ch=getCustomHols();if(ch[d])return ch[d];
+  if(TR_REL_HOL[d])return TR_REL_HOL[d];
+  if(TR_FIXED_HOL[d.slice(5)])return TR_FIXED_HOL[d.slice(5)];
+  return hijriHolidayFallback(d);
+}
+function renderTatList(){
+  const el=$('#tat_list');if(!el)return;
+  const entries=Object.entries(getCustomHols()).sort((a,b)=>a[0].localeCompare(b[0]));
+  el.innerHTML=entries.map(([d,ad])=>`<span class="chip" style="margin:0;padding:4px 10px;font-size:.82rem">🇹🇷 ${fmtD(d)} · ${esc(ad)}<button type="button" data-tatdel="${esc(d)}">×</button></span>`).join('')||'<small>Eklenmiş özel izin/tatil günü yok.</small>';
+}
+$('#tat_add').onclick=()=>{
+  const d=$('#tat_dt').value,ad=$('#tat_ad').value.trim()||'İdari İzin';
+  if(!d)return alert('Lütfen tarih seçin.');
+  const next={...getCustomHols(),[d]:ad};
+  TATIL_DOC=next;localStorage.customHolidays=JSON.stringify(next);
+  if(uid)setDoc(doc(db,'users',uid,'ayarlar','tatiller'),{items:next},{merge:true}).catch(()=>{});
+  $('#tat_dt').value='';$('#tat_ad').value='';
+  renderTatList();renderH();renderB();tst('Tatil günü eklendi ✓');
+};
+$('#tat_list').onclick=e=>{
+  const d=e.target.dataset?.tatdel;if(!d)return;
+  const next={...getCustomHols()};delete next[d];
+  TATIL_DOC=next;localStorage.customHolidays=JSON.stringify(next);
+  if(uid)setDoc(doc(db,'users',uid,'ayarlar','tatiller'),{items:next},{merge:true}).catch(()=>{});
+  renderTatList();renderH();renderB();tst('Tatil günü kaldırıldı');
+};
+renderTatList();
 const yopt=()=>Object.entries(Y).sort((a,b)=>tr(a[1].ad||'',b[1].ad||'')).map(([id,y])=>`<option value="${esc(id)}">${esc(y.ad||y.kisa)}</option>`).join('');
 const isAcik=x=>x.durum=='acik'&&!x.devretti,bSort=(a,b)=>((a.sira??1e15)-(b.sira??1e15))||(a.olusturma||'').localeCompare(b.olusturma||'');
 let wk=mon(iso(new Date()));$('#idt').value=iso(new Date());
@@ -1303,13 +1392,14 @@ function renderH(){
   renderS();
   wfetch(MER);
   const e=addD(wk,4);$('#wt').textContent=`${fd(wk)} – ${fd(e)}.${e.slice(0,4)}`;
-  const opt='<option value="">＋ Ekle</option>'+yopt()+'<option value="__o">Ofis / Dökümantasyon</option><option value="__i">İzin / Diğer</option>';
+  const opt='<option value="">＋ Ekle</option>'+yopt()+'<option value="__o">Dökümantasyon</option><option value="__t">Resmî Tatil / İdari İzin</option><option value="__i">İzin / Diğer</option>';
   let weekBadCnt=0;
+  const emptyDays=[];
   $('#wg').innerHTML=GN.slice(0,5).map((g,i)=>{
-    const d=addD(wk,i),it=PR[d]||[],wM=wd(MER,d);
+    const d=addD(wk,i),it=PR[d]||[],wM=wd(MER,d),hol=getHolidayInfo(d);
     let maxR=wM?wM.r:0,maxW=wM?wM.w:0,dayBad=isBadWx(wM);
     const chips=it.map((x,j)=>{
-      let chipBad=false,badTag='',stCls='',stBar='';
+      let chipBad=false,badTag='',stCls=x=='__t'?' v-hol':'',stBar='';
       if(!x.startsWith('__')){
         const c=ll(x);wfetch(c);const wS=wd(c,d);
         if(wS){if(wS.r>maxR)maxR=wS.r;if(wS.w>maxW)maxW=wS.w;
@@ -1324,20 +1414,72 @@ function renderH(){
         else if(st?.durum=='gidilmedi'){stCls=' v-no';stBar=`<div class="chip-st"><span>✕ Gidilmedi</span><button type="button" data-pzy="${esc(x)}" data-pzd="${d}">Düzenle</button></div>`}
         else{stBar=`<div class="chip-st"><span>Planlandı</span><button type="button" data-pzy="${esc(x)}" data-pzd="${d}">Onayla</button></div>`}
       }
-      return `<div class="chip${chipBad?' wbad':''}${stCls}"><span class="v-lbl" style="flex:1;min-width:0">${esc(lab(x))}${badTag}</span><button data-d="${d}" data-j="${j}" title="Kaldır">×</button>${stBar}</div>`;
+      const lblTxt=x=='__t'?`🇹🇷 Resmî Tatil${hol?'<br><small style="color:inherit;opacity:.85">'+esc(hol)+'</small>':''}`:esc(lab(x));
+      return `<div class="chip${chipBad?' wbad':''}${stCls}"><span class="v-lbl" style="flex:1;min-width:0">${lblTxt}${badTag}</span><button data-d="${d}" data-j="${j}" title="Kaldır">×</button>${stBar}</div>`;
     }).join('');
+    // Otomatik Resmî Tatil etiketi (takvimden gelen tatil ve manuel __t eklenmemişse)
+    const autoHolHtml=(hol&&!it.includes('__t'))?`<div class="chip v-hol"><span class="v-lbl" style="flex:1;min-width:0">🇹🇷 Resmî Tatil<br><small style="color:inherit;opacity:.85">${esc(hol)}</small></span></div>`:'';
     // O gün program dışı eklenmiş manuel ziyaretler varsa yeşil etiketle göster
     const extraZ=Object.entries(ZIY).filter(([,z])=>z.tarih==d&&z.yer&&!it.includes(z.yer));
     const extraHtml=extraZ.map(([zid0,z])=>`<div class="chip v-ok"><span class="v-lbl" style="flex:1;min-width:0">${esc(lab(z.yer))}</span><button type="button" data-zydel="${esc(zid0)}" title="Ziyareti sil">×</button><div class="chip-st"><span>✓ Program dışı gidildi${z.not?' · '+esc(z.not.slice(0,22)):''}</span></div></div>`).join('');
+    const isDayEmpty=!it.length&&!hol&&!extraZ.length;
+    if(isDayEmpty)emptyDays.push([g,d]);
     if(dayBad)weekBadCnt++;
     const warnParts=[];if(maxR>=TH())warnParts.push('💧%'+maxR);if(maxW>=TW())warnParts.push('💨'+maxW);
-    const dayBadge=dayBad?`<button type="button" class="wxpill" data-wxopen="week" title="Hava durumu detayını aç">⚠ ${warnParts.join(' · ')}</button>`:'';
-    return `<div class="day${d==iso(new Date())?' td':''}${dayBad?' wbad':''}"><div class="day-hd"><div><b>${g}</b> <small>${fd(d)}</small></div>${dayBadge}</div>${chips}${extraHtml}<select data-a="${d}">${opt}</select></div>`;
+    const dayBadge=dayBad?`<button type="button" class="wxpill" data-wxopen="week" title="Hava durumu detayını aç">⚠ ${warnParts.join(' · ')}</button>`:(isDayEmpty?'<span class="pill w" style="font-size:.7rem;padding:1px 7px">Boş</span>':'');
+    return `<div class="day${d==iso(new Date())?' td':''}${dayBad?' wbad':isDayEmpty?' wempty':''}"><div class="day-hd"><div><b>${g}</b> <small>${fd(d)}</small></div>${dayBadge}</div>${autoHolHtml}${chips}${extraHtml}<select data-a="${d}">${opt}</select></div>`;
   }).join('');
+  const weEl=$('#wempty');
+  if(weEl){
+    weEl.innerHTML=emptyDays.length?`<div class="wempty-ban"><span>⚠ <b>Programda ${emptyDays.length} boş gün var:</b> ${emptyDays.map(([g,d])=>`${g} (${fd(d)})`).join(', ')} — doldurmayı unutma.</span><button type="button" id="wfilldoc" style="padding:4px 10px;font-size:.78rem">Boş günleri Dökümantasyon yap</button></div>`:'';
+    const fb=$('#wfilldoc');
+    if(fb)fb.onclick=()=>{emptyDays.forEach(([,d])=>sd(d,['__o']));tst('Boş günler Dökümantasyon olarak dolduruldu ✓')};
+  }
   const wh=$('#whava');
   if(wh){wh.classList.toggle('wbad',weekBadCnt>0);wh.textContent=weekBadCnt?`⚠ Haftalık Hava (${weekBadCnt} uyarı)`:'🌤️ Haftalık Hava'}
   renderW();
 }
+
+// === Haftalık Program WhatsApp Mesajı Oluşturucu ===
+const waSiteShort=id=>String(Y[id]?.kisa||Y[id]?.ad||id).replace(/\s*[-–—]?\s*Daires?i\s+Başkanlığı\s*$/i,'').trim();
+const waItemLabel=x=>x=='__o'?'Dökümantasyon':x=='__i'?'İzin':x=='__t'?'Resmî Tatil':waSiteShort(x);
+function buildWeeklyWaMessage(){
+  const addHdr=$('#wwa_hdr')?.checked,addHolNm=$('#wwa_holname')?.checked,addEmpty=$('#wwa_empty')?.checked;
+  const e=addD(wk,4),lines=[],emptyG=[];
+  GN.slice(0,5).forEach((g,i)=>{
+    const d=addD(wk,i),it=PR[d]||[],hol=getHolidayInfo(d);
+    if(it.length){
+      const lbls=[...new Set(it.map(x=>{
+        if(x=='__t')return 'Resmî Tatil'+(addHolNm&&hol?` (${hol})`:'');
+        return waItemLabel(x);
+      }).filter(Boolean))];
+      lines.push(`${g}: ${lbls.join(' / ')}`);
+    }else if(hol){
+      lines.push(`${g}: Resmî Tatil${addHolNm?` (${hol})`:''}`);
+    }else{
+      emptyG.push(g);
+      if(addEmpty)lines.push(`${g}: -`);
+    }
+  });
+  const hdr=addHdr?`📅 Haftalık Program (${fd(wk)} – ${fd(e)}.${e.slice(0,4)})\n\n`:'';
+  return {text:hdr+lines.join('\n'),emptyG};
+}
+function refreshWaModal(){
+  const e=addD(wk,4);
+  $('#wwa_sub').textContent=`Seçili hafta: ${fd(wk)} – ${fd(e)}.${e.slice(0,4)}`;
+  const {text,emptyG}=buildWeeklyWaMessage();
+  $('#wwa_warn').innerHTML=emptyG.length?`<div class="wempty-ban" style="margin-bottom:8px"><span>⚠ <b>Dikkat:</b> Programda <b>${emptyG.join(', ')}</b> günleri henüz boş.</span></div>`:'';
+  $('#wwa_txt').value=text;
+  $('#wwa_open').href='https://wa.me/?text='+encodeURIComponent(text);
+}
+$('#wwa').onclick=()=>{refreshWaModal();$('#wwag').showModal()};
+['wwa_hdr','wwa_holname','wwa_empty'].forEach(id=>$('#'+id).onchange=refreshWaModal);
+$('#wwa_txt').oninput=()=>{$('#wwa_open').href='https://wa.me/?text='+encodeURIComponent($('#wwa_txt').value)};
+$('#wwa_copy').onclick=async()=>{
+  const ta=$('#wwa_txt'),val=ta.value;
+  try{await navigator.clipboard.writeText(val)}catch{ta.select();document.execCommand('copy')}
+  tst('WhatsApp mesajı kopyalandı ✓');
+};
 $('#wg').onclick=e=>{
   if(e.target.closest('[data-wxopen]'))return openWxModal('week');
   const d0=e.target.dataset||{};
@@ -1379,12 +1521,17 @@ function renderB(){
     <svg class="broute-svg" viewBox="0 0 360 56" fill="none"><path d="M12 10 Q90 36 180 28 T348 16" stroke="currentColor" stroke-opacity=".12" stroke-width="2" fill="none"/><path d="M36 40 C75 44, 98 20, 145 24 C192 28, 212 42, 258 36 C284 32, 302 32, 318 30" stroke="#1e3a6e" stroke-width="3.2" stroke-linecap="round"/><circle cx="36" cy="40" r="5" fill="#fff" stroke="#1e3a6e" stroke-width="3"/><circle cx="318" cy="30" r="10" fill="#2563eb" fill-opacity=".18"/><circle cx="318" cy="30" r="5.5" fill="#1e3a6e"/></svg>
     <div class="broute-ft"><span>${km?`Seyahat Süresi: ${esc(sure)} (${km} km)`:'Konum bilgisi Yerleşke kartından girilebilir'}</span><span class="bar" style="padding:0"><button type="button" data-bpadd="1" style="padding:4px 10px;font-size:.78rem;box-shadow:none">＋ Program Dışı Ziyaret</button>${mapUrl?`<a class="b" target="_blank" href="${esc(mapUrl)}" style="padding:4px 10px;font-size:.78rem">Yol Tarifi ↗</a>`:''}</span></div>`;
   }else if(prog.isOfis){
-    $('#broute').innerHTML=`<div class="broute-hd"><span>🏢 Ofis / Dökümantasyon Günü</span><button type="button" data-goh="1" style="padding:4px 10px;font-size:.76rem;box-shadow:none">Hafta Programı</button></div>
+    $('#broute').innerHTML=`<div class="broute-hd"><span>🏢 Dökümantasyon Günü</span><button type="button" data-goh="1" style="padding:4px 10px;font-size:.76rem;box-shadow:none">Hafta Programı</button></div>
     <div style="color:var(--mu);font-size:.9rem">Bugün saha çıkışı yok. Kurul tutanağı, Onaylı Defter ve Yasal Evrak adımları altta listelendi.</div>
     <div class="broute-ft"><span>Mersin Merkez Ofis</span><span class="pill ok" style="font-size:.76rem">Evrak &amp; Arşiv Günü</span></div>`;
+  }else if(getHolidayInfo(t)||it.includes('__t')){
+    const holNm=getHolidayInfo(t)||'Resmî Tatil';
+    $('#broute').innerHTML=`<div class="broute-hd"><span>🇹🇷 Bugün Resmî Tatil (${esc(holNm)})</span><button type="button" data-goh="1" style="padding:4px 10px;font-size:.76rem;box-shadow:none">Hafta Programı</button></div>
+    <div style="color:var(--mu);font-size:.9rem">Bugün resmî tatil olarak işaretli. Bekleyen genel evrakların varsa alt bölümden takip edebilirsin.</div>
+    <div class="broute-ft"><span>${esc(holNm)}</span><span class="pill r" style="font-size:.76rem">Resmî Tatil</span></div>`;
   }else{
     $('#broute').innerHTML=`<div class="broute-hd"><span>📍 Bugün için program seçilmedi</span><button type="button" class="p" data-goh="1" style="padding:5px 11px;font-size:.8rem">Hafta Programını Aç</button></div>
-    <div style="color:var(--mu);font-size:.9rem">Hafta sekmesinden bugün gideceğin yerleşkeyi veya Ofis gününü seçtiğinde rota, hava durumu ve o yerleşkenin evrakları burada otomatik çıkar.</div>`;
+    <div style="color:var(--mu);font-size:.9rem">Hafta sekmesinden bugün gideceğin yerleşkeyi veya Dökümantasyon gününü seçtiğinde rota, hava durumu ve o yerleşkenin evrakları burada otomatik çıkar.</div>`;
   }
 
   // 2. Kompakt Hava Durumu Düğmesi (#bwxbtn) — tıklayınca açılır pencere (#wxg)
@@ -1437,7 +1584,7 @@ function renderB(){
   <div class="kcard" data-aclist="1"><div class="ktop"><span class="kval ${acWr?'red':''}">${acAll.length}</span><span class="kico ${acWr?'red':'ok'}">${acWr||'✓'}</span></div><div><div class="klbl">Acil Durum Ekibi</div><div class="ksub">${acWr?acWr+' değişiklik uyarısı':'Tüm yerleşkeler'}</div></div></div>`;
 
   // 4. Alt Bölüm: Bugün / Tümü geçişli Yapılacak İşler + Evrak ve İmza Takibi
-  const hdrTxt=bScope=='all'?'📋 Tüm Yapılacak İşler ve Açık Evraklar':(prog.yers.length?`📍 ${prog.yers.map(lab).join(', ')} (Bugünkü İşler & Evraklar)`:prog.isOfis?'🏢 Ofis / Dökümantasyon (Tüm Açık Evraklar & İşler)':'📋 Bugünün İşleri ve Evrak Takibi');
+  const hdrTxt=bScope=='all'?'📋 Tüm Yapılacak İşler ve Açık Evraklar':(prog.yers.length?`📍 ${prog.yers.map(lab).join(', ')} (Bugünkü İşler & Evraklar)`:prog.isOfis?'🏢 Dökümantasyon (Tüm Açık Evraklar & İşler)':'📋 Bugünün İşleri ve Evrak Takibi');
   $('#be_hdr').textContent=hdrTxt;
   $('#bscope').querySelectorAll('button').forEach(b=>{
     const m=b.dataset.bs;b.classList.toggle('on',m==bScope);
@@ -1710,7 +1857,7 @@ function akPriority(it,prog){
   if(it.tarih&&it.tarih.slice(0,7)<prog.t.slice(0,7))return {p:1,cls:'r',lbl:'Önceki aydan gecikmiş'};
   if(oldDays!=null&&oldDays>=14)return {p:1,cls:'r',lbl:`Gecikmiş (${oldDays}g)`};
   if(['saha','dof','kurul','defter'].includes(it.tur))return {p:2,cls:'w',lbl:'Yüksek öncelik'};
-  if(prog.isOfis&&akIsOfis(it))return {p:2,cls:'w',lbl:'Bugün · Ofis'};
+  if(prog.isOfis&&akIsOfis(it))return {p:2,cls:'w',lbl:'Bugün · Dökümantasyon'};
   return {p:3,cls:'g',lbl:'Normal'};
 }
 function evPriority(x,prog){
