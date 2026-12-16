@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v64</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v66</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -25,7 +25,15 @@ button:hover,.b:hover{border-color:var(--ac);background:var(--as)}
 .wk{display:grid;gap:10px}.day{padding:12px;background:var(--sf);border:1px solid var(--ln);border-radius:var(--rd);box-shadow:var(--sh)}.day.td{border-color:var(--ac);box-shadow:0 0 0 3px var(--as)}.day select{width:100%;margin-top:6px}
 .pv{background:var(--as);border-radius:12px;padding:10px 14px;margin:8px 0;border-left:4px solid var(--ac)}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-dialog{border:0;border-radius:18px;padding:18px;width:min(580px,94vw);max-height:90vh;background:var(--bg);color:var(--fg);box-shadow:0 20px 60px #0007}dialog::backdrop{background:#0a1530aa}
+dialog{border:0;border-radius:18px;padding:0 18px 18px;width:min(580px,94vw);max-height:90vh;background:var(--bg);color:var(--fg);box-shadow:0 20px 60px #0007}dialog::backdrop{background:#0a1530aa}
+.dlg-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:0;z-index:6;background:var(--bg);padding:14px 0 9px;margin:0 0 10px;border-bottom:1px solid var(--ln)}
+.dlg-hd h2{margin:0;font-size:1.18rem;line-height:1.25}
+.dlg-tools{padding:0 0 8px;gap:6px}
+.dlg-x{width:34px;height:34px;padding:0;justify-content:center;border-radius:10px;font-size:1.05rem;font-weight:800;flex:none;line-height:1;background:var(--sf);border:1px solid var(--ln);color:var(--fg);box-shadow:var(--sh)}
+.dlg-x:hover{background:#fee2e2;color:#b91c1c;border-color:#dc2626}
+@media(prefers-color-scheme:dark){.dlg-x:hover{background:#450a0a;color:#fca5a5;border-color:#ef4444}}
+#scrolltop{position:fixed;right:14px;bottom:84px;z-index:7;width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;background:var(--ac);color:var(--on);border:0;font-size:1.1rem;font-weight:800;box-shadow:0 6px 18px #0f172a33}
+@media(min-width:900px){#scrolltop{right:24px;bottom:24px}}
 #up{position:fixed;left:12px;right:12px;bottom:86px;z-index:9;padding:12px 14px;border-radius:12px;border:2px solid var(--ln);background:var(--sf);box-shadow:0 6px 24px #0004}#up.ok{border-color:var(--ac)}#up.er{border-color:#dc2626}
 .pb{height:8px;background:var(--ln);border-radius:4px;margin:8px 0;overflow:hidden}.pb i{display:block;height:100%;background:var(--ac);transition:width .2s}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--sf);border-top:1px solid var(--ln);padding:5px 6px calc(5px + env(safe-area-inset-bottom));z-index:6}
@@ -89,7 +97,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 .fld{display:grid;gap:3px;min-width:0}.fld>span{font-size:.76rem;font-weight:700;color:var(--mu)}.kzsec{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--sf);display:grid;gap:8px}
 .pill.n{background:#ede9fe;color:#6d28d9}.pnak{border-left:4px solid #7c3aed !important}
 @media(prefers-color-scheme:dark){.pill.n{background:#2e1065;color:#c4b5fd}.pkban{background:#2e1065 !important;border-color:#7c3aed !important}}
-#pg{width:min(760px,96vw);padding:0;overflow:hidden}.pgwrap{max-height:90vh;overflow:auto;padding:18px;display:grid;gap:12px}
+#pg{width:min(760px,96vw);padding:0;overflow:hidden}.pgwrap{max-height:90vh;overflow:auto;padding:0 18px 18px;display:grid;gap:12px}
 .pkhdr{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,var(--as),var(--sf));border:1px solid var(--ln)}
 .pkav{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#5b8def);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.15rem;flex:none;box-shadow:var(--sh)}
 .pkban{padding:11px 14px;border-radius:12px;background:#f5f3ff;border:1px solid #c4b5fd;border-left:4px solid #7c3aed}
@@ -146,6 +154,13 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 .akdot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:800;flex:none;background:var(--ln);color:var(--mu)}
 .akstep.dn .akdot{background:var(--ok);color:#fff}
 .akbar{height:5px;border-radius:4px;background:var(--ln);overflow:hidden;margin-top:5px}.akbar i{display:block;height:100%;background:var(--ac);transition:width .2s}.akcard.ak-done .akbar i{background:var(--ok)}
+.akgrpcard{background:var(--sf);border:1.5px solid var(--ln);border-radius:14px;margin:0 0 10px;box-shadow:var(--sh);overflow:hidden}
+.akgrpcard.ak-p1{border-left:5px solid #dc2626}.akgrpcard.ak-p2{border-left:5px solid var(--wr)}.akgrpcard.ak-p3{border-left:5px solid var(--ac)}.akgrpcard.ak-done{border-left:5px solid var(--ok);opacity:.88}
+.akgrphdr{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none;background:linear-gradient(135deg,var(--as),var(--sf))}
+.akgrphdr:hover{filter:brightness(.98)}
+.akgrpcard.open .akchev{transform:rotate(90deg)}
+.akgrp-body{border-top:1px solid var(--ln);padding:9px 10px 3px;background:var(--bg)}
+.akgrp-body .akcard{margin-bottom:7px}
 .bprog{border:2px solid #dc2626aa;border-left:5px solid #dc2626;background:var(--ws);border-radius:14px;padding:12px 14px;margin:10px 0 14px;box-shadow:var(--sh)}
 .bprog.ofis{border-color:var(--ac);border-left-color:var(--ac);background:var(--as)}
 .bprog.ok{border:1px solid #15803d55;border-left:4px solid var(--ok);background:var(--oks);padding:9px 13px}
@@ -161,7 +176,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 .wxpill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid #dc262666;background:#fee2e2;color:#b91c1c;font-size:.72rem;font-weight:700;box-shadow:none;cursor:pointer}
 .wxpill:hover{background:#fecaca;border-color:#dc2626}
 #wxg{width:min(760px,96vw);padding:0;overflow:hidden}
-.wxwrap{max-height:90vh;overflow:auto;padding:16px;display:grid;gap:14px}
+.wxwrap{max-height:90vh;overflow:auto;padding:0 16px 16px;display:grid;gap:14px}
 .wx5{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
 .wxday{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 11px;display:grid;gap:3px}
 .wxday.wbad{border:2px solid #dc2626;background:#fef2f2}
@@ -244,11 +259,11 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 .ydgh-act{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .ydgh-act button,.ydgh-act a.b{padding:5px 10px;font-size:.8rem;border-radius:9px;box-shadow:none}
 #srvg{width:min(860px,97vw);padding:0;overflow:hidden}
-.srvwrap{max-height:90vh;overflow:auto;padding:16px;display:grid;gap:12px}
+.srvwrap{max-height:90vh;overflow:auto;padding:0 16px 16px;display:grid;gap:12px}
 .srvcard{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:13px 14px;box-shadow:var(--sh);display:grid;gap:10px}
 .srvimgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .srvimgs img{width:100%;max-height:240px;object-fit:cover;border-radius:10px;border:1px solid var(--ln);cursor:zoom-in;background:var(--ln)}
-#lbg{width:min(940px,96vw);max-height:94vh;padding:12px;background:#0b1220;color:#fff;text-align:center}
+#lbg{width:min(940px,96vw);max-height:94vh;padding:0 12px 12px;background:#0b1220;color:#fff;text-align:center}
 #lbg::backdrop{background:#000000cc}
 #lbg img{max-width:100%;max-height:78vh;border-radius:10px;object-fit:contain;display:block;margin:0 auto}
 @media(max-width:700px){
@@ -282,10 +297,10 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 .akstep.skp{background:var(--ln);border-style:dashed;opacity:.9}
 .akstep.skp .akdot{background:var(--mu);color:#fff}
 .drop-over{outline:2.5px dashed var(--ac) !important;background:var(--as) !important}
-#prvg{width:min(920px,97vw);padding:14px}
+#prvg{width:min(920px,97vw);padding:0 14px 14px}
 #prvg iframe{width:100%;height:74vh;border:1px solid var(--ln);border-radius:10px;background:#fff;display:block}
 #aredg,#skipg{width:min(580px,95vw)}
-#bsrg{width:min(980px,97vw);padding:16px}
+#bsrg{width:min(980px,97vw);padding:0 16px 16px}
 .bsr-drop{border:2px dashed var(--ac);background:var(--as);border-radius:14px;padding:16px;text-align:center;cursor:pointer;transition:background .15s}
 .bsr-drop.drop-over{background:var(--oks);border-color:var(--ok)}
 .bsr-list{max-height:50vh;overflow:auto;display:grid;gap:7px;margin:10px 0}
@@ -300,7 +315,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 .day .chip.v-hol{background:#fef2f2;color:#b91c1c;border:1.5px solid #dc262655}
 .wempty-ban{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 13px;margin:0 0 10px;border-radius:12px;background:var(--ws);border:1.5px solid #e5a93caa;border-left:4px solid var(--wr);font-size:.86rem;color:var(--wr)}
 @media(prefers-color-scheme:dark){.day .chip.v-hol{background:#450a0a;color:#fca5a5;border-color:#ef444466}}
-#wwag{width:min(540px,95vw);padding:16px}
+#wwag{width:min(540px,95vw);padding:0 16px 16px}
 .ac-slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;margin:0 0 6px;border:1.5px dashed var(--ac);border-radius:11px;background:var(--sf);cursor:pointer;font-size:.86rem;color:var(--ac);font-weight:600}
 .ac-slot:hover{background:var(--as)}
 .ac-role{display:inline-block;padding:2px 8px;border-radius:7px;font-size:.73rem;font-weight:800;background:var(--as);color:var(--ac)}
@@ -308,7 +323,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 .iy-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:.74rem;font-weight:700;background:var(--oks);color:var(--ok);border:1px solid #15803d44}
 .iy-badge.warn{background:var(--ws);color:var(--wr);border-color:#d9770655}
 .iy-badge.exp{background:#fee2e2;color:#b91c1c;border-color:#dc262655}
-#acimpg,#iyimpg{width:min(960px,97vw);padding:16px}
+#acimpg,#iyimpg{width:min(960px,97vw);padding:0 16px 16px}
 .acimp-grid{display:grid;grid-template-columns:minmax(140px,1.1fr) minmax(150px,1.2fr) minmax(135px,1fr) minmax(120px,.9fr) auto auto;gap:6px;align-items:center}
 .acimp-grid input[type=text],.acimp-grid select{padding:6px 8px;font-size:.82rem;border-radius:8px;width:100%}
 @media(max-width:780px){.acimp-grid{grid-template-columns:1fr 1fr}}
@@ -341,7 +356,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 
   <div class="bsec qsec">
     <div><div class="bsec-h" style="margin-bottom:2px"><span>Hızlı İş Ekle</span></div><small>O an aklına gelen işi hemen ekle</small></div>
-    <div class="qadd-box"><form id="if"><input id="ib" placeholder="Yeni bir iş yazın…" style="flex:1;min-width:180px"><select id="iy" style="min-width:190px"></select><input type="date" id="idt"><button class="p">＋ Ekle</button></form></div>
+    <div class="qadd-box"><form id="if"><input id="ib" placeholder="Yeni bir iş yazın…" style="flex:1;min-width:180px"><select id="iy" style="min-width:190px"></select><input type="date" id="idt"><span class="bar" style="padding:0;gap:4px"><button type="button" data-qdt="idt" data-qoff="0" style="padding:7px 9px;font-size:.78rem">Bugün</button><button type="button" data-qdt="idt" data-qoff="1" style="padding:7px 9px;font-size:.78rem">Yarın</button><button type="button" data-qdt="idt" data-qoff="mon" style="padding:7px 9px;font-size:.78rem">Pzt</button></span><button class="p">＋ Ekle</button></form></div>
   </div>
 
   <div class="bsec" id="be_sec">
@@ -374,6 +389,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
     <input type="search" id="zsq" placeholder="Yerleşke veya daire ara…" style="flex:1;min-width:170px">
     <select id="zsd" style="max-width:230px"><option value="">Tüm daireler</option></select>
     <label class="chk" style="font-size:.85rem"><input type="checkbox" id="zso"> Sadece açık tespiti olanlar</label>
+    <label class="chk" style="font-size:.85rem"><input type="checkbox" id="zsgrp"> Daireye göre grupla</label>
     <button type="button" id="zsx" style="padding:7px 10px;font-size:.82rem">Temizle</button>
   </div></div>
   <div class="box" id="zfb" hidden><div class="bar"><label class="chk"><input type="checkbox" id="zfa"> Giderilenleri de göster</label></div></div>
@@ -431,7 +447,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 </div><small>Seçili olan işlemlerde üst yazı dosyası yükleme kutusu görünür ve yüklenmezse Evrak yapılacaklar listesine düşer.</small></div>
 <form id="gf" class="box"><div class="bt">Yapay zeka (Gemini)</div><input id="gk" type="password" placeholder="Gemini API anahtarı"><input id="gm" placeholder="Model adı (boşsa gemini-2.5-flash)"><textarea id="gr" rows="7" placeholder="Kurallar"></textarea><div class="bar"><button class="p">Kaydet</button><button type="button" id="grs">Kuralları varsayılana döndür</button></div><small>Anahtar ve kurallar yalnızca bu cihazda saklanır.</small></form></section>
 <section id="t-y" hidden><div id="yd" hidden></div><div class="ph"><div><h2>Yerleşkeler</h2><p>Kartını açmak için bir yerleşkeye dokun</p></div><button class="p" id="yn">＋ Yerleşke ekle</button></div>
-<dialog id="yg"><h2>Yerleşke bilgileri</h2><form id="yf"><input id="f-ad" placeholder="Yerleşke adı (belediye tablosundaki gibi)" required><input id="f-kisa" placeholder="Raporlarda kullanılacak kısa ad">
+<dialog id="yg"><div class="dlg-hd"><h2>Yerleşke bilgileri</h2><button type="button" class="dlg-x" data-cl="yg" title="Kapat" aria-label="Kapat">✕</button></div><form id="yf"><input id="f-ad" placeholder="Yerleşke adı (belediye tablosundaki gibi)" required><input id="f-kisa" placeholder="Raporlarda kullanılacak kısa ad">
 <select id="f-daire"><option value="">Daire başkanlığı seçin</option><option>Veteriner İşleri Dairesi Başkanlığı</option><option>Tarımsal Hizmetler Dairesi Başkanlığı</option></select>
 <div class="acw"><input id="f-saha" placeholder="Saha sorumlusu adı (çalışanlardan öneri çıkar)" autocomplete="off"><div id="f-sal" class="acl" hidden></div></div>
 <input id="f-tel" type="tel" placeholder="Saha sorumlusu telefonu"><input id="f-rapor" placeholder="Raporda geçen sorumlu"><input id="f-faal" placeholder="Faaliyet türü (örn. mezbaha, hayvan bakımevi)"><input id="f-konum" class="yspan" placeholder="Harita bağlantısı (isteğe bağlı)"><div class="bar"><button type="button" id="f-bul">Konumu bul</button><small id="f-st"></small></div><input id="f-ll" class="yspan" placeholder="Enlem, boylam (örn. 36.81, 34.64). Hava durumu için, boşsa Mersin merkezi">
@@ -517,11 +533,11 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="pmbl"></div>
 </div>
 </section>
-<dialog id="zog"><div class="ph" style="margin:0 0 8px"><h2>Eski uygunsuzluklardan getir</h2><button type="button" data-cl="zog">Kapat</button></div><div class="bar"><small>Hedef gezi tarihi:</small><input type="date" id="zodt"></div><div id="zol" style="max-height:55vh;overflow:auto;margin:8px 0"></div><div class="bar"><button class="p" id="zook">Seçilenleri getir</button><button type="button" data-cl="zog">Vazgeç</button></div></dialog>
-<dialog id="zimp"><div class="ph" style="margin:0 0 8px"><h2>Eski rapordan yükle</h2><button type="button" data-cl="zimp">Kapat</button></div><div class="bar"><small>Rapor tarihi:</small><input type="date" id="zimdt"><input id="zimref" placeholder="Referans rapor adı" style="flex:1;min-width:160px"></div><label class="chk" style="margin:6px 0"><input type="checkbox" id="zimdof"> Bu maddeleri DÖF listesine de düşür</label><small id="zimst"></small><div id="ziml" style="max-height:50vh;overflow:auto;margin:8px 0"></div><div class="bar"><button class="p" id="zimok">Seçilenleri kaydet</button><button type="button" data-cl="zimp">Vazgeç</button></div></dialog>
-<dialog id="dfg"><div class="ph" style="margin:0 0 8px"><h2>DÖF Kapatma (Öncesi / Sonrası)</h2><button type="button" data-cl="dfg">Kapat</button></div><form id="dff"><div class="bar"><input id="dfref" placeholder="Referans rapor adı" style="flex:1;min-width:160px"><input type="date" id="dfdt"></div><div class="bt" style="margin:4px 0 0">Eski tespit / uygunsuzluk</div><textarea id="dft" rows="3"></textarea><div class="bar"><label class="b">ÖNCESİ fotoğraf<input type="file" id="dfbp" accept="image/*" multiple hidden></label></div><div id="dfb" class="zpv"></div><div class="bt" style="margin:6px 0 0">Yapılan düzeltme (Sonrası)</div><div class="bar"><label class="b">SONRASI fotoğraf<input type="file" id="dfap" accept="image/*" multiple hidden></label></div><div id="dfa" class="zpv"></div><div class="bar"><input id="dfn" placeholder="Yapılan düzeltme (hızlı not)" style="flex:1;min-width:150px"><button type="button" class="p" id="dfai">AI ile düzenle</button></div><textarea id="dfd" rows="3" placeholder="Profesyonel DÖF açıklaması"></textarea><div class="bar"><button class="p" id="dfsv">Maddeyi kapat</button><button type="button" data-cl="dfg">Vazgeç</button></div></form></dialog>
+<dialog id="zog"><div class="dlg-hd"><h2>Eski uygunsuzluklardan getir</h2><button type="button" class="dlg-x" data-cl="zog" title="Kapat" aria-label="Kapat">✕</button></div><div class="bar"><small>Hedef gezi tarihi:</small><input type="date" id="zodt"></div><div id="zol" style="max-height:55vh;overflow:auto;margin:8px 0"></div><div class="bar"><button class="p" id="zook">Seçilenleri getir</button><button type="button" data-cl="zog">Vazgeç</button></div></dialog>
+<dialog id="zimp"><div class="dlg-hd"><h2>Eski rapordan yükle</h2><button type="button" class="dlg-x" data-cl="zimp" title="Kapat" aria-label="Kapat">✕</button></div><div class="bar"><small>Rapor tarihi:</small><input type="date" id="zimdt"><input id="zimref" placeholder="Referans rapor adı" style="flex:1;min-width:160px"></div><label class="chk" style="margin:6px 0"><input type="checkbox" id="zimdof"> Bu maddeleri DÖF listesine de düşür</label><small id="zimst"></small><div id="ziml" style="max-height:50vh;overflow:auto;margin:8px 0"></div><div class="bar"><button class="p" id="zimok">Seçilenleri kaydet</button><button type="button" data-cl="zimp">Vazgeç</button></div></dialog>
+<dialog id="dfg"><div class="dlg-hd"><h2>DÖF Kapatma (Öncesi / Sonrası)</h2><button type="button" class="dlg-x" data-cl="dfg" title="Kapat" aria-label="Kapat">✕</button></div><form id="dff"><div class="bar"><input id="dfref" placeholder="Referans rapor adı" style="flex:1;min-width:160px"><input type="date" id="dfdt"></div><div class="bt" style="margin:4px 0 0">Eski tespit / uygunsuzluk</div><textarea id="dft" rows="3"></textarea><div class="bar"><label class="b">ÖNCESİ fotoğraf<input type="file" id="dfbp" accept="image/*" multiple hidden></label></div><div id="dfb" class="zpv"></div><div class="bt" style="margin:6px 0 0">Yapılan düzeltme (Sonrası)</div><div class="bar"><label class="b">SONRASI fotoğraf<input type="file" id="dfap" accept="image/*" multiple hidden></label></div><div id="dfa" class="zpv"></div><div class="bar"><input id="dfn" placeholder="Yapılan düzeltme (hızlı not)" style="flex:1;min-width:150px"><button type="button" class="p" id="dfai">AI ile düzenle</button></div><textarea id="dfd" rows="3" placeholder="Profesyonel DÖF açıklaması"></textarea><div class="bar"><button class="p" id="dfsv">Maddeyi kapat</button><button type="button" data-cl="dfg">Vazgeç</button></div></form></dialog>
 
-<dialog id="kzg"><div class="ph" style="margin:0 0 8px"><h2>İş Kazası İnceleme Formu</h2><button type="button" data-cl="kzg">Kapat</button></div>
+<dialog id="kzg"><div class="dlg-hd"><h2>İş Kazası İnceleme Formu</h2><button type="button" class="dlg-x" data-cl="kzg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="kzf">
 <div class="box" style="margin:0;background:var(--as);border-color:var(--ac)"><div class="bar"><label class="b p">Dolu form fotoğrafından AI ile doldur (Ad-TC karartmalı)<input type="file" id="kzph" accept="image/*" hidden></label><small>Yalnızca Ad Soyad ve TC siyah bantla kapatılır; gereksiz kişisel bilgiler okunmaz.</small></div></div>
 
@@ -571,18 +587,18 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="kz_dosw"></div>
 <label class="chk" id="kzautow"><input type="checkbox" id="kzauto" checked> Onaylayınca otomatik görev &amp; evrakları aç (Tutanak, Kök Neden, Eğitim, SGK Bildirim takibi)</label>
 <div class="bar"><button class="p">Kaydet</button><button type="button" id="kzx">Sil</button><button type="button" data-cl="kzg">Vazgeç</button></div></form></dialog>
-<dialog id="cropg"><div class="ph" style="margin:0 0 6px"><h2>Ad Soyad ve TC'yi Kapat (KVKK)</h2><button type="button" data-cl="cropg">İptal</button></div>
+<dialog id="cropg"><div class="dlg-hd"><h2>Ad Soyad ve TC'yi Kapat (KVKK)</h2><button type="button" class="dlg-x" data-cl="cropg" title="Kapat" aria-label="Kapat">✕</button></div>
 <small>Siyah bandı ortasından tutup <b>taşıyabilir</b>, <b>4 köşesinden büyütüp küçültebilirsiniz</b>. Boş alandan sürükleyerek ek bant çizebilirsiniz.</small>
 <canvas id="cropc"></canvas>
 <div class="bar" style="margin-top:8px"><button class="p" id="cropok">Karart ve AI ile Oku</button><button type="button" id="cropundo">Seçili bandı sil</button><button type="button" id="croprst">Sıfırla</button><button type="button" data-cl="cropg">Vazgeç</button></div></dialog>
-<dialog id="knm"><div class="ph" style="margin:0 0 8px"><h2 id="knmt">Kök Neden Raporu</h2><button type="button" data-cl="knm">Kapat</button></div><div id="knmb"></div></dialog>
-<dialog id="rkg"><div class="ph" style="margin:0 0 8px"><h2>Ramak Kala Kaydı</h2><button type="button" data-cl="rkg">Kapat</button></div>
+<dialog id="knm"><div class="dlg-hd"><h2 id="knmt">Kök Neden Raporu</h2><button type="button" class="dlg-x" data-cl="knm" title="Kapat" aria-label="Kapat">✕</button></div><div id="knmb"></div></dialog>
+<dialog id="rkg"><div class="dlg-hd"><h2>Ramak Kala Kaydı</h2><button type="button" class="dlg-x" data-cl="rkg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="rkf"><div class="bar"><select id="rk_yer" style="flex:1"></select><input type="date" id="rk_tar"><select id="rk_dur"><option value="acik">Açık</option><option value="giderildi">Giderildi</option></select></div>
 <textarea id="rk_oly" rows="2" placeholder="Ramak kala olayı" required></textarea>
 <textarea id="rk_teh" rows="2" placeholder="Tehlikeli durum / hareket"></textarea>
 <textarea id="rk_onl" rows="2" placeholder="Alınan / önerilen önlem"></textarea>
 <div class="bar"><button class="p">Kaydet</button><button type="button" id="rkx">Sil</button><button type="button" data-cl="rkg">Vazgeç</button></div></form></dialog>
-<dialog id="eqg"><div class="ph" style="margin:0 0 8px"><h2 id="eqmt">Ekipman Ekle</h2><button type="button" data-cl="eqg">Kapat</button></div>
+<dialog id="eqg"><div class="dlg-hd"><h2 id="eqmt">Ekipman Ekle</h2><button type="button" class="dlg-x" data-cl="eqg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="eqf">
 <div class="kzg2">
 <label class="fld"><span>Yerleşke *</span><select id="eq_yer" required></select></label>
@@ -602,7 +618,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="eq_histw"></div>
 <div class="bar"><button class="p">Kaydet</button><button type="button" id="eqx" style="color:#dc2626;border-color:#dc262666">Sil</button><button type="button" data-cl="eqg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="eqbg"><div class="ph" style="margin:0 0 8px"><div><h2>Ekipman Ekle (Hızlı Seçim)</h2><small>Varsayılan ekipmanları tikleyin, isteğe bağlı marka/model ve adet girip topluca kaydedin.</small></div><button type="button" data-cl="eqbg">Kapat</button></div>
+<dialog id="eqbg"><div class="dlg-hd"><div><h2>Ekipman Ekle (Hızlı Seçim)</h2><small>Varsayılan ekipmanları tikleyin, isteğe bağlı marka/model ve adet girip topluca kaydedin.</small></div><button type="button" class="dlg-x" data-cl="eqbg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="eqbf">
 <div class="bar" style="justify-content:space-between;padding:0">
 <label class="fld" style="flex:1;min-width:220px"><span>Yerleşke *</span><select id="eqb_yer" required></select></label>
@@ -628,7 +644,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <button type="button" id="eqb_one" style="font-size:.82rem;padding:6px 10px">Tekli detaylı form</button>
 </div>
 </form></dialog>
-<dialog id="eqrg"><div class="ph" style="margin:0 0 8px"><h2 id="eqrmt">Kontrolü Yenile</h2><button type="button" data-cl="eqrg">Kapat</button></div>
+<dialog id="eqrg"><div class="dlg-hd"><h2 id="eqrmt">Kontrolü Yenile</h2><button type="button" class="dlg-x" data-cl="eqrg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="eqrf">
 <small id="eqrsub"></small>
 <div class="kzg2">
@@ -640,8 +656,8 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <label class="fld"><span>Not (isteğe bağlı)</span><input id="eqr_not" placeholder="Yapılan işlem veya tespit"></label>
 <div class="bar"><button class="p">Kontrolü Kaydet</button><button type="button" data-cl="eqrg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="eqlg"><div class="ph" style="margin:0 0 8px"><div><h2>Ekipman &amp; Periyodik Kontroller (Tüm Yerleşkeler)</h2><small id="eqlsub"></small></div>
-<span class="bar"><button type="button" class="p" id="eqladd">＋ Ekipman Ekle</button><label class="b" style="padding:7px 11px;font-size:.84rem">↑ Excel Yükle<input type="file" id="feq" accept=".xlsx,.xls" hidden></label><button type="button" id="eqltpl" style="padding:7px 11px;font-size:.84rem">↓ Taslak</button><button type="button" id="eqlex" style="padding:7px 11px;font-size:.84rem">↓ Excel</button><button type="button" data-cl="eqlg">Kapat</button></span></div>
+<dialog id="eqlg"><div class="dlg-hd"><div><h2>Ekipman &amp; Periyodik Kontroller (Tüm Yerleşkeler)</h2><small id="eqlsub"></small></div><button type="button" class="dlg-x" data-cl="eqlg" title="Kapat" aria-label="Kapat">✕</button></div>
+<div class="bar dlg-tools"><button type="button" class="p" id="eqladd">＋ Ekipman Ekle</button><label class="b" style="padding:7px 11px;font-size:.84rem">↑ Excel Yükle<input type="file" id="feq" accept=".xlsx,.xls" hidden></label><button type="button" id="eqltpl" style="padding:7px 11px;font-size:.84rem">↓ Taslak</button><button type="button" id="eqlex" style="padding:7px 11px;font-size:.84rem">↓ Excel</button></div>
 <div id="eqlchips" class="egtabs"></div>
 <div class="pbar"><div class="row1">
 <input type="search" id="eqlq" placeholder="Ekipman, yerleşke, firma, rapor/seri no ara…" style="flex:1;min-width:170px">
@@ -650,14 +666,14 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <select id="eqls"><option value="durum">Duruma göre (acil önce)</option><option value="sonraki">Sonraki kontrol (yakın önce)</option><option value="yer">Yerleşkeye göre</option><option value="ad">Ekipman A-Z</option></select>
 </div></div>
 <div id="eqlb" style="max-height:56vh;overflow:auto"></div></dialog>
-<dialog id="yelg"><div class="ph" style="margin:0 0 8px"><div><h2>Yasal Evraklar</h2><small id="yelsub"></small></div>
-<span class="bar"><button type="button" class="p" id="yeadd">＋ Yeni Evrak Ekle</button><button type="button" id="yeex" style="padding:7px 11px;font-size:.84rem">↓ Excel</button><button type="button" data-cl="yelg">Kapat</button></span></div>
+<dialog id="yelg"><div class="dlg-hd"><div><h2>Yasal Evraklar</h2><small id="yelsub"></small></div><button type="button" class="dlg-x" data-cl="yelg" title="Kapat" aria-label="Kapat">✕</button></div>
+<div class="bar dlg-tools"><button type="button" class="p" id="yeadd">＋ Yeni Evrak Ekle</button><button type="button" id="yeex" style="padding:7px 11px;font-size:.84rem">↓ Excel</button></div>
 <div class="bar" style="justify-content:space-between;padding:0 0 8px">
 <div class="pseg" id="yetabs"><button type="button" data-yet="plan" class="on">Yıllık Planlar <span id="yet_pc"></span></button><button type="button" data-yet="risk">Risk Değerlendirmesi ve ADEP <span id="yet_rc"></span></button></div>
 </div>
 <input type="file" id="yeupf" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" hidden>
 <div id="yelb" style="max-height:58vh;overflow:auto"></div></dialog>
-<dialog id="yeg"><div class="ph" style="margin:0 0 8px"><h2 id="yemt">Yasal Evrak</h2><button type="button" data-cl="yeg">Kapat</button></div>
+<dialog id="yeg"><div class="dlg-hd"><h2 id="yemt">Yasal Evrak</h2><button type="button" class="dlg-x" data-cl="yeg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="yef">
 <div class="kzg2">
 <label class="fld" style="grid-column:1/-1"><span>Evrak Adı *</span><input id="ye_ad" placeholder="Örn: Yıllık Çalışma Planı" required></label>
@@ -672,7 +688,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="ye_histw"></div>
 <div class="bar"><button class="p">Kaydet</button><button type="button" id="yex" style="color:#dc2626;border-color:#dc262666">Sil</button><button type="button" data-cl="yeg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="yerg"><div class="ph" style="margin:0 0 8px"><h2 id="yermt">Yasal Evrak Yenile</h2><button type="button" data-cl="yerg">Kapat</button></div>
+<dialog id="yerg"><div class="dlg-hd"><h2 id="yermt">Yasal Evrak Yenile</h2><button type="button" class="dlg-x" data-cl="yerg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="yerf">
 <small id="yersub"></small>
 <div class="kzg2">
@@ -682,7 +698,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <label class="fld"><span>Yeni Dosya Yükle (isteğe bağlı — Drive)</span><input type="file" id="yer_file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"></label>
 <div class="bar"><button class="p">Yenile ve Kaydet</button><button type="button" data-cl="yerg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="tbg"><div class="ph" style="margin:0 0 8px"><h2 id="tbmt">Tatbikat Ekle</h2><button type="button" data-cl="tbg">Kapat</button></div>
+<dialog id="tbg"><div class="dlg-hd"><h2 id="tbmt">Tatbikat Ekle</h2><button type="button" class="dlg-x" data-cl="tbg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="tbf">
 <div class="kzg2">
 <label class="fld"><span>Tatbikat Türü *</span><select id="tb_tur"><option>Yangın &amp; Tahliye Tatbikatı</option><option>Deprem &amp; Tahliye Tatbikatı</option><option>Acil Durum / Kurtarma Tatbikatı</option><option>Kimyasal / Biyolojik Sızıntı</option><option>Diğer</option></select></label>
@@ -698,7 +714,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="tb_histw"></div>
 <div class="bar"><button class="p">Kaydet</button><button type="button" id="tbx" style="color:#dc2626;border-color:#dc262666">Sil</button><button type="button" data-cl="tbg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="tbrg"><div class="ph" style="margin:0 0 8px"><h2 id="tbrmt">Yeni Tatbikat Kaydet</h2><button type="button" data-cl="tbrg">Kapat</button></div>
+<dialog id="tbrg"><div class="dlg-hd"><h2 id="tbrmt">Yeni Tatbikat Kaydet</h2><button type="button" class="dlg-x" data-cl="tbrg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="tbrf">
 <small id="tbrsub"></small>
 <div class="kzg2">
@@ -711,7 +727,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div class="bar"><button class="p">Tatbikatı Kaydet</button><button type="button" data-cl="tbrg">Vazgeç</button></div>
 </form></dialog>
 <input type="file" id="drvf" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" hidden>
-<dialog id="tmg"><div class="ph" style="margin:0 0 8px"><h2 id="tmmt">Çalışan Temsilcisi Ata</h2><button type="button" data-cl="tmg">Kapat</button></div>
+<dialog id="tmg"><div class="dlg-hd"><h2 id="tmmt">Çalışan Temsilcisi Ata</h2><button type="button" class="dlg-x" data-cl="tmg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="tmf">
 <div class="kzg2">
 <label class="fld"><span>Rol *</span><select id="tm_rol"><option value="Çalışan Temsilcisi">Çalışan Temsilcisi</option><option value="Baş Temsilci">Baş Temsilci</option></select></label>
@@ -726,7 +742,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="tm_dosw"></div>
 <div class="bar"><button class="p">Kaydet</button><button type="button" id="tmx" style="color:#dc2626;border-color:#dc262666">Sil</button><button type="button" data-cl="tmg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="mbg"><div class="ph" style="margin:0 0 8px"><h2 id="mbmt">Mesleki Belge / Sertifika</h2><button type="button" data-cl="mbg">Kapat</button></div>
+<dialog id="mbg"><div class="dlg-hd"><h2 id="mbmt">Mesleki Belge / Sertifika</h2><button type="button" class="dlg-x" data-cl="mbg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="mbf">
 <div class="kzg2">
 <label class="fld" style="grid-column:1/-1"><span>Çalışan *</span>
@@ -740,7 +756,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="mb_dosw"></div>
 <div class="bar"><button class="p">Kaydet</button><button type="button" id="mbx" style="color:#dc2626;border-color:#dc262666">Sil</button><button type="button" data-cl="mbg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="acg"><div class="ph" style="margin:0 0 8px"><h2 id="acmt">Acil Durum Ekibi Üyesi Ekle</h2><button type="button" data-cl="acg">Kapat</button></div>
+<dialog id="acg"><div class="dlg-hd"><h2 id="acmt">Acil Durum Ekibi Üyesi Ekle</h2><button type="button" class="dlg-x" data-cl="acg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="acf">
 <div class="kzg2">
 <label class="fld"><span>Ekip *</span><select id="ac_ekip" required><option>Söndürme Ekibi</option><option>Kurtarma Ekibi</option><option>Koruma Ekibi</option><option>İlk Yardım Ekibi</option></select></label>
@@ -761,11 +777,12 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="ac_dosw"></div>
 <div class="bar"><button class="p">Kaydet</button><button type="button" id="acx" style="color:#dc2626;border-color:#dc262666">Sil</button><button type="button" data-cl="acg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="aclg"><div class="ph" style="margin:0 0 8px"><div><h2>Acil Durum Ekipleri &amp; İlkyardımcılar</h2><small id="aclsub"></small></div><span class="bar"><button type="button" class="p" id="acl_ai">📥 Mevcut Acil Durum Listelerini Yükle (AI)</button><button type="button" id="acl_iyup">🩺 Mevcut İlkyardımcıları Yükle</button><button type="button" id="aclex">↓ Excel İndir</button><button type="button" data-cl="aclg">Kapat</button></span></div>
+<dialog id="aclg"><div class="dlg-hd"><div><h2>Acil Durum Ekipleri &amp; İlkyardımcılar</h2><small id="aclsub"></small></div><button type="button" class="dlg-x" data-cl="aclg" title="Kapat" aria-label="Kapat">✕</button></div>
+<div class="bar dlg-tools"><button type="button" class="p" id="acl_ai">📥 Mevcut Acil Durum Listelerini Yükle (AI)</button><button type="button" id="acl_iyup">🩺 Mevcut İlkyardımcıları Yükle</button><button type="button" id="aclex">↓ Excel İndir</button></div>
 <div id="aclchips" class="egtabs"></div>
 <div class="box" style="margin-bottom:8px"><div class="bar"><input type="search" id="aclq" placeholder="Yerleşke, çalışan veya ekip ara…" style="flex:1;min-width:170px"><select id="aclek"><option value="">Tüm ekipler</option><option>Söndürme Ekibi</option><option>Kurtarma Ekibi</option><option>Koruma Ekibi</option><option>İlk Yardım Ekibi</option></select><select id="aclyer" style="max-width:210px"><option value="">Tüm yerleşkeler</option></select></div></div>
 <div id="aclb" style="max-height:58vh;overflow:auto"></div></dialog>
-<dialog id="acimpg"><div class="ph" style="margin:0 0 8px"><div><h2>📥 Mevcut Acil Durum Listelerini Yükle</h2><small>Tek Excel dosyasında her yerleşke ayrı sekmede olsa bile tüm sayfalar ayrı ayrı taranır; düzenleyip kaydettiğinizde her yerleşke kendi Drive klasörüne (<b>006-ACİL DURUM PLANI / ACİL DURUM EKİPLERİ VE EĞİTİMİ / Yerleşke</b>) ayrı dosya olarak kaydedilir.</small></div><button type="button" data-cl="acimpg">Kapat</button></div>
+<dialog id="acimpg"><div class="dlg-hd"><div><h2>📥 Mevcut Acil Durum Listelerini Yükle</h2><small>Tek Excel dosyasında her yerleşke ayrı sekmede olsa bile tüm sayfalar ayrı ayrı taranır; düzenleyip kaydettiğinizde her yerleşke kendi Drive klasörüne (<b>006-ACİL DURUM PLANI / ACİL DURUM EKİPLERİ VE EĞİTİMİ / Yerleşke</b>) ayrı dosya olarak kaydedilir.</small></div><button type="button" class="dlg-x" data-cl="acimpg" title="Kapat" aria-label="Kapat">✕</button></div>
 <input type="file" id="acimp_f" multiple accept=".xlsx,.xls,.docx,.pdf,.jpg,.jpeg,.png" hidden>
 <div class="bsr-drop" id="acimp_drop">
   <b>Mevcut ekip listesi dosyalarını buraya sürükleyin veya seçin</b><br>
@@ -786,7 +803,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 </div>
 <div id="acimp_list" style="max-height:50vh;overflow:auto;display:grid;gap:6px;margin-top:8px"></div>
 </dialog>
-<dialog id="iyimpg"><div class="ph" style="margin:0 0 8px"><div><h2>🩺 Mevcut İlkyardımcıları Yükle</h2><small>Belge alınma tarihi ve geçerlilik bitiş tarihi içeren ilkyardımcı listesini yükleyin; otomatik kişi kartlarına işlenir.</small></div><button type="button" data-cl="iyimpg">Kapat</button></div>
+<dialog id="iyimpg"><div class="dlg-hd"><div><h2>🩺 Mevcut İlkyardımcıları Yükle</h2><small>Belge alınma tarihi ve geçerlilik bitiş tarihi içeren ilkyardımcı listesini yükleyin; otomatik kişi kartlarına işlenir.</small></div><button type="button" class="dlg-x" data-cl="iyimpg" title="Kapat" aria-label="Kapat">✕</button></div>
 <input type="file" id="iyimp_f" accept=".xlsx,.xls,.csv" hidden>
 <div class="bar" style="justify-content:space-between">
   <span class="bar" style="padding:0"><button type="button" class="p" id="iyimp_pick">↑ İlkyardımcı Excel Seç</button><button type="button" id="iyimp_tpl">↓ Örnek Taslak Excel</button></span>
@@ -795,7 +812,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="iyimp_list" style="max-height:52vh;overflow:auto;display:grid;gap:6px;margin-top:8px"></div>
 <div class="bar" style="margin-top:8px" id="iyimp_act" hidden><button type="button" class="p" id="iyimp_sv">✓ Kişi Kartlarına Kaydet</button><button type="button" data-cl="iyimpg">Vazgeç</button></div>
 </dialog>
-<dialog id="egg"><div class="ph" style="margin:0 0 8px"><h2 id="egmt">Eğitim Kaydı Gir</h2><button type="button" data-cl="egg">Kapat</button></div>
+<dialog id="egg"><div class="dlg-hd"><h2 id="egmt">Eğitim Kaydı Gir</h2><button type="button" class="dlg-x" data-cl="egg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="egf">
 <div class="kzg2">
 <label class="fld"><span>Eğitim Türü</span><select id="eg_tur"><option>Temel İSG</option><option>İşe Giriş</option><option>Yangın</option><option>İlk Yardım</option><option>Hijyen</option><option>Mesleki / Yüksekte Çalışma</option><option>Diğer</option></select></label>
@@ -814,14 +831,15 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="eg_pplw"></div>
 <div class="bar"><button class="p">Kaydet</button><button type="button" data-cl="egg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="eglg"><div class="ph" style="margin:0 0 8px"><div><h2>İSG Eğitim Takibi (Tüm Yerleşkeler)</h2><small id="eglsub"></small></div><span class="bar"><button type="button" class="p" id="egimp2">Eğitim listesi yükle</button><button id="eglex">↓ Excel</button><button type="button" data-cl="eglg">Kapat</button></span></div>
+<dialog id="eglg"><div class="dlg-hd"><div><h2>İSG Eğitim Takibi (Tüm Yerleşkeler)</h2><small id="eglsub"></small></div><button type="button" class="dlg-x" data-cl="eglg" title="Kapat" aria-label="Kapat">✕</button></div>
+<div class="bar dlg-tools"><button type="button" class="p" id="egimp2">Eğitim listesi yükle</button><button id="eglex">↓ Excel</button></div>
 <div class="box"><div class="bar"><input type="search" id="eglq" placeholder="Çalışan, yerleşke veya açıklama ara…" style="flex:1;min-width:170px"><select id="egly"></select><select id="egls"><option value="">Tüm aktif çalışanlar</option><option value="uyari">Tüm uyarılar (Süresi dolan + Yaklaşan + Eksik + Yok)</option><option value="doldu">Süresi dolanlar</option><option value="yak">30 gün içinde yenilenecekler</option><option value="eksik">Eksik evraklılar</option><option value="yok">Eğitimi olmayan / Katılmayanlar</option><option value="ok">Güncel</option></select></div></div>
 <div id="eglb" style="max-height:60vh;overflow:auto"></div></dialog>
 </main>
 <div id="up" hidden></div><dialog id="pg"></dialog>
 <dialog id="srvg"></dialog>
 <dialog id="wxg"></dialog>
-<dialog id="zydg"><div class="ph" style="margin:0 0 10px"><h2 id="zymt">Ziyaret Kaydet / Onayla</h2><button type="button" data-cl="zydg">Kapat</button></div>
+<dialog id="zydg"><div class="dlg-hd"><h2 id="zymt">Ziyaret Kaydet / Onayla</h2><button type="button" class="dlg-x" data-cl="zydg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="zyf">
   <div id="zy_planinfo" class="box" style="margin:0;background:var(--as);border-color:var(--ac)" hidden></div>
   <div id="zy_stbox" hidden>
@@ -834,20 +852,20 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
     </div>
   </div>
   <label class="fld" id="zy_yerw"><span>Yerleşke *</span><select id="zy_yer"></select></label>
-  <label class="fld" id="zy_tarw"><span id="zy_tarlbl">Ziyaret Tarihi *</span><input type="date" id="zy_tar"></label>
+  <label class="fld" id="zy_tarw"><span id="zy_tarlbl">Ziyaret Tarihi *</span><div class="bar" style="padding:0;gap:5px"><input type="date" id="zy_tar" style="flex:1"><button type="button" data-qdt="zy_tar" data-qoff="0" style="padding:7px 9px;font-size:.78rem">Bugün</button><button type="button" data-qdt="zy_tar" data-qoff="1" style="padding:7px 9px;font-size:.78rem">Yarın</button></div></label>
   <label class="fld"><span>Not (isteğe bağlı)</span><input id="zy_not" placeholder="Örn: Rutin kontrol, araç arızası nedeniyle ertelendi…"></label>
   <div id="zy_hist" style="margin-top:2px"></div>
   <div class="bar" style="margin-top:4px"><button class="p" id="zysv">Kaydet</button><button type="button" data-cl="zydg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="zmvg"><div class="ph" style="margin:0 0 10px"><h2 id="zmvmt">Yerleşkeye Taşı / Değiştir</h2><button type="button" data-cl="zmvg">Kapat</button></div>
+<dialog id="zmvg"><div class="dlg-hd"><h2 id="zmvmt">Yerleşkeye Taşı / Değiştir</h2><button type="button" class="dlg-x" data-cl="zmvg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="zmvf">
   <div id="zmvinfo" class="box" style="margin:0;background:var(--ws);border-color:var(--wr)"></div>
   <label class="fld"><span>Hedef Yerleşke *</span><select id="zmv_yer" required></select></label>
   <small>Seçilen hedef yerleşkeye tüm ilgili tespitler, ziyaret kayıtları ve bağlı evrak iş akışları güvenli şekilde aktarılır.</small>
   <div class="bar" style="margin-top:4px"><button class="p">Taşı ve Birleştir</button><button type="button" data-cl="zmvg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="lbg"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><small id="lbcap" style="color:#cbd5e1;text-align:left"></small><button type="button" data-cl="lbg" style="background:#1e293b;color:#fff;border-color:#334155">Kapat ✕</button></div><img id="lbimg" src="" alt=""></dialog>
-<dialog id="zg"><h2>Saha tespiti</h2><form id="zf"><div class="bar"><select id="zl" style="flex:1"></select><input type="date" id="zdt" title="Saha gezisi tarihi"></div>
+<dialog id="lbg"><div class="dlg-hd" style="background:#0b1220;border-color:#1e293b"><small id="lbcap" style="color:#cbd5e1;text-align:left"></small><button type="button" class="dlg-x" data-cl="lbg" title="Kapat" aria-label="Kapat" style="background:#1e293b;color:#fff;border-color:#334155">✕</button></div><img id="lbimg" src="" alt=""></dialog>
+<dialog id="zg"><div class="dlg-hd"><h2>Saha tespiti</h2><button type="button" class="dlg-x" data-cl="zg" title="Kapat" aria-label="Kapat">✕</button></div><form id="zf"><div class="bar"><select id="zl" style="flex:1"></select><input type="date" id="zdt" title="Saha gezisi tarihi"></div>
 <div class="bar"><input id="zn" placeholder="Kısa saha notu (AI için)" style="flex:1;min-width:160px"><button type="button" class="p" id="za">AI ile düzenle</button></div>
 <label class="chk"><input type="checkbox" id="zc"> Fotoğrafı da AI ile analiz et (fotoğraf Google'a gönderilir)</label>
 <textarea id="zt" rows="3" placeholder="Tespit / uygunsuzluk"></textarea><textarea id="zo" rows="3" placeholder="Öneri"></textarea><textarea id="zy" rows="2" placeholder="Yasal dayanak (her satıra bir tane)"></textarea>
@@ -857,11 +875,11 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div class="bar"><label class="b">Fotoğraf ekle<input type="file" id="zp" accept="image/*" multiple hidden></label><small id="zv"></small></div>
 <div id="zpv" class="zpv"></div>
 <div class="bar"><button class="p">Kaydet</button><button type="button" id="zx">Sil</button><button type="button" data-cl="zg">Vazgeç</button></div></form></dialog><dialog id="evg"></dialog><div id="ts" hidden></div>
-<dialog id="hg"><h2>Eksik imzası olanlar</h2><small>Formu imzalamamış çalışanları işaretleyin. Seçili: <b id="hc">0</b></small><div class="bar"><input type="search" id="hq" placeholder="Ad ara" style="flex:1"><label class="chk"><input type="checkbox" id="hall"> Tüm çalışanlar</label></div><div id="hl" style="max-height:50vh;overflow:auto"></div><div class="bar"><button class="p" id="hs">Kaydet</button><button data-cl="hg">Vazgeç</button></div></dialog>
-<dialog id="eg"><h2>Evrak ekle</h2><form id="ef"><select id="es"></select><input id="eb" placeholder="Konu veya dönem (isteğe bağlı)"><select id="ey"></select><div class="bar"><input id="ec" list="cl" placeholder="İlgili çalışan (isteğe bağlı)" style="flex:1"><button type="button" id="ea">Ekle</button></div><div id="ecs" class="bar"></div><label class="chk"><input type="checkbox" id="eil" checked> İlgili çalışanlar da imzalasın</label><datalist id="cl"></datalist><input type="date" id="ed" title="Evrak tarihi"><input id="ei" placeholder="İmzacılar (virgülle ayırın)"><div class="bar"><button class="p">Ekle</button><button type="button" data-cl="eg">Vazgeç</button></div></form></dialog>
-<dialog id="sg"><div class="ph" style="margin:0 0 10px"><h2>Evrak şablonları</h2><button data-cl="sg">Kapat</button></div><div id="sl"></div>
+<dialog id="hg"><div class="dlg-hd"><h2>Eksik imzası olanlar</h2><button type="button" class="dlg-x" data-cl="hg" title="Kapat" aria-label="Kapat">✕</button></div><small>Formu imzalamamış çalışanları işaretleyin. Seçili: <b id="hc">0</b></small><div class="bar"><input type="search" id="hq" placeholder="Ad ara" style="flex:1"><label class="chk"><input type="checkbox" id="hall"> Tüm çalışanlar</label></div><div id="hl" style="max-height:50vh;overflow:auto"></div><div class="bar"><button class="p" id="hs">Kaydet</button><button data-cl="hg">Vazgeç</button></div></dialog>
+<dialog id="eg"><div class="dlg-hd"><h2>Evrak ekle</h2><button type="button" class="dlg-x" data-cl="eg" title="Kapat" aria-label="Kapat">✕</button></div><form id="ef"><select id="es"></select><input id="eb" placeholder="Konu veya dönem (isteğe bağlı)"><select id="ey"></select><div class="bar"><input id="ec" list="cl" placeholder="İlgili çalışan (isteğe bağlı)" style="flex:1"><button type="button" id="ea">Ekle</button></div><div id="ecs" class="bar"></div><label class="chk"><input type="checkbox" id="eil" checked> İlgili çalışanlar da imzalasın</label><datalist id="cl"></datalist><div class="bar" style="padding:0;gap:5px"><input type="date" id="ed" title="Evrak tarihi" style="flex:1"><button type="button" data-qdt="ed" data-qoff="0" style="padding:7px 9px;font-size:.78rem">Bugün</button><button type="button" data-qdt="ed" data-qoff="1" style="padding:7px 9px;font-size:.78rem">Yarın</button><button type="button" data-qdt="ed" data-qoff="mon" style="padding:7px 9px;font-size:.78rem">Pzt</button></div><input id="ei" placeholder="İmzacılar (virgülle ayırın)"><div class="bar"><button class="p">Ekle</button><button type="button" data-cl="eg">Vazgeç</button></div></form></dialog>
+<dialog id="sg"><div class="dlg-hd"><h2>Evrak şablonları</h2><button type="button" class="dlg-x" data-cl="sg" title="Kapat" aria-label="Kapat">✕</button></div><div id="sl"></div>
 <form id="sf2" class="box"><div class="bt" id="sft">Yeni şablon</div><input id="sa1" placeholder="Şablon adı" required><input id="sa2" list="gl" placeholder="Grup (örn. Kurul)"><datalist id="gl"></datalist><input id="sa3" placeholder="İmzacılar (virgülle; çok kişili imza için ad sonuna * koyun)"><select id="sa4"><option value="0">Tekrarlanmaz</option><option value="1">Her ay</option><option value="3">3 ayda bir</option><option value="6">6 ayda bir</option><option value="12">Yılda bir</option></select><input type="date" id="sa5" title="Sonraki tarih"><label class="chk"><input type="checkbox" id="sa6"> Üst işverene gönderilir</label><div class="bar"><button class="p">Kaydet</button><button type="button" id="sa7">Temizle</button></div></form></dialog>
-<dialog id="arg"><div class="ph" style="margin:0 0 8px"><h2 id="armt">21 Klasör Arşivine Belge Yükle</h2><button type="button" data-cl="arg">Kapat</button></div>
+<dialog id="arg"><div class="dlg-hd"><h2 id="armt">21 Klasör Arşivine Belge Yükle</h2><button type="button" class="dlg-x" data-cl="arg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="arf">
 <label class="fld"><span>İSG Klasörü (001–021) *</span><select id="ar_kod" required></select></label>
 <div class="kzg2">
@@ -878,8 +896,8 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div class="bar"><button class="p" id="arsv">Drive'a Yükle ve Kaydet</button><button type="button" data-cl="arg">Vazgeç</button></div>
 </form></dialog>
 <input type="file" id="drvrpl" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" hidden>
-<dialog id="prvg"><div class="ph" style="margin:0 0 8px"><div style="min-width:0;flex:1"><h2 id="prv_t" style="font-size:1.05rem;word-break:break-word">Belge Önizleme</h2><small id="prv_sub"></small></div><span class="bar" style="padding:0"><button type="button" id="prv_rpl" hidden>↻ Değiştir</button><a class="b" id="prv_open" href="#" target="_blank">Drive'da Aç ↗</a><button type="button" data-cl="prvg">Kapat</button></span></div><div id="prv_body"></div></dialog>
-<dialog id="aredg"><div class="ph" style="margin:0 0 8px"><h2>Belgeyi Düzenle / Bağla</h2><button type="button" data-cl="aredg">Kapat</button></div>
+<dialog id="prvg"><div class="dlg-hd"><div style="min-width:0;flex:1"><h2 id="prv_t" style="font-size:1.05rem;word-break:break-word">Belge Önizleme</h2><small id="prv_sub"></small></div><button type="button" class="dlg-x" data-cl="prvg" title="Kapat" aria-label="Kapat">✕</button></div><div class="bar dlg-tools"><button type="button" id="prv_rpl" hidden>↻ Değiştir</button><a class="b" id="prv_open" href="#" target="_blank">Drive'da Aç ↗</a></div><div id="prv_body"></div></dialog>
+<dialog id="aredg"><div class="dlg-hd"><h2>Belgeyi Düzenle / Bağla</h2><button type="button" class="dlg-x" data-cl="aredg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="aredf">
 <label class="fld"><span>Dosya Adı (Google Drive'da da güncellenir) *</span><input id="ae_ad" required></label>
 <div class="kzg2">
@@ -892,14 +910,14 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <label class="fld"><span>Açıklama / Not</span><input id="ae_not" placeholder="Kısa not…"></label>
 <div class="bar"><button class="p" id="aesv">Kaydet</button><button type="button" data-cl="aredg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="skipg"><div class="ph" style="margin:0 0 8px"><h2>Yükleme Adımını Atla</h2><button type="button" data-cl="skipg">Vazgeç</button></div>
+<dialog id="skipg"><div class="dlg-hd"><h2>Yükleme Adımını Atla</h2><button type="button" class="dlg-x" data-cl="skipg" title="Kapat" aria-label="Kapat">✕</button></div>
 <form id="skipf">
 <div class="box" style="margin:0;background:var(--ws);border-color:var(--wr)" id="skipinfo"></div>
 <label class="fld"><span>Açıklama / Not (isteğe bağlı)</span><input id="skipnot" placeholder="Boş bırakırsanız: Atla işaretlendi"></label>
 <small>Bu adım görevlerden ve açık evrak listesinden düşer; ancak dosyalara bakarken ve Excel durum raporunda <b>"Atla işaretlendi"</b> notuyla görünür. İstediğiniz zaman geri alabilirsiniz.</small>
 <div class="bar"><button class="p">Evet, Atla</button><button type="button" data-cl="skipg">Vazgeç</button></div>
 </form></dialog>
-<dialog id="bsrg"><div class="ph" style="margin:0 0 8px"><div><h2>📂 Toplu Saha Raporu Yükle, Klasörle ve Eşleştir</h2><small>Klasördeki tüm .docx / .pdf / üst yazı raporlarını seçin; sistem yerleşke ve tarihini okuyup Drive <b>021-SAHA RAPORLARI/YYYY/AA-YYYY</b> klasörüne atar ve uygulamadaki saha gezileriyle eşleştirir.</small></div><button type="button" data-cl="bsrg">Kapat</button></div>
+<dialog id="bsrg"><div class="dlg-hd"><div><h2>📂 Toplu Saha Raporu Yükle, Klasörle ve Eşleştir</h2><small>Klasördeki tüm .docx / .pdf / üst yazı raporlarını seçin; sistem yerleşke ve tarihini okuyup Drive <b>021-SAHA RAPORLARI/YYYY/AA-YYYY</b> klasörüne atar ve uygulamadaki saha gezileriyle eşleştirir.</small></div><button type="button" class="dlg-x" data-cl="bsrg" title="Kapat" aria-label="Kapat">✕</button></div>
 <input type="file" id="bsr_dir" webkitdirectory directory multiple hidden>
 <input type="file" id="bsr_files" multiple accept=".docx,.pdf,.jpg,.jpeg,.png" hidden>
 <div class="bsr-drop" id="bsr_drop">
@@ -924,11 +942,11 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 </div>
 <div id="bsr_list" class="bsr-list"></div>
 </dialog>
-<dialog id="syncg"><div class="ph" style="margin:0 0 8px"><h2>↻ Drive Eşitleme Önizlemesi</h2><button type="button" data-cl="syncg">Vazgeç</button></div>
+<dialog id="syncg"><div class="dlg-hd"><h2>↻ Drive Eşitleme Önizlemesi</h2><button type="button" class="dlg-x" data-cl="syncg" title="Kapat" aria-label="Kapat">✕</button></div>
 <div id="sync_body" style="display:grid;gap:8px;max-height:60vh;overflow:auto"></div>
 <div class="bar" style="margin-top:10px"><button type="button" class="p" id="sync_ok">Seçilenleri Uygula</button><button type="button" data-cl="syncg">Vazgeç</button></div>
 </dialog>
-<dialog id="wwag"><div class="ph" style="margin:0 0 8px"><div><h2>💬 Haftalık Program — WhatsApp Mesajı</h2><small id="wwa_sub"></small></div><button type="button" data-cl="wwag">Kapat</button></div>
+<dialog id="wwag"><div class="dlg-hd"><div><h2>💬 Haftalık Program — WhatsApp Mesajı</h2><small id="wwa_sub"></small></div><button type="button" class="dlg-x" data-cl="wwag" title="Kapat" aria-label="Kapat">✕</button></div>
 <div id="wwa_warn"></div>
 <textarea id="wwa_txt" rows="7" style="width:100%;font-size:.95rem;line-height:1.55"></textarea>
 <div class="bar" style="margin-top:6px">
@@ -942,6 +960,7 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
   <button type="button" data-cl="wwag">Kapat</button>
 </div>
 </dialog>
+<button type="button" id="scrolltop" hidden title="Yukarı çık" aria-label="Yukarı çık">↑</button>
 <nav>
 <div class="navbrand"><span>İSG Takip</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 15a8 8 0 0 1 16 0v1H4v-1z" fill="#f59e0b"/><path d="M10 7.3V13M14 7.3V13" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/><rect x="2.5" y="15.5" width="19" height="2.4" rx="1.2" fill="#fbbf24"/></svg></div>
 <div class="navlinks"><button data-t="b" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Ana Sayfa</span></button><button data-t="f"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/></svg><span>Saha</span></button><button data-t="e"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Evrak</span></button><button data-t="y"><svg class="ic" viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M3 21h18M8 8h2M8 12h2M8 16h2"/></svg><span class="nl-f">Yerleşkeler</span><span class="nl-s">Yerleşke</span></button><button data-t="p"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span>Personel</span></button></div>
@@ -1358,7 +1377,7 @@ onSnapshot(collection(db,'users',uid,'meslekibelgeler'),s=>{MB={};s.forEach(d=>M
 onSnapshot(collection(db,'users',uid,'akislar'),s=>{AK={};s.forEach(d=>AK[d.id]=d.data());renderE();renderB()});
 onSnapshot(collection(db,'users',uid,'arsiv'),s=>{AR={};s.forEach(d=>AR[d.id]=d.data());renderE();renderB()});
 setTimeout(()=>{renderQ();checkKzTpl();if(navigator.onLine)qFlush()},2500)});
-const iso=d=>d.toLocaleDateString('sv'),addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},mon=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)},monthPenultimateMon=ym=>{const [y,m]=ym.split('-').map(Number);return addD(mon(iso(new Date(y,m,0,12,0))),-7)};
+const iso=d=>d.toLocaleDateString('sv'),addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},mon=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)},nextMondayIso=s=>{const d=new Date(s+'T12:00');const diff=(8-d.getDay())%7||7;d.setDate(d.getDate()+diff);return iso(d)},monthPenultimateMon=ym=>{const [y,m]=ym.split('-').map(Number);return addD(mon(iso(new Date(y,m,0,12,0))),-7)};
 const GN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'],AYLAR_TR=['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],fd=s=>s.slice(8)+'.'+s.slice(5,7),lab=i=>i=='__o'?'Dökümantasyon':i=='__i'?'İzin / Diğer':i=='__t'?'Resmî Tatil':(Y[i]?.ad||Y[i]?.kisa||i);
 const TR_FIXED_HOL={'01-01':'Yılbaşı','04-23':'23 Nisan Ulusal Egemenlik ve Çocuk Bayramı','05-01':'1 Mayıs Emek ve Dayanışma Günü','05-19':'19 Mayıs Atatürk\'ü Anma, Gençlik ve Spor Bayramı','07-15':'15 Temmuz Demokrasi ve Millî Birlik Günü','08-30':'30 Ağustos Zafer Bayramı','10-29':'29 Ekim Cumhuriyet Bayramı'};
 const TR_REL_HOL={
@@ -1676,7 +1695,7 @@ function renderB(){
     const gCls=g>=14?'o':g>=5?'w':'g';
     return `<div class="bitem" data-ev="${id}" style="cursor:pointer"><div><b>${esc(x.baslik)}</b><span class="btag ${gCls}">⏳ ${g} gündür açık</span>${hx?`<span class="btag r">${hx} eksik imza</span>`:''}<br><small>${esc(DL[DN.indexOf(x.durum)])}${x.yer?' · '+esc(lab(x.yer)):''}${bek.length?' · Bekleyen: '+esc(bek.join(', ')):''}</small></div></div>`;
   }).join('');
-  $('#be').innerHTML=(bAk.length||bEv.length||visTasks.length||bDueItems.length)?(bAk.map(x=>renderAkCard(x,prog)).join('')+evHtml):`<div class="box"><small>${bScope=='today'&&allWorkCnt?`Bugün için bekleyen iş yok ✓ Diğer yerleşke/tarihlere ait <b>${allWorkCnt}</b> açık kayıt var — yukarıdan <b>Tümü</b> seçerek görebilirsiniz.`:'Bekleyen iş veya evrak yok ✓'}</small></div>`;
+  $('#be').innerHTML=(bAk.length||bEv.length||visTasks.length||bDueItems.length)?(renderAkGroupedList(bAk,prog,'b')+evHtml):`<div class="box"><small>${bScope=='today'&&allWorkCnt?`Bugün için bekleyen iş yok ✓ Diğer yerleşke/tarihlere ait <b>${allWorkCnt}</b> açık kayıt var — yukarıdan <b>Tümü</b> seçerek görebilirsiniz.`:'Bekleyen iş veya evrak yok ✓'}</small></div>`;
   if(eMode=='arsiv')renderArsiv();
 }
 $('#if').onsubmit=e=>{e.preventDefault();const b=$('#ib').value.trim();if(!b)return;setDoc(doc(db,'users',uid,'isler','i'+Date.now()),{baslik:b,yer:$('#iy').value,tarih:$('#idt').value||iso(new Date()),bitti:false}).catch(x=>alert(x.message));$('#ib').value=''};
@@ -1709,7 +1728,63 @@ if(c0=='imza')a=bek.length?`<button disabled>Taramaya geç</button><small class=
 if(c0=='tarama')a=`<label class="b">Tarama yükle<input type="file" accept="image/*,application/pdf" multiple hidden data-u="${id}"></label><button class="p" data-n="${id}">Taranıp işlendi</button>`;
 if(c0=='ust')a=`<button class="p" data-n="${id}">Üst işverene gönderildi</button>`;
 return `<div class="box"><b>${esc(x.baslik)}</b><br><small>${x.calisanlar.length?'İlgili: '+x.calisanlar.map(esc).join(', ')+' · ':''}${x.yer?esc(lab(x.yer))+' · ':''}${x.tarih?fd(x.tarih)+'.'+x.tarih.slice(0,4)+' · ':''}${c0!='tamam'?gun(x)+' gündür açık':'Tamamlandı'}${hxl(x).length?' · '+hxl(x).length+' kişinin imzası eksik':''}</small><div style="margin:8px 0">${tree}</div>${ek}<div class="bar">${a}</div><div class="bar">${k>0?`<button data-p="${id}">Geri al</button>`:''}<button data-x="${id}">Sil</button></div></div>`}
-const akOpenSet=new Set();
+const akOpenSet=new Set(),akGrpOpenSet=new Set();
+const AK_GROUPS=[
+  {id:'kaza',title:'🚨 İş Kazası Evrakları',turs:['kaza'],order:1},
+  {id:'kurul_defter',title:'📋 Kurul Tutanağı & Onaylı Defter',turs:['kurul','defter'],order:2},
+  {id:'saha',title:'🔍 Saha Raporları & DÖF',turs:['saha','dof'],order:3},
+  {id:'ac_atama',title:'🚒 Acil Durum Ekipleri & Atamalar',turs:['ac_atama','acildurum','ac_iybelge'],order:4},
+  {id:'acil_egitim',title:'🧯 Acil Durum Ekip Eğitimleri',turs:['acil_egitim'],order:5},
+  {id:'egitim',title:'🎓 Temel İSG Eğitimleri & Evrakları',turs:['egitim_eksik','egitim'],order:6},
+  {id:'yasal',title:'📑 Yasal Evraklar (Planlar, Risk & ADEP)',turs:['yasal_eksik','yasal'],order:7},
+  {id:'temsilci_mb',title:'🗳 Çalışan Temsilcisi & Mesleki Belgeler',turs:['temsilci_eksik','temsilci','mesleki'],order:8},
+  {id:'ekipman_tb',title:'🔧 Periyodik Kontrol, Ölçüm & Tatbikatlar',turs:['ekipman','tatbikat'],order:9},
+  {id:'diger',title:'📁 Diğer İş Akışları',turs:[],order:99}
+];
+const akGroupOf=it=>AK_GROUPS.find(g=>g.turs.includes(it.tur))||AK_GROUPS[AK_GROUPS.length-1];
+function renderAkGroupedList(items,prog,scopeKey='e'){
+  if(!items.length)return '';
+  const buckets=new Map();
+  items.forEach(it=>{
+    const g=akGroupOf(it);
+    if(!buckets.has(g.id))buckets.set(g.id,{grp:g,items:[]});
+    buckets.get(g.id).items.push(it);
+  });
+  const blocks=[...buckets.values()].map(({grp,items:gItems})=>{
+    const sorted=[...gItems].sort((a,b)=>(a._ev.tamam-b._ev.tamam)||(akPriority(a,prog).p-akPriority(b,prog).p)||(a.tarih||'9999-99-99').localeCompare(b.tarih||'9999-99-99')||tr(a.baslik,b.baslik));
+    const openItems=sorted.filter(x=>!x._ev.tamam);
+    const isAllDone=openItems.length==0;
+    const minP=isAllDone?4:Math.min(...openItems.map(x=>akPriority(x,prog).p));
+    const earliestDt=(openItems.length?openItems:sorted).map(x=>x.tarih||'9999-99-99').sort()[0]||'9999-99-99';
+    return {grp,items:sorted,openItems,isAllDone,minP,earliestDt};
+  }).sort((a,b)=>(a.isAllDone-b.isAllDone)||(a.minP-b.minP)||a.earliestDt.localeCompare(b.earliestDt)||(a.grp.order-b.grp.order));
+
+  const grpBlocks=blocks.filter(b=>b.items.length>1);
+  const allGrpOpen=grpBlocks.length>0&&grpBlocks.every(b=>akGrpOpenSet.has(scopeKey+':'+b.grp.id));
+  const anyGrpOpen=grpBlocks.some(b=>akGrpOpenSet.has(scopeKey+':'+b.grp.id));
+  const grpToolbar=grpBlocks.length?`<div class="bar" style="justify-content:flex-end;padding:0 0 6px;gap:6px">${!allGrpOpen?`<button type="button" data-akgrpall="open" data-akscope="${esc(scopeKey)}" style="padding:4px 10px;font-size:.78rem">📂 Tüm Klasörleri Aç (${grpBlocks.length})</button>`:''}${anyGrpOpen?`<button type="button" data-akgrpall="close" data-akscope="${esc(scopeKey)}" style="padding:4px 10px;font-size:.78rem">📁 Tüm Klasörleri Daralt</button>`:''}</div>`:'';
+
+  return grpToolbar+blocks.map(blk=>{
+    // Tek iş varsa klasörleme yapmadan doğrudan kartı göster
+    if(blk.items.length===1)return renderAkCard(blk.items[0],prog);
+    // 1'den fazla aynı tür iş varsa açılır klasör kartı olarak grupla
+    const gKey=scopeKey+':'+blk.grp.id;
+    const isOpen=akGrpOpenSet.has(gKey);
+    const cls=blk.isAllDone?'ak-done':('ak-p'+blk.minP);
+    const todayCnt=blk.openItems.filter(x=>akPriority(x,prog).lbl=='Bugün gidilecek').length;
+    const p1Cnt=blk.openItems.filter(x=>akPriority(x,prog).p==1).length;
+    const p2Cnt=blk.openItems.filter(x=>akPriority(x,prog).p==2).length;
+    let badgeHtml='';
+    if(todayCnt)badgeHtml+=` <span class="pill r" style="font-size:.73rem;padding:2px 8px">Bugün gidilecek (${todayCnt})</span>`;
+    else if(p1Cnt)badgeHtml+=` <span class="pill r" style="font-size:.73rem;padding:2px 8px">Acil (${p1Cnt})</span>`;
+    else if(p2Cnt)badgeHtml+=` <span class="pill w" style="font-size:.73rem;padding:2px 8px">Yüksek öncelik</span>`;
+    const previewNames=[...new Set(blk.items.map(x=>x.yer?lab(x.yer):(x.ad||x.baslik.split('—')[0].trim())).filter(Boolean))];
+    const prevTxt=previewNames.slice(0,3).join(', ')+(previewNames.length>3?` +${previewNames.length-3} diğer`:'');
+    const countLbl=blk.isAllDone?`✓ ${blk.items.length} iş tamam`:(blk.openItems.length<blk.items.length?`📂 ${blk.openItems.length}/${blk.items.length} açık`:`📂 ${blk.items.length} iş`);
+    const bodyHtml=isOpen?`<div class="akgrp-body">${blk.items.map(x=>renderAkCard(x,prog)).join('')}</div>`:'';
+    return `<div class="akgrpcard ${cls}${isOpen?' open':''}"><div class="akgrphdr" data-akgrptog="${esc(gKey)}"><span class="akchev">▸</span><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>${esc(blk.grp.title)}</b>${badgeHtml}</div><small>${prevTxt?esc(prevTxt)+' · ':''}<i>${isOpen?'Daraltmak için tıklayın':'Tümünü açmak için tıklayın'}</i></small></div><span class="pill ${blk.isAllDone?'ok':''}" style="flex:none">${countLbl}</span></div>${bodyHtml}</div>`;
+  }).join('');
+}
 let ePrioF='all';
 const akSave=(id,patch)=>uid?setDoc(doc(db,'users',uid,'akislar',id),{...patch,guncelleme:new Date().toISOString()},{merge:true}).catch(e=>alert(e.message)):null;
 function akEnsure(id,meta){
@@ -2234,6 +2309,14 @@ function handleAkEvent(e){
     return true;
   }
   if(d.akdel&&confirm('Bu iş akışı kartı listeden kaldırılsın mı?')){if(d.akdel.startsWith('ak_saha_')||d.akdel.startsWith('ak_dof_'))akSave(d.akdel,{gizli:true});else deleteDoc(doc(db,'users',uid,'akislar',d.akdel)).catch(err=>alert(err.message));tst('Kaldırıldı');return true}
+  if(d.akgrpall){
+    const sc=d.akscope||'e',openMode=d.akgrpall=='open';
+    const items=buildAllAkisItems();
+    [...new Set(items.map(it=>akGroupOf(it).id))].forEach(gid=>{const k=sc+':'+gid;openMode?akGrpOpenSet.add(k):akGrpOpenSet.delete(k)});
+    renderE();renderB();return true;
+  }
+  const gtog=e.target.closest('[data-akgrptog]');
+  if(gtog){const gk=gtog.dataset.akgrptog;akGrpOpenSet.has(gk)?akGrpOpenSet.delete(gk):akGrpOpenSet.add(gk);renderE();renderB();return true}
   const tog=e.target.closest('[data-aktog]');
   if(tog){const id=tog.dataset.aktog;akOpenSet.has(id)?akOpenSet.delete(id):akOpenSet.add(id);renderE();renderB();return true}
   return false;
@@ -2249,7 +2332,7 @@ function renderE(){
   const evVis=Object.entries(EV).filter(([,x])=>allChk||x.durum!='tamam'||hxl(x).length).map(([id,x])=>({id,x,pr:evPriority(x,prog)})).filter(({pr})=>ePrioF=='all'||String(pr.p)==ePrioF).sort((a,b)=>((a.x.durum=='tamam'&&!hxl(a.x).length)-(b.x.durum=='tamam'&&!hxl(b.x).length))||(a.pr.p-b.pr.p)||(a.x.tarih||'9999-99-99').localeCompare(b.x.tarih||'9999-99-99')||gun(b.x)-gun(a.x));
   const d=dueHtml(),E_=Object.values(EV),cn=u=>E_.filter(x=>x.durum==u).length;
   $('#epc').innerHTML=`<span class="pill ${akOpen.length?'w':'ok'}">Katmanlı akış ${akOpen.length}</span>${cP1?`<span class="pill r">Acil ${cP1}</span>`:''}<span class="pill">Açık evrak ${E_.filter(x=>x.durum!='tamam').length}</span><span class="pill ${cn('imza')?'w':'g'}">İmza bekleyen ${cn('imza')}</span><span class="pill ${E_.some(x=>hxl(x).length)?'w':'g'}">Eksik imzalı ${E_.filter(x=>hxl(x).length).length}</span>`;
-  $('#etodo').innerHTML=akVis.length?`<div class="bt" style="margin-top:6px">Katmanlı İş Akışları — Önem ve Tarih Sırasına Göre (${akVis.length})</div>`+akVis.map(({it})=>renderAkCard(it,prog)).join(''):'<div class="box"><small>Bu filtrede bekleyen katmanlı iş akışı yok ✓</small></div>';
+  $('#etodo').innerHTML=akVis.length?`<div class="bt" style="margin-top:6px">Katmanlı İş Akışları — Önem ve Tarih Sırasına Göre (${akVis.length})</div>`+renderAkGroupedList(akVis.map(x=>x.it),prog,'e'):'<div class="box"><small>Bu filtrede bekleyen katmanlı iş akışı yok ✓</small></div>';
   $('#edue').innerHTML=d?'<div class="bt" style="margin-top:14px">Zamanı gelen periyodik şablonlar</div>'+d:'';
   $('#el').innerHTML=evVis.length?`<h3 class="gh">Manuel Evrak &amp; İmza Kayıtları <small>(${evVis.length})</small></h3><div class="prow erow phd"><span>Evrak</span><span>Aşama</span><span>İmza</span><span>Yerleşke</span><span>Gün</span></div>${evVis.map(({id,x})=>erow(id,x)).join('')}`:'';
   if(evOpen&&$('#evg').open)evFill();
@@ -2278,7 +2361,26 @@ setDoc(doc(db,'users',uid,'evraklar','e'+Date.now()),{sab:$('#es').value,grup:s.
 $('#evg').onclick=e=>{const d=e.target.dataset,i0=d.n||d.p||d.x||d.hx||d.hr||d.ia||d.ib;if(i0&&!EV[i0])return;if(d.ia){const x=EV[d.ia];return ud(d.ia,{imza:[...x.imza,...x.calisanlar.filter(n=>!x.imza.some(m=>m.ad==n)).map(ad=>({ad,d:'bekliyor'}))]})}if(d.ib){const x=EV[d.ib],v=($('#ix').value||'').trim();if(!v||x.imza.some(m=>m.ad==v))return;return ud(d.ib,{imza:[...x.imza,{ad:v,d:'bekliyor'}]})}if(d.hx)return hopen(d.hx,+d.j);if(d.hr)return ud(d.hr,{imza:EV[d.hr].imza.map((m,i)=>i==+d.j?{...m,haric:m.haric.filter(t=>t!=d.t)}:m)});if(d.n){const x=EV[d.n];if(x.durum=='imza'&&x.imza.some(m=>m.d=='bekliyor'))return alert('İmzası bekleyen kişiler var. Her biri için imzaladı veya katılmadı seçin.');const k=nx(x);ud(d.n,{durum:k,...(k=='imza'?{gonderim:new Date().toISOString()}:{})})}
 if(d.p)ud(d.p,{durum:pv(EV[d.p])});if(d.x&&confirm('Evrak silinsin mi?'))deleteDoc(doc(db,'users',uid,'evraklar',d.x)).catch(x=>alert(x.message))};
 $('#evg').onchange=e=>{const d=e.target.dataset;if((d.e||d.u)&&!EV[d.e||d.u])return;if(d.u){yukle(d.u,[...e.target.files]);e.target.value=''}if(d.e){ud(d.e,{imza:EV[d.e].imza.map((m,j)=>j==d.j?{...m,d:e.target.value}:m)});tst('Kaydedildi ✓')}};
-document.addEventListener('click',e=>{const d=e.target.dataset||{};if(d.cl)$('#'+d.cl).close();if(d.bs)basla(d.bs)});
+const BACKDROP_CLOSE_IDS=new Set(['eqlg','yelg','aclg','eglg','pg','srvg','wxg','prvg','lbg','knm','evg','sg','syncg','wwag']);
+document.addEventListener('click',e=>{
+  if(e.target&&e.target.tagName==='DIALOG'&&e.target.open&&BACKDROP_CLOSE_IDS.has(e.target.id)){
+    const r=e.target.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){e.target.close();return}
+  }
+  const d=e.target.dataset||{};
+  if(d.cl)$('#'+d.cl).close();
+  if(d.bs)basla(d.bs);
+  if(d.qdt){
+    const inp=$('#'+d.qdt);
+    if(inp&&!inp.disabled){
+      const base=iso(new Date());
+      inp.value=d.qoff=='mon'?nextMondayIso(base):addD(base,+(d.qoff||0));
+      inp.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  }
+});
+addEventListener('scroll',()=>{$('#scrolltop').hidden=scrollY<360},{passive:true});
+$('#scrolltop').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 let sid='';const sfill=id=>{sid=id;const s=SB[id]||{};$('#sft').textContent=id?'Şablonu düzenle':'Yeni şablon';$('#sa1').value=s.ad||'';$('#sa2').value=s.grup||'';$('#sa3').value=(s.imzacilar||[]).join(', ');$('#sa4').value=s.tekrar||0;$('#sa5').value=s.sonraki||'';$('#sa6').checked=!!s.ust};
 $('#sb').onclick=()=>{sfill('');fillS();$('#sg').showModal()};$('#sa7').onclick=()=>sfill('');
 $('#sl').onclick=e=>{const d=e.target.dataset;if(d.se)sfill(d.se);if(d.sx&&confirm('Şablon silinsin mi? Mevcut evraklar etkilenmez.'))deleteDoc(doc(db,'users',uid,'sablonlar',d.sx)).catch(x=>alert(x.message))};
@@ -2299,7 +2401,7 @@ $('#ecs').onclick=e=>{const i=e.target.dataset.er;if(i!=null){ecl.splice(+i,1);e
 function erow(id,x){const st=steps(x),k=st.findIndex(s=>s[0]==x.durum),im=x.imza,bek=im.filter(m=>m.d=='bekliyor').map(m=>m.ad),hx=hxl(x).length,ok=im.length-bek.length,cl=x.durum=='tamam'?'g':x.durum=='planli'?'':'w',gn=x.durum!='tamam'?gun(x)+' gün':'';
 const sm=(x.durum=='imza'?`${ok}/${im.length} imza`+(bek.length?' · Bekleyen: '+esc(bek.slice(0,3).join(', '))+(bek.length>3?' +'+(bek.length-3):''):''):'')+(hx?(x.durum=='imza'?' · ':'')+hx+' kişinin imzası eksik':'');
 return `<div class="prow erow" data-ev="${id}" style="cursor:pointer"><div><b>${esc(x.baslik)}</b><br><small class="mo">${DL[DN.indexOf(x.durum)]}${sm?' · '+sm:''}</small><div class="zb">${st.map((s,i)=>`<i class="${i<k||x.durum=='tamam'?'dn':i==k?'cu':''}"></i>`).join('')}</div></div><div class="d"><span class="pill ${cl}">${DL[DN.indexOf(x.durum)]}</span></div><div class="d"><small>${sm||'-'}</small></div><div class="d"><small>${x.yer?esc(lab(x.yer)):'-'}</small></div><div class="d"><small>${gn||'-'}</small></div><small class="mo">${gn}</small></div>`}
-const evFill=()=>{const x=EV[evOpen];if(!x){$('#evg').close();return}$('#evg').innerHTML=`<div class="ph" style="margin:0 0 8px"><h2>Evrak kartı</h2><button data-cl="evg">Kapat</button></div>`+ecard(evOpen,x)};
+const evFill=()=>{const x=EV[evOpen];if(!x){$('#evg').close();return}$('#evg').innerHTML=`<div class="dlg-hd"><h2>Evrak kartı</h2><button type="button" class="dlg-x" data-cl="evg" title="Kapat" aria-label="Kapat">✕</button></div>`+ecard(evOpen,x)};
 const evShow=e=>{const r=e.target.closest('[data-ev]');if(r){evOpen=r.dataset.ev;evFill();$('#evg').showModal()}};
 $('#el').onclick=evShow;$('#be').onclick=e=>{if(e.target.id=='bgoev'){e.preventDefault();return goTab('e')}if(handleAkEvent(e))return;evShow(e)};
 const gd=()=>({u:localStorage.getItem('gsUrl'),t:localStorage.getItem('gsTok')}),msg=m=>pvMsg(m,6000);
@@ -3833,15 +3935,15 @@ function renderSahaViewer(){
   const title=mode=='acik'?`${loc} — Açık Uygunsuzluklar (${list.length})`:`${loc} — ${fmtD(tarih)} Saha Raporu`;
   const sub=mode=='acik'?'Sahada gezerken iyileştirmeleri tek tek kontrol edip DÖF ile kapatabilirsiniz.':`${yObj.daire?yObj.daire+' · ':''}${list.length} tespit · ${list.filter(([,x])=>isAcik(x)).length} açık`;
   $('#srvg').innerHTML=`<div class="srvwrap">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--ln);padding-bottom:10px">
-      <div><h2 style="margin:0 0 3px;font-size:1.15rem">${esc(title)}</h2><small>${esc(sub)}</small></div>
-      <div class="bar" style="padding:0">
-        ${mode=='acik'?`<button type="button" id="srv_srt" style="padding:6px 10px;font-size:.82rem">⇅ ${sort=='asc'?'Eskiden Yeniye':'Yeniden Eskiye'}</button>`:''}
-        ${mode=='trip'?`<button type="button" id="srv_doc" style="padding:6px 10px;font-size:.82rem">↓ Word (.docx)</button>`:''}
-        ${signed?`<a class="b" href="${esc(signed)}" target="_blank" style="padding:6px 10px;font-size:.82rem">📄 İmzalı Rapor</a>`:''}
-        <button type="button" id="srv_prt" style="padding:6px 10px;font-size:.82rem">🖨 Yazdır / PDF</button>
-        <button type="button" data-cl="srvg" style="padding:6px 10px;font-size:.82rem">Kapat</button>
-      </div>
+    <div class="dlg-hd">
+      <div style="min-width:0;flex:1"><h2 style="margin:0 0 3px;font-size:1.15rem">${esc(title)}</h2><small>${esc(sub)}</small></div>
+      <button type="button" class="dlg-x" data-cl="srvg" title="Kapat" aria-label="Kapat">✕</button>
+    </div>
+    <div class="bar dlg-tools" style="padding:0">
+      ${mode=='acik'?`<button type="button" id="srv_srt" style="padding:6px 10px;font-size:.82rem">⇅ ${sort=='asc'?'Eskiden Yeniye':'Yeniden Eskiye'}</button>`:''}
+      ${mode=='trip'?`<button type="button" id="srv_doc" style="padding:6px 10px;font-size:.82rem">↓ Word (.docx)</button>`:''}
+      ${signed?`<a class="b" href="${esc(signed)}" target="_blank" style="padding:6px 10px;font-size:.82rem">📄 İmzalı Rapor</a>`:''}
+      <button type="button" id="srv_prt" style="padding:6px 10px;font-size:.82rem">🖨 Yazdır / PDF</button>
     </div>
     ${list.length?list.map(([bid,x],i)=>{
       const st=x.durum=='giderildi'?['ok','Giderildi']:x.devretti?['g','Devretti']:['w','Açık'],fl=fList(x),sl=sList(x);
@@ -3951,7 +4053,7 @@ $('#yd').innerHTML=`<div class="ydcard">
 <div class="ydtop">
 <div class="ydhead">
 <div class="ydid">${y.foto?`<img class="ydimg" src="${y.foto}" alt="">`:`<div class="ydav">${esc(ini)}</div>`}
-<div style="min-width:0;display:grid;gap:6px"><div class="ydbtns"><button id="db">◀ Yerleşkeler</button><button id="de">Düzenle</button></div>
+<div style="min-width:0;display:grid;gap:6px">${(()=>{const sIds=Object.entries(Y).sort((a,b)=>tr(a[1].ad||a[1].kisa||a[0],b[1].ad||b[1].kisa||b[0])).map(([yid])=>yid),ci=sIds.indexOf(id),pId=ci>0?sIds[ci-1]:'',nId=(ci>=0&&ci<sIds.length-1)?sIds[ci+1]:'';return `<div class="ydbtns"><button id="db">◀ Yerleşkeler</button>${sIds.length>1?`<button type="button" data-ydnav="${esc(pId)}"${pId?'':' disabled'} title="${pId?esc(lab(pId)):'İlk yerleşke'}">◀ Önceki</button><button type="button" data-ydnav="${esc(nId)}"${nId?'':' disabled'} title="${nId?esc(lab(nId)):'Son yerleşke'}">Sonraki ▶</button>`:''}<button id="de">Düzenle</button></div>`})()}
 <div><h2 style="margin:0 0 2px">${esc(y.ad||y.kisa)}</h2>
 <small>${esc([y.daire,y.faal].filter(Boolean).join(' · ')||'Daire / faaliyet bilgisi girilmemiş')}${y.kisa&&y.kisa!=y.ad?' · Rapor adı: '+esc(y.kisa):''}</small></div>
 <div class="ydbtns">${y.tel?`<a class="b" href="tel:${esc(y.tel)}">Ara</a><a class="b" target="_blank" href="https://wa.me/${wa(y.tel)}">WhatsApp</a>`:''}${/^https?:/.test(y.konum||'')?`<a class="b" target="_blank" href="${esc(y.konum)}">Haritada aç</a>`:''}<button id="dz">＋ Ziyaret Kaydet</button></div>
@@ -3966,6 +4068,7 @@ ${!tbL.length?`<div class="tbwarn" data-k="tb" style="cursor:pointer"><span>⚠ 
 <small>Son ziyaret, onaylanan/eklenen ziyaret kayıtlarından ve saha tespiti girilen tarihlerden hesaplanır.</small></div>`;
 hydrateImgs($('#yd'))}
 $('#yd').onclick=e=>{const d=e.target.dataset||{};
+if(d.ydnav&&Y[d.ydnav]){const keepDk=dk;det(d.ydnav);dk=keepDk;return renderD()}
 if(d.ydsf){ydSahaF=d.ydsf;return renderD()}
 if(d.ydssrt){ydSahaSort=ydSahaSort=='asc'?'desc':'asc';return renderD()}
 if(d.ydctrl){return openSahaViewer({yer:cur,mode:'acik',sort:ydSahaSort})}
@@ -4019,7 +4122,7 @@ const ae=Object.values(EV).filter(x=>x.calisanlar.includes(p.ad)&&x.durum!='tama
 const dl=arr=>arr.filter(([,v])=>v).map(([k,v])=>`<div><small>${esc(k)}</small><span>${esc(v)}</span></div>`).join('');
 const nakilBanner=p.durum=='nakil'?`<div class="pkban"><b style="color:#6d28d9">⇄ Başka Daireye / İş Yerine Geçti (Nakil)</b><div style="margin-top:4px;font-size:.9rem">${p.nakilIsyeri?`<div><small>Yeni İş Yeri Ad:</small> <b>${esc(p.nakilIsyeri)}</b></div>`:''}${p.nakilBirim?`<div><small>Yeni Birim / Daire:</small> <b>${esc(p.nakilBirim)}</b></div>`:''}${p.nakilTarih?`<small>Tespit tarihi: ${fmtD(p.nakilTarih)}</small>`:''}</div></div>`:'';
 $('#pg').innerHTML=`<div class="pgwrap">
-<div class="pkhdr"><div class="pkav"${p.durum=='nakil'?' style="background:linear-gradient(135deg,#7c3aed,#6d28d9)"':''}>${esc(ini)}</div><div style="flex:1;min-width:180px"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><h2 style="margin:0">${esc(p.ad)}</h2>${stPill}${p.yeni&&p.durum!='cikis'&&p.durum!='nakil'?'<span class="pill w">Yeni giriş</span>':''}${eng?'<span class="pill w">Engelli</span>':''}</div><small>${esc(p.fiiliGorev||meslek||'Görev belirtilmemiş')}${p.fiiliGorev&&meslek&&p.fiiliGorev!=meslek?' · '+esc(meslek):''}</small></div><span class="bar" style="padding:0">${tel?`<a class="b" href="tel:${esc(tel)}">Ara</a><a class="b" target="_blank" href="https://wa.me/${wa(tel)}">WA</a>`:''}<button id="pgx">Kapat</button></span></div>
+<div class="dlg-hd"><div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1"><div class="pkav"${p.durum=='nakil'?' style="background:linear-gradient(135deg,#7c3aed,#6d28d9)"':''}>${esc(ini)}</div><div style="min-width:0"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><h2 style="margin:0">${esc(p.ad)}</h2>${stPill}${p.yeni&&p.durum!='cikis'&&p.durum!='nakil'?'<span class="pill w">Yeni giriş</span>':''}${eng?'<span class="pill w">Engelli</span>':''}</div><small>${esc(p.fiiliGorev||meslek||'Görev belirtilmemiş')}${p.fiiliGorev&&meslek&&p.fiiliGorev!=meslek?' · '+esc(meslek):''}</small>${tel?`<div class="bar" style="padding:5px 0 0;gap:6px"><a class="b" href="tel:${esc(tel)}" style="padding:4px 10px;font-size:.8rem">📞 Ara</a><a class="b" target="_blank" href="https://wa.me/${wa(tel)}" style="padding:4px 10px;font-size:.8rem">💬 WhatsApp</a></div>`:''}</div></div><button type="button" id="pgx" class="dlg-x" title="Kapat" aria-label="Kapat">✕</button></div>
 ${nakilBanner}
 <div class="pkstats">
 <div class="pkst"><small>TC Kimlik No</small><b>${esc(tcDisp)}</b></div>
@@ -4102,10 +4205,11 @@ function renderWxModal(){
     return `<div class="wxday${dBad?' wbad':''}"><div style="display:flex;justify-content:space-between;align-items:center"><b>${g}</b><small>${fd(d)}</small></div>${w?`<div style="font-size:1.15rem;font-weight:800">${w.ic} ${w.mx}°<small style="font-weight:600">/${w.mn}°</small></div><small style="${w.r>=TH()?'color:#dc2626;font-weight:700':''}">💧%${w.r}</small> <small style="${w.w>=TW()?'color:#dc2626;font-weight:700':''}">💨${w.w} km/s</small>`:'<small>Tahmin yok</small>'}${siteRows}</div>`;
   }).join('');
   $('#wxg').innerHTML=`<div class="wxwrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--ln);padding-bottom:10px">
-      <div><h2 style="margin:0;font-size:1.15rem">🌤️ Hava Durumu</h2><small>${WE&&at==null?'Hava durumu alınamadı. ':''}${at!=null?'Güncellendi: '+(at<2?'az önce':at<90?at+' dk önce':Math.round(at/60)+' sa önce'):'Open-Meteo'} · Uyarı eşiği: 💧≥%${TH()}, 💨≥${TW()} km/s</small></div>
-      <div class="bar" style="padding:0"><a class="b" href="https://www.meteoblue.com/tr/hava/hafta/mersin_t%C3%BCrkiye-cumhuriyeti_304531" target="_blank" style="padding:5px 10px;font-size:.8rem">Meteoblue ↗</a><button type="button" data-cl="wxg" style="padding:5px 10px;font-size:.82rem">Kapat</button></div>
+    <div class="dlg-hd">
+      <div style="min-width:0;flex:1"><h2 style="margin:0;font-size:1.15rem">🌤️ Hava Durumu</h2><small>${WE&&at==null?'Hava durumu alınamadı. ':''}${at!=null?'Güncellendi: '+(at<2?'az önce':at<90?at+' dk önce':Math.round(at/60)+' sa önce'):'Open-Meteo'} · Uyarı eşiği: 💧≥%${TH()}, 💨≥${TW()} km/s</small></div>
+      <button type="button" class="dlg-x" data-cl="wxg" title="Kapat" aria-label="Kapat">✕</button>
     </div>
+    <div class="bar dlg-tools" style="padding:0"><a class="b" href="https://www.meteoblue.com/tr/hava/hafta/mersin_t%C3%BCrkiye-cumhuriyeti_304531" target="_blank" style="padding:5px 10px;font-size:.8rem">Meteoblue ↗</a></div>
     <div><div class="bt">Bugün — Anlık &amp; Saatlik Sıcaklık</div><div class="bwx-top">${wxCol('Merkez (Mersin)',wMer)}${wxCol(destLbl,wDest)}</div><div class="box" style="margin:8px 0 0;padding:10px 12px">${wxSparkSvg((firstY&&wDest?.hrs?.length)?wDest.hrs:wMer?.hrs)}</div></div>
     <div><div class="bt">Seçili Hafta (${fd(wk)} – ${fd(addD(wk,4))})</div><div class="wx5">${wkDays}</div></div>
     <small>Hava verisi: Open-Meteo.com. Uyarı eşiklerini Ayarlar bölümünden değiştirebilirsiniz.</small>
@@ -4559,8 +4663,7 @@ function renderF(){
     const shd=(k,lbl,aln='')=>`<span class="shd${zSortKey==k?' on':''}" data-zsort="${k}"${aln?` style="justify-content:${aln}"`:''}>${lbl}${zSortKey==k?(zSortDir>0?' ▲':' ▼'):''}</span>`;
     const gezTxt=f=>{if(!f.ziyN&&!f.rapN)return '<small>0 ziyaret</small>';return `<b>${f.ziyN}</b> <small>ziyaret</small> · <b>${f.rapN}</b> <small>rapor</small>`};
     const sonTxt=f=>{if(!f.son)return '<small>Kayıt yok</small>';const ag=ago(f.son);return `${fmtD(f.son)} <small>(${ag==0?'bugün':ag+'g'})</small>`};
-    o=(rows.length?`<div class="prow srow phd">${shd('yer','Yerleşke')}${shd('daire','Daire')}${shd('gezi','Gezi Sayısı')}${shd('acik','Açık Tespit','center')}${shd('toplam','Toplam','center')}${shd('son','Son Ziyaret')}</div>`:'')
-      +(rows.map(f=>`<div class="prow srow" data-zy="${esc(f.i)}" style="cursor:pointer${f.orphan?';border-left:4px solid var(--wr)':''}">
+    const renderSiteRow=f=>`<div class="prow srow" data-zy="${esc(f.i)}" style="cursor:pointer${f.orphan?';border-left:4px solid var(--wr)':''}">
         <div style="min-width:0">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <b>${esc(f.ad)}</b>
@@ -4575,7 +4678,22 @@ function renderF(){
         <div class="sd" style="text-align:center">${f.ac?`<span class="pill w">${f.ac}</span>`:'<span class="pill g">0</span>'}</div>
         <div class="sd" style="text-align:center;font-weight:700">${f.tot}</div>
         <div class="sd">${sonTxt(f)}</div>
-      </div>`).join('')||'<div class="box"><small>Bu filtrede yerleşke bulunamadı.</small></div>');
+      </div>`;
+    if($('#zsgrp')?.checked&&rows.length){
+      const dMap=new Map();
+      rows.forEach(f=>{const k=f.daire||'Daire Başkanlığı Belirtilmemiş';if(!dMap.has(k))dMap.set(k,[]);dMap.get(k).push(f)});
+      const dKeys=[...dMap.keys()].sort((a,b)=>(a=='Daire Başkanlığı Belirtilmemiş')-(b=='Daire Başkanlığı Belirtilmemiş')||tr(a,b));
+      const anyClosed=dKeys.some(k=>zDaireClosedSet.has(k));
+      const anyOpen=dKeys.some(k=>!zDaireClosedSet.has(k));
+      o=`<div class="bar" style="justify-content:flex-end;padding:0 0 6px;gap:6px">${anyClosed?`<button type="button" data-zdairall="open" style="padding:4px 10px;font-size:.78rem">📂 Tüm Daireleri Aç</button>`:''}${anyOpen?`<button type="button" data-zdairall="close" style="padding:4px 10px;font-size:.78rem">📁 Tüm Daireleri Daralt</button>`:''}</div>`
+        +dKeys.map(dk0=>{
+          const gRows=dMap.get(dk0),isOpen=!zDaireClosedSet.has(dk0),acSum=gRows.reduce((s,r)=>s+r.ac,0),ziySum=gRows.reduce((s,r)=>s+r.ziyN,0);
+          return `<div class="akgrpcard ${acSum?'ak-p2':'ak-done'}${isOpen?' open':''}"><div class="akgrphdr" data-zdairtog="${esc(dk0)}"><span class="akchev">▸</span><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>🏛 ${esc(dk0)}</b>${acSum?` <span class="pill w" style="font-size:.73rem;padding:2px 8px">${acSum} açık tespit</span>`:' <span class="pill ok" style="font-size:.73rem;padding:2px 8px">Açık yok ✓</span>'}</div><small>${gRows.length} yerleşke · ${ziySum} ziyaret</small></div><span class="pill" style="flex:none">📂 ${gRows.length} yerleşke</span></div>${isOpen?`<div class="akgrp-body">${gRows.map(renderSiteRow).join('')}</div>`:''}</div>`;
+        }).join('');
+    }else{
+      o=(rows.length?`<div class="prow srow phd">${shd('yer','Yerleşke')}${shd('daire','Daire')}${shd('gezi','Gezi Sayısı')}${shd('acik','Açık Tespit','center')}${shd('toplam','Toplam','center')}${shd('son','Son Ziyaret')}</div>`:'')
+        +(rows.map(renderSiteRow).join('')||'<div class="box"><small>Bu filtrede yerleşke bulunamadı.</small></div>');
+    }
   }else{
     const yy=ZV.y,L=Object.entries(BU).filter(([,x])=>fy(x)==yy),G={};
     L.forEach(([id,x])=>(G[x.tarih]??=[]).push([id,x]));
@@ -4610,11 +4728,14 @@ function renderF(){
   $('#zlist').innerHTML=o;
   hydrateImgs($('#zlist'));
 }
-$('#zsq').oninput=renderF;$('#zsd').onchange=renderF;$('#zso').onchange=renderF;
-$('#zsx').onclick=()=>{$('#zsq').value='';$('#zsd').value='';$('#zso').checked=false;renderF()};
+const zDaireClosedSet=new Set();
+$('#zsq').oninput=renderF;$('#zsd').onchange=renderF;$('#zso').onchange=renderF;$('#zsgrp').onchange=renderF;
+$('#zsx').onclick=()=>{$('#zsq').value='';$('#zsd').value='';$('#zso').checked=false;$('#zsgrp').checked=false;renderF()};
 function fopen(id){zid=id;zph=[];const x=BU[id]||{};zft=fList(x).map(p=>({...p}));$('#zl').innerHTML='<option value="">Yerleşke seç</option>'+yopt();$('#zdt').value=x.tarih||ZV.t||iso(new Date());$('#zl').value=x.yer||(ZV.y&&ZV.y!='_'?ZV.y:'')||(PR[iso(new Date())]||[]).find(i=>Y[i])||'';$('#zt').value=x.tespit||'';$('#zo').value=x.oneri||'';$('#zy').value=(x.yasal||[]).join('\n');$('#zs').value=x.sorumlu??(Y[$('#zl').value]?.rapor||'');$('#zr').value=x.termin||'İvedilikle';$('#zpr').value=x.onceki||'';$('#zn').value='';$('#zd').value=x.durum||'acik';zet=[...(x.etiketler||[])];zetRender();$('#zx').style.display=id?'':'none';zpvRender();$('#zg').showModal()}
 $('#zadd').onclick=()=>fopen('');
-$('#zlist').onclick=e=>{const d=e.target.dataset;const srtEl=e.target.closest('[data-zsort]');if(srtEl){const k=srtEl.dataset.zsort;if(zSortKey==k)zSortDir=-zSortDir;else{zSortKey=k;zSortDir=(k=='yer'||k=='daire')?1:-1}return renderF()}
+$('#zlist').onclick=e=>{const d=e.target.dataset;
+if(d.zdairall){const allDs=[...new Set(Object.values(Y).map(y=>y.daire||'Daire Başkanlığı Belirtilmemiş'))];zDaireClosedSet.clear();if(d.zdairall=='close')allDs.forEach(k=>zDaireClosedSet.add(k));return renderF()}
+const dtog=e.target.closest('[data-zdairtog]');if(dtog){const k=dtog.dataset.zdairtog;zDaireClosedSet.has(k)?zDaireClosedSet.delete(k):zDaireClosedSet.add(k);return renderF()}const srtEl=e.target.closest('[data-zsort]');if(srtEl){const k=srtEl.dataset.zsort;if(zSortKey==k)zSortDir=-zSortDir;else{zSortKey=k;zSortDir=(k=='yer'||k=='daire')?1:-1}return renderF()}
 if(d.zmoveid!=null)return openZmvModal({oldYer:d.zmoveid});
 if(d.zmovetrip)return openZmvModal({oldYer:ZV.y,tarih:d.zmovetrip});
 if(d.zdedupe!=null)return dedupeSiteFindings(d.zdedupe);
