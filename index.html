@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v62</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v63</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -2658,7 +2658,9 @@ function matchPersonByNameAndSite(adRaw,yerId){
 function inferSiteSmart(rawText){
   const direct=inferSiteFromName(rawText);
   if(direct)return direct;
-  const cleanTokens=s=>trAscii(s).replace(/\b(ghbe|gecici|hayvan|bakimevi|mezbahasi|mezbaha|kesimhanesi|kesimhane|mudurlugu|sube|birimi|isletmesi|dairesi|baskanligi|sayilar|sayfa)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(w=>w.length>=3);
+  const cleanTokens=s=>trAscii(s)
+    .replace(/\b(ghbe|gecici|hayvan|bakimevi|barinak|barinagi|mezbahasi|mezbaha|kesimhanesi|kesimhane|mudurlugu|sube|birimi|isletmesi|dairesi|baskanligi|mersin|buyuksehir|kultur|sanat|bilim|ulastirma|tic|san|sgk|acil|durum|ekip|listesi|guncellenme|tarihi|sayilar|sayfa)\b/g,' ')
+    .replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(w=>w.length>=3);
   const qToks=cleanTokens(rawText);
   if(!qToks.length)return '';
   let best='',bestScore=0;
@@ -2668,54 +2670,58 @@ function inferSiteSmart(rawText){
       if(!cToks.length)continue;
       const hits=qToks.filter(t=>cToks.includes(t)).length;
       if(hits>0){
-        const sc=hits*10 - Math.abs(cToks.length-qToks.length);
+        const allQMatched=(hits==qToks.length);
+        const sc=hits*20 + (allQMatched?15:0) - Math.abs(cToks.length-qToks.length);
         if(sc>bestScore){bestScore=sc;best=id}
       }
     }
   }
-  return bestScore>=10?best:'';
+  return bestScore>=15?best:'';
 }
 function parseAcilSheetDirect(aoa,sheetName){
   let curEkip='',curBanner='',curDate='',adCol=1,rolCol=3,out=[];
   for(let r=0;r<aoa.length;r++){
     const row=aoa[r]||[];
     const cells=row.map(v=>v instanceof Date?dt(v):String(v??'').replace(/\s+/g,' ').trim());
-    const joined=cells.filter(Boolean).join(' ');
+    const nonEmptyCells=cells.filter(Boolean);
+    const joined=nonEmptyCells.join(' ');
     if(!joined)continue;
-    if(/AC[İI]L\s+DURUM\s+EK[İI]P\s+L[İI]STES[İI]/i.test(joined)){
+    const asciiJoined=trAscii(joined).replace(/\s+/g,' ').trim();
+
+    if(asciiJoined.includes('acil durum ekip listesi')){
       curBanner=joined;
       const d0=findDate(joined);if(d0)curDate=d0;
       continue;
     }
-    const ekMatch=joined.match(/(?:^|\b)(?:[1-4]\s*\.\s*)?(S[ÖO]ND[ÜU]RME\s+EK[İI]B[İI]|KURTARMA\s+EK[İI]B[İI]|KORUMA\s+EK[İI]B[İI]|[İI]LK\s*YARDIM\s+EK[İI]B[İI])\b/i);
-    if(ekMatch&&cells.filter(Boolean).length<=2){
-      const rawEk=trAscii(ekMatch[1]);
+    const ekMatch=asciiJoined.match(/(?:^|\b)(?:[1-4]\s*[\.\-\)]?\s*)?(sondurme|kurtarma|koruma|ilk\s*yardim)\s+ekibi\b/);
+    if(ekMatch&&nonEmptyCells.length<=3){
+      const rawEk=ekMatch[1];
       curEkip=rawEk.includes('sondurme')?'Söndürme Ekibi':rawEk.includes('kurtarma')?'Kurtarma Ekibi':rawEk.includes('koruma')?'Koruma Ekibi':'İlk Yardım Ekibi';
       continue;
     }
-    const adiIdx=cells.findIndex(c=>/ADI\s+SOYADI|AD\s+SOYAD/i.test(c));
+    const adiIdx=cells.findIndex(c=>/adi\s*soyadi|ad\s*soyad/.test(trAscii(c)));
     if(adiIdx>=0){
       adCol=adiIdx;
-      const rIdx=cells.findIndex(c=>/EK[İI]PTEK[İI]\s+G[ÖO]REV|G[ÖO]REV[İI]?|ROL/i.test(c));
+      const rIdx=cells.findIndex(c=>/ekipteki\s*gorev|gorevi|rol/.test(trAscii(c)));
       if(rIdx>=0)rolCol=rIdx;
       continue;
     }
     if(curEkip){
       const nameVal=(cells[adCol]||'').trim();
       const rolVal=(cells[rolCol]||'').trim();
-      if(!nameVal||/^(SIRA\s*NO|ADI\s*SOYADI|SORUMLULUK|EK[İI]PTEK[İI]|İMZA|TOPLAM)/i.test(nameVal))continue;
+      const nameAscii=trAscii(nameVal);
+      if(!nameVal||/^(sira\s*no|adi\s*soyadi|ad\s*soyad|sorumluluk|ekipteki|imza|toplam)/.test(nameAscii))continue;
       if(/^\d+$/.test(nameVal))continue;
       out.push({
         adSoyad:nameVal,
         ekip:curEkip,
-        ekipRol:/ba[şs]/i.test(rolVal)?'EKİP BAŞI':'EKİP PERSONELİ',
+        ekipRol:/bas/.test(trAscii(rolVal))?'EKİP BAŞI':'EKİP PERSONELİ',
         tarih:curDate,
         banner:curBanner
       });
     }
   }
-  const hasStructure=out.length>0||!!curBanner||!!curEkip;
-  return {hasStructure,members:out,banner:curBanner,tarih:curDate};
+  return {members:out,banner:curBanner,tarih:curDate};
 }
 async function extractDocxTextForAi(f){
   await yZip();
@@ -2754,15 +2760,16 @@ async function acImpProcessFiles(fileList){
             continue;
           }
           const parsed=parseAcilSheetDirect(aoa,sn);
-          const isSummaryTab=/^say[ıi]lar\b/i.test(sn.trim())&&!parsed.hasStructure;
+          const isSummaryTab=/^say[ıi]lar\b/i.test(sn.trim())&&!parsed.members.length;
           if(isSummaryTab){
             acImpSheetInfo.push({fileIdx,sheetName:sn,yer:'',count:0,skipped:true,reason:'Özet / Sayılar sekmesi'});
             continue;
           }
-          const siteFromSheet=inferSiteSmart(sn+' '+parsed.banner)||guessedFileYer;
+          const bannerTail=(parsed.banner||'').replace(/.*AC[İI]L\s+DURUM\s+EK[İI]P\s+L[İI]STES[İI]\s*[-–—:]?\s*/i,'');
+          const siteFromSheet=inferSiteSmart(sn)||inferSiteSmart(bannerTail)||guessedFileYer;
           if(siteFromSheet)acImpFiles[fileIdx].sheetBySite[siteFromSheet]=sn;
 
-          if(parsed.hasStructure){
+          if(parsed.members.length>0){
             // Standart taslak yapısındaki sayfa doğrudan hatasız okundu!
             parsed.members.forEach(m=>{
               const emp=matchPersonByNameAndSite(m.adSoyad,siteFromSheet);
@@ -2775,7 +2782,7 @@ async function acImpProcessFiles(fileList){
             });
             acImpSheetInfo.push({fileIdx,sheetName:sn,yer:siteFromSheet,count:parsed.members.length,skipped:false,reason:''});
           }else{
-            // Farklı düzendeki sayfa için AI ile oku
+            // Farklı düzendeki veya tablosuz sayfa için AI ile oku
             up(`Sayfa "${esc(sn)}" (${si+1}/${totSh}) AI ile okunuyor…`,Math.round((si+0.5)/totSh*100));
             const sheetTxt=nonEmpty.map(r=>r.map(v=>v instanceof Date?dt(v):String(v??'').trim()).join(' | ')).join('\n');
             const parts=[
