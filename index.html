@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v61</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v62</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -765,22 +765,26 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <div id="aclchips" class="egtabs"></div>
 <div class="box" style="margin-bottom:8px"><div class="bar"><input type="search" id="aclq" placeholder="Yerleşke, çalışan veya ekip ara…" style="flex:1;min-width:170px"><select id="aclek"><option value="">Tüm ekipler</option><option>Söndürme Ekibi</option><option>Kurtarma Ekibi</option><option>Koruma Ekibi</option><option>İlk Yardım Ekibi</option></select><select id="aclyer" style="max-width:210px"><option value="">Tüm yerleşkeler</option></select></div></div>
 <div id="aclb" style="max-height:58vh;overflow:auto"></div></dialog>
-<dialog id="acimpg"><div class="ph" style="margin:0 0 8px"><div><h2>📥 Mevcut Acil Durum Listelerini Yükle (AI)</h2><small>Mevcut Excel, Word (.docx), PDF veya fotoğraf listelerini seçin; AI yerleşkelere göre ayırsın, düzenleyip kaydedince otomatik atasın ve Drive <b>006-ACİL DURUM PLANI / ACİL DURUM EKİPLERİ VE EĞİTİMİ / Yerleşke</b> klasörüne atsın.</small></div><button type="button" data-cl="acimpg">Kapat</button></div>
+<dialog id="acimpg"><div class="ph" style="margin:0 0 8px"><div><h2>📥 Mevcut Acil Durum Listelerini Yükle</h2><small>Tek Excel dosyasında her yerleşke ayrı sekmede olsa bile tüm sayfalar ayrı ayrı taranır; düzenleyip kaydettiğinizde her yerleşke kendi Drive klasörüne (<b>006-ACİL DURUM PLANI / ACİL DURUM EKİPLERİ VE EĞİTİMİ / Yerleşke</b>) ayrı dosya olarak kaydedilir.</small></div><button type="button" data-cl="acimpg">Kapat</button></div>
 <input type="file" id="acimp_f" multiple accept=".xlsx,.xls,.docx,.pdf,.jpg,.jpeg,.png" hidden>
 <div class="bsr-drop" id="acimp_drop">
   <b>Mevcut ekip listesi dosyalarını buraya sürükleyin veya seçin</b><br>
-  <small>Birden fazla yerleşkenin dosyasını aynı anda seçebilirsiniz (.xlsx, .docx, .pdf, .jpg, .png)</small>
-  <div class="bar" style="justify-content:center;margin-top:8px"><button type="button" class="p" id="acimp_pick">📄 Dosya(ları) Seç ve AI ile Oku</button></div>
+  <small>Çok sayfalı tek Excel dosyasını veya birden fazla dosyayı (.xlsx, .docx, .pdf, .jpg, .png) seçebilirsiniz</small>
+  <div class="bar" style="justify-content:center;margin-top:8px"><button type="button" class="p" id="acimp_pick">📄 Dosya(ları) Seç ve Oku</button></div>
 </div>
+<div id="acimp_sheets" style="margin-top:8px"></div>
 <div class="bar" style="justify-content:space-between;margin-top:8px" id="acimp_bar" hidden>
-  <small id="acimp_sum"></small>
+  <span class="bar" style="padding:0">
+    <small id="acimp_sum"></small>
+    <select id="acimp_yfilt" style="padding:5px 8px;font-size:.8rem;max-width:210px"><option value="">Tüm okunan yerleşkeler</option></select>
+  </span>
   <span class="bar" style="padding:0">
     <button type="button" id="acimp_addrow" style="padding:5px 10px;font-size:.8rem">＋ Satır Ekle</button>
     <button type="button" id="acimp_clr" style="padding:5px 10px;font-size:.8rem">Temizle</button>
     <button type="button" class="p" id="acimp_sv">✓ Düzenlemeyi Kaydet, Ata ve Drive'a Yükle</button>
   </span>
 </div>
-<div id="acimp_list" style="max-height:52vh;overflow:auto;display:grid;gap:6px;margin-top:8px"></div>
+<div id="acimp_list" style="max-height:50vh;overflow:auto;display:grid;gap:6px;margin-top:8px"></div>
 </dialog>
 <dialog id="iyimpg"><div class="ph" style="margin:0 0 8px"><div><h2>🩺 Mevcut İlkyardımcıları Yükle</h2><small>Belge alınma tarihi ve geçerlilik bitiş tarihi içeren ilkyardımcı listesini yükleyin; otomatik kişi kartlarına işlenir.</small></div><button type="button" data-cl="iyimpg">Kapat</button></div>
 <input type="file" id="iyimp_f" accept=".xlsx,.xls,.csv" hidden>
@@ -2636,8 +2640,8 @@ $('#aclex').onclick=()=>{
   const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(rows),'Acil_Durum_Ekipleri');XLSX.writeFile(w,'Acil_Durum_Ekipleri_'+iso(new Date())+'.xlsx');
 };
 
-// === Mevcut Acil Durum Listelerini AI ile Yükle (#acimpg) ===
-let acImpFiles=[],acImpRows=[],acImpBusy=0;
+// === Mevcut Acil Durum Listelerini Yükle (Çok Sayfalı Excel + AI + Yerleşke Bazlı Drive) (#acimpg) ===
+let acImpFiles=[],acImpRows=[],acImpSheetInfo=[],acImpBusy=0;
 function matchPersonByNameAndSite(adRaw,yerId){
   const q=norm(adRaw).replace(/\s+/g,' ');if(!q)return null;
   const sitePool=yerId?act().filter(p=>ys(p).includes(yerId)):act();
@@ -2645,50 +2649,164 @@ function matchPersonByNameAndSite(adRaw,yerId){
   if(hit)return hit;
   hit=act().find(p=>norm(p.ad).replace(/\s+/g,' ')==q);
   if(hit)return hit;
-  // Partial / token match
   const toks=q.split(' ').filter(w=>w.length>=2);
   if(toks.length>=2){
     hit=sitePool.find(p=>{const pn=norm(p.ad);return toks.every(t=>pn.includes(t))})||act().find(p=>{const pn=norm(p.ad);return toks.every(t=>pn.includes(t))});
   }
   return hit||null;
 }
-async function extractFileTextForAi(f){
-  const nm=(f.name||'').toLowerCase();
-  if(nm.endsWith('.xlsx')||nm.endsWith('.xls')){
-    if(typeof XLSX=='undefined')throw new Error('Excel kütüphanesi yüklenemedi');
-    const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});
-    return wb.SheetNames.map(sn=>{
-      const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
-      const lines=aoa.filter(r=>r.some(v=>String(v??'').trim()!=='')).map(r=>r.map(v=>v instanceof Date?dt(v):String(v??'').trim()).join(' | '));
-      return `Sayfa [${sn}]:\n`+lines.join('\n');
-    }).join('\n\n');
-  }
-  if(nm.endsWith('.docx')){
-    await yZip();
-    const zip=await window.JSZip.loadAsync(await f.arrayBuffer());
-    let txt='';
-    for(const k of ['word/document.xml',...Object.keys(zip.files).filter(n=>/^word\/header\d*\.xml$/i.test(n))]){
-      const zf=zip.file(k);if(!zf)continue;
-      const xml=await zf.async('string');
-      txt+=xml.replace(/<\/w:tr>/g,'\n').replace(/<\/w:tc>/g,' | ').replace(/<[^>]+>/g,' ').replace(/[ \t]+/g,' ').trim()+'\n';
+function inferSiteSmart(rawText){
+  const direct=inferSiteFromName(rawText);
+  if(direct)return direct;
+  const cleanTokens=s=>trAscii(s).replace(/\b(ghbe|gecici|hayvan|bakimevi|mezbahasi|mezbaha|kesimhanesi|kesimhane|mudurlugu|sube|birimi|isletmesi|dairesi|baskanligi|sayilar|sayfa)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(w=>w.length>=3);
+  const qToks=cleanTokens(rawText);
+  if(!qToks.length)return '';
+  let best='',bestScore=0;
+  for(const [id,y] of Object.entries(Y)){
+    for(const cand of [y.ad,y.kisa]){
+      const cToks=cleanTokens(cand||'');
+      if(!cToks.length)continue;
+      const hits=qToks.filter(t=>cToks.includes(t)).length;
+      if(hits>0){
+        const sc=hits*10 - Math.abs(cToks.length-qToks.length);
+        if(sc>bestScore){bestScore=sc;best=id}
+      }
     }
-    return txt;
   }
-  return '';
+  return bestScore>=10?best:'';
+}
+function parseAcilSheetDirect(aoa,sheetName){
+  let curEkip='',curBanner='',curDate='',adCol=1,rolCol=3,out=[];
+  for(let r=0;r<aoa.length;r++){
+    const row=aoa[r]||[];
+    const cells=row.map(v=>v instanceof Date?dt(v):String(v??'').replace(/\s+/g,' ').trim());
+    const joined=cells.filter(Boolean).join(' ');
+    if(!joined)continue;
+    if(/AC[İI]L\s+DURUM\s+EK[İI]P\s+L[İI]STES[İI]/i.test(joined)){
+      curBanner=joined;
+      const d0=findDate(joined);if(d0)curDate=d0;
+      continue;
+    }
+    const ekMatch=joined.match(/(?:^|\b)(?:[1-4]\s*\.\s*)?(S[ÖO]ND[ÜU]RME\s+EK[İI]B[İI]|KURTARMA\s+EK[İI]B[İI]|KORUMA\s+EK[İI]B[İI]|[İI]LK\s*YARDIM\s+EK[İI]B[İI])\b/i);
+    if(ekMatch&&cells.filter(Boolean).length<=2){
+      const rawEk=trAscii(ekMatch[1]);
+      curEkip=rawEk.includes('sondurme')?'Söndürme Ekibi':rawEk.includes('kurtarma')?'Kurtarma Ekibi':rawEk.includes('koruma')?'Koruma Ekibi':'İlk Yardım Ekibi';
+      continue;
+    }
+    const adiIdx=cells.findIndex(c=>/ADI\s+SOYADI|AD\s+SOYAD/i.test(c));
+    if(adiIdx>=0){
+      adCol=adiIdx;
+      const rIdx=cells.findIndex(c=>/EK[İI]PTEK[İI]\s+G[ÖO]REV|G[ÖO]REV[İI]?|ROL/i.test(c));
+      if(rIdx>=0)rolCol=rIdx;
+      continue;
+    }
+    if(curEkip){
+      const nameVal=(cells[adCol]||'').trim();
+      const rolVal=(cells[rolCol]||'').trim();
+      if(!nameVal||/^(SIRA\s*NO|ADI\s*SOYADI|SORUMLULUK|EK[İI]PTEK[İI]|İMZA|TOPLAM)/i.test(nameVal))continue;
+      if(/^\d+$/.test(nameVal))continue;
+      out.push({
+        adSoyad:nameVal,
+        ekip:curEkip,
+        ekipRol:/ba[şs]/i.test(rolVal)?'EKİP BAŞI':'EKİP PERSONELİ',
+        tarih:curDate,
+        banner:curBanner
+      });
+    }
+  }
+  const hasStructure=out.length>0||!!curBanner||!!curEkip;
+  return {hasStructure,members:out,banner:curBanner,tarih:curDate};
+}
+async function extractDocxTextForAi(f){
+  await yZip();
+  const zip=await window.JSZip.loadAsync(await f.arrayBuffer());
+  let txt='';
+  for(const k of ['word/document.xml',...Object.keys(zip.files).filter(n=>/^word\/header\d*\.xml$/i.test(n))]){
+    const zf=zip.file(k);if(!zf)continue;
+    const xml=await zf.async('string');
+    txt+=xml.replace(/<\/w:tr>/g,'\n').replace(/<\/w:tc>/g,' | ').replace(/<[^>]+>/g,' ').replace(/[ \t]+/g,' ').trim()+'\n';
+  }
+  return txt;
 }
 async function acImpProcessFiles(fileList){
   const valid=[...fileList].filter(f=>f.name&&!f.name.startsWith('~$')&&/\.(xlsx|xls|docx|pdf|jpe?g|png)$/i.test(f.name));
   if(!valid.length)return alert('Desteklenen dosya (.xlsx, .docx, .pdf, .jpg, .png) seçin.');
   const siteCatalog=Object.entries(Y).map(([id,y])=>({id,ad:y.ad||y.kisa||id,kisa:y.kisa||''}));
-  up(`${valid.length} dosya AI ile analiz ediliyor…`,25);
+  up(`${valid.length} dosya taranıyor…`,15);
   try{
     for(let fi=0;fi<valid.length;fi++){
-      const f=valid[fi];
-      const fileIdx=acImpFiles.push(f)-1;
-      const guessedYer=inferSiteFromName(f.name)||'';
-      const txt=await extractFileTextForAi(f);
+      const f=valid[fi],nm=(f.name||'').toLowerCase();
+      const fileIdx=acImpFiles.push({file:f,isWorkbook:nm.endsWith('.xlsx')||nm.endsWith('.xls'),wb:null,sheetBySite:{}})-1;
+      const guessedFileYer=inferSiteSmart(f.name)||'';
+
+      // 1. Çok sayfalı Excel çalışma kitabı: her sekmeyi ayrı ayrı tara
+      if(nm.endsWith('.xlsx')||nm.endsWith('.xls')){
+        if(typeof XLSX=='undefined')throw new Error('Excel kütüphanesi yüklenemedi');
+        const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});
+        acImpFiles[fileIdx].wb=wb;
+        const totSh=wb.SheetNames.length;
+        for(let si=0;si<totSh;si++){
+          const sn=wb.SheetNames[si];
+          const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
+          const nonEmpty=aoa.filter(r=>r.some(v=>String(v??'').trim()!==''));
+          if(!nonEmpty.length){
+            acImpSheetInfo.push({fileIdx,sheetName:sn,yer:'',count:0,skipped:true,reason:'Boş sayfa'});
+            continue;
+          }
+          const parsed=parseAcilSheetDirect(aoa,sn);
+          const isSummaryTab=/^say[ıi]lar\b/i.test(sn.trim())&&!parsed.hasStructure;
+          if(isSummaryTab){
+            acImpSheetInfo.push({fileIdx,sheetName:sn,yer:'',count:0,skipped:true,reason:'Özet / Sayılar sekmesi'});
+            continue;
+          }
+          const siteFromSheet=inferSiteSmart(sn+' '+parsed.banner)||guessedFileYer;
+          if(siteFromSheet)acImpFiles[fileIdx].sheetBySite[siteFromSheet]=sn;
+
+          if(parsed.hasStructure){
+            // Standart taslak yapısındaki sayfa doğrudan hatasız okundu!
+            parsed.members.forEach(m=>{
+              const emp=matchPersonByNameAndSite(m.adSoyad,siteFromSheet);
+              const finalYer=siteFromSheet||(emp&&ys(emp)[0])||'';
+              acImpRows.push({
+                fileIdx,sheetName:sn,yer:finalYer,ad:emp?emp.ad:m.adSoyad,tc:emp?emp.tc:'',
+                ekip:m.ekip,ekipRol:m.ekipRol,tarih:m.tarih||findDate(f.name)||iso(new Date()),
+                ilkyardimBelge:m.ekip=='İlk Yardım Ekibi'?(emp?hasFirstAidCert(emp.tc):false):false
+              });
+            });
+            acImpSheetInfo.push({fileIdx,sheetName:sn,yer:siteFromSheet,count:parsed.members.length,skipped:false,reason:''});
+          }else{
+            // Farklı düzendeki sayfa için AI ile oku
+            up(`Sayfa "${esc(sn)}" (${si+1}/${totSh}) AI ile okunuyor…`,Math.round((si+0.5)/totSh*100));
+            const sheetTxt=nonEmpty.map(r=>r.map(v=>v instanceof Date?dt(v):String(v??'').trim()).join(' | ')).join('\n');
+            const parts=[
+              {text:`Dosya: "${f.name}", Sayfa: "${sn}"\nSistemdeki Yerleşkeler: ${JSON.stringify(siteCatalog)}\nEkipler SADECE: ["Söndürme Ekibi","Kurtarma Ekibi","Koruma Ekibi","İlk Yardım Ekibi"].\nGörev SADECE: "EKİP BAŞI" veya "EKİP PERSONELİ".\nEğer bu sayfa sadece özet sayı tablosuysa ve isim listesi yoksa {"uyeler":[]} döndür.\nSADECE JSON döndür: {"uyeler":[{"yerId":"","adSoyad":"","ekip":"Söndürme Ekibi","ekipRol":"EKİP BAŞI","tarih":"","ilkyardimBelge":false}]}`},
+              {text:'Sayfa içeriği:\n'+sheetTxt.slice(0,22000)}
+            ];
+            const res=await aiCall('Sen Türkiye İSG mevzuatına hakim veri ayrıştırma uzmanısın. Verilen Excel sayfasındaki acil durum ekip üyelerini eksiksiz JSON formatına çevir.',parts);
+            const members=Array.isArray(res.uyeler)?res.uyeler:[];
+            members.forEach(m=>{
+              const yId=(m.yerId&&Y[m.yerId])?m.yerId:(inferSiteSmart(m.yerId||'')||siteFromSheet);
+              const ek=AC_EKIPLER.find(k=>trAscii(k)==trAscii(m.ekip||''))||'Söndürme Ekibi';
+              const emp=matchPersonByNameAndSite(m.adSoyad||'',yId);
+              const finalYer=yId||(emp&&ys(emp)[0])||'';
+              acImpRows.push({
+                fileIdx,sheetName:sn,yer:finalYer,ad:emp?emp.ad:String(m.adSoyad||'').trim(),tc:emp?emp.tc:'',
+                ekip:ek,ekipRol:/baş/i.test(m.ekipRol||'')?'EKİP BAŞI':'EKİP PERSONELİ',
+                tarih:findDate(m.tarih)||findDate(f.name)||iso(new Date()),
+                ilkyardimBelge:ek=='İlk Yardım Ekibi'?(!!m.ilkyardimBelge||(emp?hasFirstAidCert(emp.tc):false)):false
+              });
+            });
+            acImpSheetInfo.push({fileIdx,sheetName:sn,yer:siteFromSheet,count:members.length,skipped:members.length==0,reason:members.length==0?'İsim listesi bulunamadı':''});
+          }
+        }
+        continue;
+      }
+
+      // 2. Word / PDF / Görsel dosyaları AI ile oku
+      up(`"${esc(f.name)}" AI ile analiz ediliyor…`,35);
       const parts=[{text:`Dosya adı: "${f.name}"\nSistemdeki Yerleşkeler: ${JSON.stringify(siteCatalog)}\nEkipler SADECE şu 4 isimden biri olmalı: ["Söndürme Ekibi","Kurtarma Ekibi","Koruma Ekibi","İlk Yardım Ekibi"].\nGörev SADECE "EKİP BAŞI" veya "EKİP PERSONELİ" olmalı.\nBelgedeki tüm acil durum ekip üyelerini çıkar. Eğer dosya içeriğinde birden fazla yerleşke varsa her üye için ilgili yerId değerini yaz; yerleşke bulunamazsa yerId boş bırak. İlk Yardım Ekibinde belgesi/sertifikası belirtilmişse ilkyardimBelge: true yap.\nSADECE JSON döndür: {"uyeler":[{"yerId":"","adSoyad":"","ekip":"Söndürme Ekibi","ekipRol":"EKİP BAŞI","tarih":"","ilkyardimBelge":false}]}`}];
-      if(txt){
+      if(nm.endsWith('.docx')){
+        const txt=await extractDocxTextForAi(f);
         parts.push({text:'Dosya içeriği:\n'+txt.slice(0,28000)});
       }else{
         const b=f.type.startsWith('image/')?await kucult(f):f;
@@ -2698,15 +2816,15 @@ async function acImpProcessFiles(fileList){
       const res=await aiCall('Sen Türkiye İSG mevzuatına hakim veri ayrıştırma uzmanısın. Verilen Acil Durum Ekip Listesi dosyasındaki tüm kişileri eksiksiz ve doğru şekilde JSON formatına çevir.',parts);
       const members=Array.isArray(res.uyeler)?res.uyeler:[];
       if(!members.length){
-        acImpRows.push({fileIdx,yer:guessedYer,ad:'',tc:'',ekip:'Söndürme Ekibi',ekipRol:'EKİP BAŞI',tarih:findDate(f.name)||iso(new Date()),ilkyardimBelge:false});
+        acImpRows.push({fileIdx,sheetName:'',yer:guessedFileYer,ad:'',tc:'',ekip:'Söndürme Ekibi',ekipRol:'EKİP BAŞI',tarih:findDate(f.name)||iso(new Date()),ilkyardimBelge:false});
       }else{
         members.forEach(m=>{
-          const yId=(m.yerId&&Y[m.yerId])?m.yerId:(inferSiteFromName(m.yerId||'')||guessedYer);
+          const yId=(m.yerId&&Y[m.yerId])?m.yerId:(inferSiteSmart(m.yerId||'')||guessedFileYer);
           const ek=AC_EKIPLER.find(k=>trAscii(k)==trAscii(m.ekip||''))||'Söndürme Ekibi';
           const emp=matchPersonByNameAndSite(m.adSoyad||'',yId);
           const finalYer=yId||(emp&&ys(emp)[0])||'';
           acImpRows.push({
-            fileIdx,yer:finalYer,ad:emp?emp.ad:String(m.adSoyad||'').trim(),tc:emp?emp.tc:'',
+            fileIdx,sheetName:'',yer:finalYer,ad:emp?emp.ad:String(m.adSoyad||'').trim(),tc:emp?emp.tc:'',
             ekip:ek,ekipRol:/baş/i.test(m.ekipRol||'')?'EKİP BAŞI':'EKİP PERSONELİ',
             tarih:findDate(m.tarih)||findDate(f.name)||iso(new Date()),
             ilkyardimBelge:ek=='İlk Yardım Ekibi'?(!!m.ilkyardimBelge||(emp?hasFirstAidCert(emp.tc):false)):false
@@ -2717,18 +2835,39 @@ async function acImpProcessFiles(fileList){
     $('#up').hidden=true;
     acImpRender();
   }catch(err){
-    up('✗ AI okuma hatası: '+esc(err.message),null,'er');
+    up('✗ Okuma hatası: '+esc(err.message),null,'er');
   }
 }
 function acImpRender(){
+  // Excel sekmeleri özet şeridi (#acimp_sheets)
+  const shEl=$('#acimp_sheets');
+  if(shEl){
+    shEl.innerHTML=acImpSheetInfo.length?`<div class="box" style="margin:0;padding:8px 11px"><div class="bt" style="margin-bottom:5px">Taranan Excel Sayfaları (${acImpSheetInfo.length})</div><div class="bar" style="padding:0;gap:5px">${acImpSheetInfo.map(s=>s.skipped?`<span class="pill g" style="font-size:.74rem;padding:2px 8px" title="${esc(s.reason)}">⏭ ${esc(s.sheetName)} (${esc(s.reason)})</span>`:`<span class="pill ${s.yer?'ok':'w'}" style="font-size:.74rem;padding:2px 8px">📄 ${esc(s.sheetName)} → ${s.yer?esc(lab(s.yer)):'Yerleşke seç'} (${s.count} kişi)</span>`).join('')}</div></div>`:'';
+  }
   $('#acimp_bar').hidden=!acImpRows.length;
   const matchedN=acImpRows.filter(r=>r.tc).length;
-  $('#acimp_sum').innerHTML=`<b>${acImpRows.length}</b> üye okundu (<b>${matchedN}</b> çalışan eşleşti · <b>${acImpFiles.length}</b> dosya Drive'a atılacak)`;
+  const siteCnt=new Set(acImpRows.map(r=>r.yer).filter(Boolean)).size;
+  $('#acimp_sum').innerHTML=`<b>${acImpRows.length}</b> üye okundu (<b>${siteCnt}</b> yerleşke · <b>${matchedN}</b> çalışan eşleşti)`;
+
+  const yf=$('#acimp_yfilt');
+  const curYf=yf?yf.value:'';
+  if(yf){
+    const uSites=[...new Set(acImpRows.map(r=>r.yer).filter(Boolean))].sort((a,b)=>tr(lab(a),lab(b)));
+    const hasUnk=acImpRows.some(r=>!r.yer);
+    yf.innerHTML='<option value="">Tüm okunan yerleşkeler ('+acImpRows.length+')</option>'+(hasUnk?'<option value="__unk">⚠ Yerleşkesi seçilmemişler</option>':'')+uSites.map(y=>`<option value="${esc(y)}">${esc(lab(y))} (${acImpRows.filter(r=>r.yer==y).length})</option>`).join('');
+    yf.value=curYf;
+  }
+
   const yOpts='<option value="">Yerleşke seçin…</option>'+yopt();
-  $('#acimp_list').innerHTML=acImpRows.map((r,i)=>{
-    const fNm=acImpFiles[r.fileIdx]?.name||'';
+  const visRows=acImpRows.map((r,i)=>({r,i})).filter(({r})=>{
+    if(curYf=='__unk')return !r.yer;
+    if(curYf&&r.yer!=curYf)return false;
+    return true;
+  });
+  $('#acimp_list').innerHTML=visRows.map(({r,i})=>{
+    const fObj=acImpFiles[r.fileIdx],srcTag=r.sheetName?`📑 ${r.sheetName}`:(fObj?.file?.name?`📄 ${fObj.file.name}`:'');
     return `<div class="bsr-row" style="padding:8px 10px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><small>${r.tc?`<span class="pill ok" style="font-size:.7rem;padding:1px 7px">✓ Sistemde eşleşti</span>`:`<span class="pill w" style="font-size:.7rem;padding:1px 7px">İsim kontrol et</span>`} ${fNm?'· 📄 '+esc(fNm):''}</small><button type="button" data-acimprm="${i}" style="padding:2px 7px;font-size:.74rem">×</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><small>${r.tc?`<span class="pill ok" style="font-size:.7rem;padding:1px 7px">✓ Eşleşti</span>`:`<span class="pill w" style="font-size:.7rem;padding:1px 7px">İsim kontrol et</span>`} ${srcTag?'· '+esc(srcTag):''}</small><button type="button" data-acimprm="${i}" style="padding:2px 7px;font-size:.74rem">×</button></div>
       <div class="acimp-grid">
         <select data-acimpy="${i}">${yOpts.replace(`value="${esc(r.yer)}"`,`value="${esc(r.yer)}" selected`)}</select>
         <input type="text" list="cl" data-acimpa="${i}" value="${esc(r.ad)}" placeholder="Ad Soyad">
@@ -2739,14 +2878,15 @@ function acImpRender(){
     </div>`;
   }).join('');
 }
-$('#acl_ai').onclick=()=>{acImpFiles=[];acImpRows=[];acImpRender();$('#acimpg').showModal()};
+$('#acl_ai').onclick=()=>{acImpFiles=[];acImpRows=[];acImpSheetInfo=[];acImpRender();$('#acimpg').showModal()};
 $('#acimp_pick').onclick=()=>$('#acimp_f').click();
 $('#acimp_f').onchange=e=>{acImpProcessFiles(e.target.files);e.target.value=''};
+$('#acimp_yfilt').onchange=acImpRender;
 $('#acimp_drop').ondragover=e=>{e.preventDefault();$('#acimp_drop').classList.add('drop-over')};
 $('#acimp_drop').ondragleave=()=>$('#acimp_drop').classList.remove('drop-over');
 $('#acimp_drop').ondrop=e=>{e.preventDefault();$('#acimp_drop').classList.remove('drop-over');if(e.dataTransfer?.files?.length)acImpProcessFiles(e.dataTransfer.files)};
-$('#acimp_addrow').onclick=()=>{acImpRows.push({fileIdx:0,yer:'',ad:'',tc:'',ekip:'Söndürme Ekibi',ekipRol:'EKİP PERSONELİ',tarih:iso(new Date()),ilkyardimBelge:false});acImpRender()};
-$('#acimp_clr').onclick=()=>{acImpFiles=[];acImpRows=[];acImpRender()};
+$('#acimp_addrow').onclick=()=>{acImpRows.push({fileIdx:0,sheetName:'',yer:$('#acimp_yfilt').value&&$('#acimp_yfilt').value!='__unk'?$('#acimp_yfilt').value:'',ad:'',tc:'',ekip:'Söndürme Ekibi',ekipRol:'EKİP PERSONELİ',tarih:iso(new Date()),ilkyardimBelge:false});acImpRender()};
+$('#acimp_clr').onclick=()=>{acImpFiles=[];acImpRows=[];acImpSheetInfo=[];acImpRender()};
 $('#acimp_list').onclick=e=>{const i=e.target.dataset?.acimprm;if(i!=null){acImpRows.splice(+i,1);acImpRender()}};
 $('#acimp_list').onchange=e=>{
   const d=e.target.dataset||{};
@@ -2756,6 +2896,14 @@ $('#acimp_list').onchange=e=>{
   else if(d.acimpr!=null){acImpRows[+d.acimpr].ekipRol=e.target.value}
   else if(d.acimpiy!=null){acImpRows[+d.acimpiy].ilkyardimBelge=e.target.checked}
 };
+function buildSingleSheetXlsxBlob(wb,sheetName){
+  const ws=wb.Sheets[sheetName];
+  const newWb=XLSX.utils.book_new();
+  const cleanSn=String(sheetName||'EKIP_LISTESI').replace(/[:\\/?*\[\]]/g,' ').trim().slice(0,31)||'EKIP_LISTESI';
+  XLSX.utils.book_append_sheet(newWb,ws,cleanSn);
+  const arr=XLSX.write(newWb,{bookType:'xlsx',type:'array'});
+  return new Blob([arr],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
 $('#acimp_sv').onclick=async()=>{
   if(acImpBusy)return;
   const validRows=acImpRows.filter(r=>r.yer&&r.ad.trim());
@@ -2763,12 +2911,10 @@ $('#acimp_sv').onclick=async()=>{
   acImpBusy=1;$('#acimp_sv').disabled=true;
   try{
     const ops=[],now=Date.now(),tNow=iso(new Date());
-    const siteSet=new Set();
     for(let i=0;i<validRows.length;i++){
       const r=validRows[i],emp=r.tc&&P[r.tc]?P[r.tc]:matchPersonByNameAndSite(r.ad,r.yer);
       const tc=emp?emp.tc:('ext_'+slug(r.ad).slice(0,24));
       const ad=emp?emp.ad:r.ad.trim();
-      siteSet.add(r.yer);
       const exEntry=Object.entries(AC).find(([,x])=>x.yer==r.yer&&x.ekip==r.ekip&&(x.tc==tc||norm(x.ad)==norm(ad)));
       const docId=exEntry?exEntry[0]:('ac'+(now+i));
       const isIy=r.ekip=='İlk Yardım Ekibi',iyOk=isIy&&(r.ilkyardimBelge||(emp?hasFirstAidCert(emp.tc):false));
@@ -2782,27 +2928,49 @@ $('#acimp_sv').onclick=async()=>{
     }
     await commit(ops);
 
-    // Yüklenen dosyaları ilgili yerleşkenin Drive klasörüne at (görev açmadan!)
+    // Yüklenen dosyaları ilgili yerleşkenin Drive klasörüne at (çok sayfalı Excel ise her yerleşkeyi ayrı .xlsx sayfası olarak ayır!)
+    let drvUploadedCnt=0;
     if(navigator.onLine&&gd().u&&gd().t){
       for(let fi=0;fi<acImpFiles.length;fi++){
-        const f=acImpFiles[fi];
-        const fSites=[...new Set(validRows.filter(r=>r.fileIdx==fi&&r.yer).map(r=>r.yer))];
-        const targets=fSites.length?fSites:[''];
-        for(const yId of targets){
-          const fp=acSiteFolder(yId);
-          up(`"${esc(f.name)}" Drive'a (${esc(fp)}) yükleniyor…`,Math.round((fi+0.5)/acImpFiles.length*100));
-          const rec=await drvUploadBlob({folder:fp,fileName:f.name,blob:f,mime:f.type});
-          await setDoc(doc(db,'users',uid,'arsiv','ar'+(Date.now()+fi)),{
-            kod:'006',ad:`Acil Durum Ekip Listesi${yId?' — '+lab(yId):''}`,dosyaAd:f.name,
-            tarih:findDate(f.name)||tNow,bitis:'',yer:yId,tur:'Sertifika / Form',
-            not:'Mevcut acil durum ekip listesi yüklendi',url:rec.url,fileId:rec.id||'',
-            drivePath:fp,kaynak:'Acil Durum Ekipleri',eslesmedi:!yId,olusturma:new Date().toISOString()
-          },{merge:true}).catch(()=>{});
+        const fObj=acImpFiles[fi],f=fObj.file;
+        const fileRows=validRows.filter(r=>r.fileIdx==fi&&r.yer);
+        const fSites=[...new Set(fileRows.map(r=>r.yer))];
+        if(fObj.isWorkbook&&fObj.wb&&fSites.length){
+          for(let si=0;si<fSites.length;si++){
+            const yId=fSites[si];
+            const shName=fileRows.find(r=>r.yer==yId&&r.sheetName)?.sheetName||fObj.sheetBySite[yId]||fObj.wb.SheetNames[0];
+            const siteBlob=buildSingleSheetXlsxBlob(fObj.wb,shName);
+            const outFn=`Acil_Durum_Ekip_Listesi-${slug(Y[yId]?.kisa||Y[yId]?.ad||yId)}.xlsx`;
+            const fp=acSiteFolder(yId);
+            up(`"${esc(outFn)}" Drive'a (${esc(fp)}) yükleniyor…`,Math.round((si+0.5)/fSites.length*100));
+            const rec=await drvUploadBlob({folder:fp,fileName:outFn,blob:siteBlob,mime:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+            drvUploadedCnt++;
+            await setDoc(doc(db,'users',uid,'arsiv','ar'+(Date.now()+fi*100+si)),{
+              kod:'006',ad:`Acil Durum Ekip Listesi — ${lab(yId)}`,dosyaAd:outFn,
+              tarih:findDate(f.name)||tNow,bitis:'',yer:yId,tur:'Excel / Tablo',
+              not:`"${shName}" sayfasından aktarıldı`,url:rec.url,fileId:rec.id||'',
+              drivePath:fp,kaynak:'Acil Durum Ekipleri',eslesmedi:false,olusturma:new Date().toISOString()
+            },{merge:true}).catch(()=>{});
+          }
+        }else{
+          const targets=fSites.length?fSites:[''];
+          for(let si=0;si<targets.length;si++){
+            const yId=targets[si],fp=acSiteFolder(yId);
+            up(`"${esc(f.name)}" Drive'a (${esc(fp)}) yükleniyor…`,Math.round((fi+0.5)/acImpFiles.length*100));
+            const rec=await drvUploadBlob({folder:fp,fileName:f.name,blob:f,mime:f.type});
+            drvUploadedCnt++;
+            await setDoc(doc(db,'users',uid,'arsiv','ar'+(Date.now()+fi*100+si)),{
+              kod:'006',ad:`Acil Durum Ekip Listesi${yId?' — '+lab(yId):''}`,dosyaAd:f.name,
+              tarih:findDate(f.name)||tNow,bitis:'',yer:yId,tur:'Sertifika / Form',
+              not:'Mevcut acil durum ekip listesi yüklendi',url:rec.url,fileId:rec.id||'',
+              drivePath:fp,kaynak:'Acil Durum Ekipleri',eslesmedi:!yId,olusturma:new Date().toISOString()
+            },{merge:true}).catch(()=>{});
+          }
         }
       }
     }
     $('#acimpg').close();
-    up(`✓ ${validRows.length} ekip üyesi atandı ve ${acImpFiles.length} dosya Drive'a kaydedildi`,100,'ok');
+    up(`✓ ${validRows.length} ekip üyesi atandı ve ${drvUploadedCnt} dosya ilgili yerleşke klasörlerine kaydedildi`,100,'ok');
     renderAcList();renderB();
   }catch(err){
     up('✗ Kaydetme / yükleme hatası: '+esc(hm(err)),null,'er');
