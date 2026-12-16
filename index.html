@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v63</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>İSG Takip v64</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -1751,15 +1751,32 @@ function akStepsOf(it){
     chk('imza','Katılım formu, sınav ve talimatı imzalat');
     if(uy.egt){chk('ust_gon','Üst yazı ile gönder');fil('ust_yuk','Üst yazı yükle',fp,'Egitim_UstYazi_'+dt0)}
     fil('tarama','Tarama yükle',fp,'Egitim_'+slug(yAd)+'_'+dt0);
+  }else if(it.tur=='egitim_eksik'){
+    const fp=drvPath('012',dt0);
+    chk('planla','Eğitimi planla ve gerçekleştir');
+    chk('imza','Katılım formu, sınav ve talimatı imzalat');
+    fil('tarama','Eğitim evraklarını Drive\'a yükle',fp,'Egitim_'+slug(yAd)+'_'+dt0);
   }else if(it.tur=='temsilci'){
     chk('hazirla','Seçim / atama tutanağını hazırla');
     chk('imza','İmzalat');
     fil('tarama','Evrak taramasını yükle',drvPath('014'),'Temsilci_'+slug(it.ad||''),'temsilciler','dosyalar');
+  }else if(it.tur=='temsilci_eksik'){
+    chk('secim','Çalışan temsilcisi seçimini / görevlendirmesini yap');
+    chk('imza','Seçim / atama tutanağını imzalat');
+    fil('tarama','Tutanak taramasını Drive\'a yükle',drvPath('014'),'Calisan_Temsilcisi_'+dt0);
   }else if(it.tur=='acildurum'){
     const fp=acSiteFolder(it.yer);
     chk('cikti','Excel atama listesinin çıktısını al');
     chk('imza','Ekip üyelerine ve işveren vekiline imzalat');
     fil('tarama','İmzalı atama listesini Drive\'a yükle',fp,'AcilDurum_Atama_'+slug(yAd));
+  }else if(it.tur=='ac_atama'){
+    const fp=acSiteFolder(it.yer);
+    chk('ata',it.subTur=='degis'?'Ayrılan / yerleşke değiştiren üyeyi çıkarıp yerine atama yap':'Eksik ekip kontenjanlarına aktif çalışan ata');
+    chk('imza','Güncel Excel ekip listesini indirip imzalat');
+    fil('tarama','İmzalı güncel ekip listesini Drive\'a yükle',fp,'AcilDurum_Atama_'+slug(yAd));
+  }else if(it.tur=='ac_iybelge'){
+    chk('temin','İlkyardımcı sertifikası temin et veya belgeli personel ata');
+    fil('tarama','İlkyardımcı sertifikasını Drive\'a yükle',drvPath('019'),'Ilkyardim_Sertifika_'+slug(yAd));
   }else if(it.tur=='acil_egitim'){
     const fp=acSiteFolder(it.yer);
     chk('egitim_yap','Acil durum ekip eğitimini (teorik + uygulamalı) gerçekleştir');
@@ -1786,6 +1803,10 @@ function akStepsOf(it){
     chk('imza','Onaylat / imzalat');
     if(it.isRisk&&uy.rsk){chk('ust_gon','Üst yazı ile gönder');fil('ust_yuk','Üst yazı yükle',fp,'UstYazi_'+slug(it.ad||'yasal'),'yasalevraklar','ustYazilar')}
     fil('tarama','Dosyayı yükle',fp,slug(it.ad||'yasal'),'yasalevraklar','dosyalar');
+  }else if(it.tur=='yasal_eksik'){
+    const yx=YE[it.srcId],fp=yeFolder(yx?{...yx,id:it.srcId}:null);
+    chk('hazirla',(it.ad||'Yasal evrak')+' belgesini hazırla ve imzalat');
+    fil('tarama','Güncel belgeyi Drive\'a yükle',fp,slug(it.ad||'yasal'),'yasalevraklar','dosyalar');
   }
   return s;
 }
@@ -1812,6 +1833,10 @@ function buildAllAkisItems(){
     if(hasSrcUst&&!(dos.ust_yuk||[]).length)dos.ust_yuk=srcUstFiles;
     map.set(id,{...base,...(ex||{}),id,baslik:base.baslik,yer:base.yer||ex?.yer||'',yers:base.yers||ex?.yers||[],tarih:base.tarih||ex?.tarih||today,dosyalar:dos,adimlar:{...(ex?.adimlar||{})}});
   };
+  const upsertDyn=(id,base)=>{
+    const ex=map.get(id);
+    map.set(id,{...(ex||{}),...base,id,dosyalar:{...(ex?.dosyalar||{})},adimlar:{...(ex?.adimlar||{})},atlanan:{...(ex?.atlanan||{})}});
+  };
   const dueDt=monthPenultimateMon(ym);
   const akHasAct=x=>!!x&&(Object.values(x.adimlar||{}).some(Boolean)||Object.values(x.dosyalar||{}).some(a=>Array.isArray(a)&&a.length>0));
   // Aylık zorunlu Kurul (son haftadan bir önceki Pazartesi düşer)
@@ -1834,28 +1859,135 @@ function buildAllAkisItems(){
     const dos={};if(dfFiles.length)dos.tarama=dfFiles;
     map.set(defId,{id:defId,tur:'defter',baslik:`${ayLbl} Onaylı Defter`,yer:'',yers:[],tarih:dueDt,ofis:true,srcCol:'defter',srcId:dfAy[0]?.[0]||'',adimlar:{},dosyalar:dos,virtual:true});
   }
-  // Çalışan Temsilcisi
-  Object.entries(TM).forEach(([id,x])=>{if(tmStatus(x)[0]!='ok')return;const p=P[x.tc];
+
+  // === 1. Çalışan Temsilcisi (Mevcut Temsilciler + Eksik Sayı / Ayrılma Kontrolü) ===
+  const allActiveP=act();
+  const reqTm=tmQuota(allActiveP.length);
+  const tmEntries=Object.entries(TM);
+  const okTm=tmEntries.filter(([,x])=>tmStatus(x)[0]=='ok');
+  const badTm=tmEntries.filter(([,x])=>tmStatus(x)[0]!='ok');
+  okTm.forEach(([id,x])=>{const p=P[x.tc];
     mergeSrc('ak_tm_'+id,{tur:'temsilci',baslik:`Çalışan Temsilcisi — ${x.ad}`,ad:x.ad,yer:p&&ys(p)[0]||'',yers:p?ys(p):[],tarih:x.tarih||today,srcCol:'temsilciler',srcId:id},x.dosyalar||[]);
   });
-  // Acil Durum Ekip Eğitimi (Yerleşke bazında toplu görev — Temel İSG eğitiminden ayrı)
-  const acBySite={};
-  Object.entries(AC).forEach(([id,x])=>{if(!x.yer||acStatus(x)[0]!='ok')return;(acBySite[x.yer]??=[]).push(x)});
-  Object.entries(acBySite).forEach(([yid,mems])=>{
-    const egId='ak_aceg_'+yid,ex=map.get(egId);
-    const earliestDt=mems.map(m=>m.sertifikaTarih||(m.olusturma||'').slice(0,10)).filter(Boolean).sort()[0]||today;
-    const bas=`Acil Durum Ekip Eğitimi — ${lab(yid)} (${mems.length} üye)`;
-    map.set(egId,{tur:'acil_egitim',baslik:bas,ad:lab(yid),yer:yid,yers:[yid],tarih:ex?.tarih||earliestDt,dosyalar:{...(ex?.dosyalar||{})},adimlar:{...(ex?.adimlar||{})},atlanan:{...(ex?.atlanan||{})},...(ex||{}),id:egId,baslik:bas});
+  if((allActiveP.length>=2&&okTm.length<reqTm)||badTm.length>0){
+    const badNames=badTm.map(([,x])=>`${x.ad} (${tmStatus(x)[1]})`).join(', ');
+    const bas=badTm.length&&okTm.length<reqTm
+      ?`Çalışan Temsilcisi Eksik & Ayrılan Var (${okTm.length}/${reqTm} · ${badNames})`
+      :badTm.length
+      ?`Çalışan Temsilcisi Güncelleme — ${badNames}`
+      :`Çalışan Temsilcisi Atama / Seçim Eksik (Mevcut: ${okTm.length} / Yasal Gereken: ${reqTm})`;
+    upsertDyn('ak_tm_eksik',{tur:'temsilci_eksik',baslik:bas,ad:'Çalışan Temsilcisi',yer:'',yers:[],tarih:map.get('ak_tm_eksik')?.tarih||today,ofis:true,isAcil:badTm.length>0});
+  }else{
+    map.delete('ak_tm_eksik');
+  }
+
+  // === 2. Acil Durum Ekipleri — Yerleşke Bazlı Kontroller (Ayrılan/Değişen, Eksik Kontenjan, Belgesiz İlkyardımcı, Ekip Eğitimi) ===
+  const allSiteIds=[...new Set([...Object.keys(Y),...Object.values(AC).map(x=>x.yer).filter(Boolean)])];
+  allSiteIds.forEach(yid=>{
+    const siteEmps=allActiveP.filter(p=>ys(p).includes(yid));
+    const siteAc=Object.entries(AC).filter(([,x])=>x.yer==yid);
+    const badMembers=siteAc.filter(([,x])=>acStatus(x)[0]=='w');
+    const okMembers=siteAc.filter(([,x])=>acStatus(x)[0]=='ok');
+
+    // A) Ayrılan / Nakil / Yerleşkesi Değişen Üye Görevi
+    if(badMembers.length>0){
+      const bNames=badMembers.map(([,x])=>`${x.ad} (${acStatus(x)[1]})`).join(', ');
+      upsertDyn('ak_ac_degis_'+yid,{
+        tur:'ac_atama',subTur:'degis',
+        baslik:`Acil Durum Ekibi Güncelleme — ${lab(yid)} (${bNames})`,
+        ad:lab(yid),yer:yid,yers:[yid],tarih:map.get('ak_ac_degis_'+yid)?.tarih||today,isAcil:true
+      });
+    }else{
+      map.delete('ak_ac_degis_'+yid);
+    }
+
+    // B) Kontenjan Eksiği / Yeni Personel Sayı Artışı Görevi
+    const eksikList=[];
+    if(siteEmps.length>0){
+      AC_EKIPLER.forEach(ek=>{
+        const okCnt=okMembers.filter(([,x])=>x.ekip==ek).length;
+        const reqCnt=acTeamQuota(siteEmps.length,ek);
+        if(okCnt<reqCnt)eksikList.push(`${ek.replace(' Ekibi','')}: ${reqCnt-okCnt} eksik (${okCnt}/${reqCnt})`);
+      });
+    }
+    if(eksikList.length>0){
+      upsertDyn('ak_ac_eksik_'+yid,{
+        tur:'ac_atama',subTur:'eksik',
+        baslik:`Acil Durum Ekibi Kontenjan Eksiği — ${lab(yid)} (${eksikList.join(', ')})`,
+        ad:lab(yid),yer:yid,yers:[yid],tarih:map.get('ak_ac_eksik_'+yid)?.tarih||today,isAcil:false
+      });
+    }else{
+      map.delete('ak_ac_eksik_'+yid);
+    }
+
+    // C) İlk Yardım Ekibinde İlkyardımcı Belgesi Olmayan Üye Görevi
+    const noCertIy=okMembers.filter(([,x])=>x.ekip=='İlk Yardım Ekibi'&&!hasFirstAidCert(x.tc,x));
+    if(noCertIy.length>0){
+      upsertDyn('ak_ac_iybelge_'+yid,{
+        tur:'ac_iybelge',
+        baslik:`🩺 İlk Yardım Ekibi Belge Eksiği — ${lab(yid)} (${noCertIy.map(([,x])=>x.ad).join(', ')})`,
+        ad:lab(yid),yer:yid,yers:[yid],tarih:map.get('ak_ac_iybelge_'+yid)?.tarih||today
+      });
+    }else{
+      map.delete('ak_ac_iybelge_'+yid);
+    }
+
+    // D) Acil Durum Ekip Eğitimi (Yerleşke bazında toplu görev — Temel İSG eğitiminden ayrı)
+    if(okMembers.length>0){
+      const egId='ak_aceg_'+yid,ex=map.get(egId);
+      const earliestDt=okMembers.map(([,m])=>m.sertifikaTarih||(m.olusturma||'').slice(0,10)).filter(Boolean).sort()[0]||today;
+      const bas=`Acil Durum Ekip Eğitimi — ${lab(yid)} (${okMembers.length} üye)`;
+      upsertDyn(egId,{tur:'acil_egitim',baslik:bas,ad:lab(yid),yer:yid,yers:[yid],tarih:ex?.tarih||earliestDt});
+    }else{
+      map.delete('ak_aceg_'+yid);
+    }
   });
-  // Mesleki Belgeler + Tarihi Yaklaşan / Geçen İlkyardımcı Belgeleri Uyarısı
+
+  // === 3. Temel İSG Eğitimleri — Eğitimi Olmayan / Süresi Dolan / Evrakı Eksik Çalışanlar (Yerleşke Bazlı) ===
+  const egSiteMap=new Map();
+  allActiveP.forEach(p=>{
+    const st=egStatus(p);
+    if(st.code=='ok')return;
+    const pYers=ys(p).length?ys(p):['__bilinmiyor'];
+    pYers.forEach(yid=>{
+      if(!egSiteMap.has(yid))egSiteMap.set(yid,[]);
+      egSiteMap.get(yid).push({p,st});
+    });
+  });
+  for(const k of [...map.keys()]){
+    if(k.startsWith('ak_eg_eksik_')&&!egSiteMap.has(k.slice('ak_eg_eksik_'.length)))map.delete(k);
+  }
+  egSiteMap.forEach((list,yid)=>{
+    const cYok=list.filter(x=>x.st.code=='yok').length;
+    const cDol=list.filter(x=>x.st.code=='doldu').length;
+    const cYak=list.filter(x=>x.st.code=='yak').length;
+    const cEks=list.filter(x=>x.st.code=='eksik').length;
+    const pts=[];
+    if(cYok)pts.push(`${cYok} eğitimsiz`);
+    if(cDol)pts.push(`${cDol} süresi doldu`);
+    if(cYak)pts.push(`${cYak} yaklaşıyor`);
+    if(cEks)pts.push(`${cEks} eksik evrak`);
+    const isUnk=yid=='__bilinmiyor';
+    const yNm=isUnk?'Yerleşkesi Bilinmeyenler':lab(yid);
+    const earliestBit=list.map(x=>x.st.bitis).filter(Boolean).sort()[0]||today;
+    upsertDyn('ak_eg_eksik_'+yid,{
+      tur:'egitim_eksik',
+      baslik:`Temel İSG Eğitimi Eksik / Yenileme — ${yNm} (${list.length} kişi: ${pts.join(', ')})`,
+      ad:yNm,yer:isUnk?'':yid,yers:isUnk?[]:[yid],tarih:earliestBit,isAcil:cDol>0
+    });
+  });
+
+  // === 4. Mesleki Belgeler + Tarihi Yaklaşan / Geçen İlkyardımcı Belgeleri Uyarısı ===
   Object.entries(MB).forEach(([id,x])=>{const p=P[x.tc];if(p&&(p.durum=='cikis'||p.durum=='nakil'))return;
     const st=mbStatus(x),isIy=isFirstAidCertName(x.belge),yer0=p&&ys(p)[0]||'';
     if(isIy&&(st.code=='doldu'||st.code=='yak')){
-      const wId='ak_mb_iy_'+id,ex=map.get(wId);
+      const wId='ak_mb_iy_'+id;
       const durTxt=st.code=='doldu'?`Süresi doldu (${fmtD(x.bitis)})`:`Yenileme yaklaşıyor (${st.days} gün kaldı · ${fmtD(x.bitis)})`;
       const bas=`🩺 İlkyardımcı Belgesi ${durTxt} — ${x.ad}${yer0?' ('+lab(yer0)+')':''}`;
-      map.set(wId,{tur:'mesleki',baslik:bas,ad:(x.ad||'')+'_ilkyardim',yer:yer0,yers:p?ys(p):[],tarih:x.bitis||today,srcCol:'meslekibelgeler',srcId:id,isIyWarn:true,iyCode:st.code,dosyalar:{...(ex?.dosyalar||{})},adimlar:{...(ex?.adimlar||{})},atlanan:{...(ex?.atlanan||{})},...(ex||{}),id:wId,baslik:bas});
+      upsertDyn(wId,{tur:'mesleki',baslik:bas,ad:(x.ad||'')+'_ilkyardim',yer:yer0,yers:p?ys(p):[],tarih:x.bitis||today,srcCol:'meslekibelgeler',srcId:id,isIyWarn:true,iyCode:st.code});
       return;
+    }else{
+      map.delete('ak_mb_iy_'+id);
     }
     mergeSrc('ak_mb_'+id,{tur:'mesleki',baslik:`Mesleki Belge (${x.belge}) — ${x.ad}`,ad:(x.ad||'')+'_'+(x.belge||''),yer:yer0,yers:p?ys(p):[],tarih:x.tarih||(x.olusturma||'').slice(0,10)||today,srcCol:'meslekibelgeler',srcId:id},x.dosyalar||[]);
   });
@@ -1871,8 +2003,23 @@ function buildAllAkisItems(){
   Object.entries(KZ).forEach(([id,x])=>{
     mergeSrc('ak_kz_'+id,{tur:'kaza',baslik:`İş Kazası Evrakları — ${x.ad}`,ad:x.ad,yer:x.yer||'',yers:x.yer?[x.yer]:[],tarih:x.tarih||today,srcCol:'kazalar',srcId:id},x.dosyalar||[]);
   });
-  // Yasal Evraklar (sadece tarihi girilip dosyası eksikse veya Risk/ADEP üst yazı açıksa)
-  Object.entries(YE).forEach(([id,x])=>{const isR=x.grup=='risk';if(!x.tarih&&!(isR&&uy.rsk))return;
+
+  // === 5. Yasal Evraklar — Tarihi Girilmemiş veya Süresi Dolmuş / Yaklaşan Planlar / Risk / ADEP ===
+  Object.entries(YE).forEach(([id,x])=>{
+    const isR=x.grup=='risk',st=yeDurum(x);
+    if(st.code=='tarihsiz'){
+      map.delete('ak_ye_yenile_'+id);
+      upsertDyn('ak_ye_eksik_'+id,{tur:'yasal_eksik',baslik:`Yasal Evrak Eksik (Tarih Girilmemiş) — ${x.ad}`,ad:x.ad,yer:'',yers:[],tarih:today,ofis:true,isRisk:isR,srcCol:'yasalevraklar',srcId:id,yeGrup:x.grup||'plan',yeCode:'tarihsiz'});
+      return;
+    }
+    map.delete('ak_ye_eksik_'+id);
+    if(st.code=='gecti'||st.code=='yak'){
+      const durTxt=st.code=='gecti'?`Süresi doldu (${fmtD(st.nx)})`:`Yenileme yaklaşıyor (${st.days} gün kaldı · ${fmtD(st.nx)})`;
+      upsertDyn('ak_ye_yenile_'+id,{tur:'yasal_eksik',baslik:`Yasal Evrak Yenileme (${durTxt}) — ${x.ad}`,ad:x.ad,yer:'',yers:[],tarih:st.nx||today,ofis:true,isRisk:isR,srcCol:'yasalevraklar',srcId:id,yeGrup:x.grup||'plan',yeCode:st.code});
+      return;
+    }
+    map.delete('ak_ye_yenile_'+id);
+    if(!x.tarih&&!(isR&&uy.rsk))return;
     mergeSrc('ak_ye_'+id,{tur:'yasal',baslik:`Yasal Evrak — ${x.ad}`,ad:x.ad,yer:'',yers:[],tarih:x.tarih||today,ofis:true,isRisk:isR,srcCol:'yasalevraklar',srcId:id},x.dosyalar||[],x.ustYazilar||[]);
   });
   // Geçmişte yüklenen veya sahadan girilen tüm saha gezileri için otomatik DOCX / PDF / Üst Yazı iş akışı
@@ -1917,14 +2064,19 @@ function buildAllAkisItems(){
 const todayProgInfo=()=>{const t=iso(new Date()),pr=PR[t]||[];return {t,pr,yers:[...new Set(pr.filter(x=>x&&!x.startsWith('__')&&Y[x]))],isOfis:pr.includes('__o')}};
 const akMatchesYer=(it,yid)=>!!yid&&(it.yer==yid||(it.yers||[]).includes(yid));
 const evMatchesYer=(x,yid)=>{if(!yid)return false;if(x.yer==yid)return true;if((x.calisanlar||[]).some(nm=>act().some(p=>p.ad==nm&&ys(p).includes(yid))))return true;if(hxl(x).some(tc=>P[tc]&&ys(P[tc]).includes(yid)))return true;return false};
-const akIsOfis=it=>!!it.ofis||['kurul','defter','yasal'].includes(it.tur)||(!it.yer&&!(it.yers||[]).length);
+const akIsOfis=it=>!!it.ofis||['kurul','defter','yasal','yasal_eksik','temsilci_eksik'].includes(it.tur)||(!it.yer&&!(it.yers||[]).length);
 function akPriority(it,prog){
   if(it._ev.tamam)return {p:4,cls:'ok',lbl:'Tamamlandı'};
   const inTodayYer=prog.yers.some(y=>akMatchesYer(it,y));
   const oldDays=it.tarih?ago(it.tarih):0;
   if(inTodayYer)return {p:1,cls:'r',lbl:'Bugün gidilecek'};
   if(it.tur=='kaza')return {p:1,cls:'r',lbl:'Acil · Kaza'};
+  if(it.tur=='ac_atama'&&it.subTur=='degis')return {p:1,cls:'r',lbl:'Acil · Ekip Güncelleme'};
+  if(it.tur=='temsilci_eksik'&&it.isAcil)return {p:1,cls:'r',lbl:'Acil · Temsilci Ayrıldı'};
+  if(it.tur=='egitim_eksik'&&it.isAcil)return {p:1,cls:'r',lbl:'Eğitim Süresi Doldu'};
+  if(it.tur=='yasal_eksik'&&it.yeCode=='gecti')return {p:1,cls:'r',lbl:'Yasal Evrak Süresi Doldu'};
   if(it.isIyWarn)return it.iyCode=='doldu'?{p:1,cls:'r',lbl:'İlkyardımcı Süresi Doldu'}:{p:2,cls:'w',lbl:'İlkyardımcı Yenileme'};
+  if(['ac_atama','ac_iybelge','temsilci_eksik','egitim_eksik','yasal_eksik'].includes(it.tur))return {p:2,cls:'w',lbl:'Eksik Tamamlama'};
   if(it.tarih&&it.tarih.slice(0,7)<prog.t.slice(0,7))return {p:1,cls:'r',lbl:'Önceki aydan gecikmiş'};
   if(oldDays!=null&&oldDays>=14)return {p:1,cls:'r',lbl:`Gecikmiş (${oldDays}g)`};
   if(['saha','dof','kurul','defter'].includes(it.tur))return {p:2,cls:'w',lbl:'Yüksek öncelik'};
@@ -1939,7 +2091,7 @@ function evPriority(x,prog){
   if(x.durum=='imza'||hxl(x).length)return {p:2,cls:'w',lbl:hxl(x).length?'Eksik imzalı':'İmza bekliyor'};
   return {p:3,cls:'g',lbl:DL[DN.indexOf(x.durum)]||'Açık'};
 }
-const TUR_TR={saha:'Saha Raporu',dof:'DÖF Raporu',kurul:'Kurul Tutanağı',defter:'Onaylı Defter',egitim:'Eğitim',temsilci:'Çalışan Temsilcisi',acildurum:'Acil Durum Atama Listesi',acil_egitim:'Acil Durum Ekip Eğitimi',mesleki:'Mesleki Belge',ekipman:'Ekipman / Ölçüm',tatbikat:'Tatbikat',kaza:'İş Kazası',yasal:'Yasal Evrak'};
+const TUR_TR={saha:'Saha Raporu',dof:'DÖF Raporu',kurul:'Kurul Tutanağı',defter:'Onaylı Defter',egitim:'Eğitim',egitim_eksik:'Temel İSG Eğitimi (Eksik)',temsilci:'Çalışan Temsilcisi',temsilci_eksik:'Çalışan Temsilcisi (Eksik)',acildurum:'Acil Durum Atama Listesi',ac_atama:'Acil Durum Ekibi Atama',ac_iybelge:'İlkyardımcı Belgesi Eksiği',acil_egitim:'Acil Durum Ekip Eğitimi',mesleki:'Mesleki Belge',ekipman:'Ekipman / Ölçüm',tatbikat:'Tatbikat',kaza:'İş Kazası',yasal:'Yasal Evrak',yasal_eksik:'Yasal Evrak (Eksik / Yenileme)'};
 function akPayloadBase(it){
   return {tur:it.tur,baslik:it.baslik,yer:it.yer||'',yers:it.yers||[],tarih:it.tarih||iso(new Date()),ofis:!!it.ofis,srcCol:it.srcCol||'',srcId:it.srcId||'',ad:it.ad||'',isOrtam:!!it.isOrtam,isRisk:!!it.isRisk};
 }
@@ -1954,16 +2106,35 @@ async function akAttachUploadedFile(it,st,rec){
     if(srcObj)setDoc(doc(db,'users',uid,st.syncCol,it.srcId),{[st.syncField]:[...(srcObj[st.syncField]||[]),rec]},{merge:true}).catch(()=>{});
   }
   if(it.tur=='kurul'){const ym0=(it.tarih||iso(new Date())).slice(0,7),kd=JSON.parse(localStorage.kurDone||'{}');kd[ym0]={...(kd[ym0]||{}),[stKey=='ust_yuk'?'ust':'tarama']:rec.url};localStorage.kurDone=JSON.stringify(kd)}
-  if((it.tur=='acildurum'||it.tur=='acil_egitim')&&uid){
+  if((it.tur=='acildurum'||it.tur=='acil_egitim'||it.tur=='ac_atama')&&uid){
     const lblTur=it.tur=='acil_egitim'?'Acil Durum Ekip Eğitimi':'Acil Durum Ekip Listesi';
     setDoc(doc(db,'users',uid,'arsiv','ar'+Date.now()),{kod:'006',ad:`${lblTur} — ${it.yer?lab(it.yer):''}`,dosyaAd:rec.ad,tarih:it.tarih||iso(new Date()),bitis:'',yer:it.yer||'',tur:'Sertifika / Form',not:it.baslik,url:rec.url,fileId:rec.id||'',drivePath:st.folder,kaynak:'Acil Durum Ekipleri',eslesmedi:false,olusturma:new Date().toISOString()},{merge:true}).catch(()=>{});
   }
+}
+function akQuickActionHtml(it){
+  if(it.tur=='ac_atama'||it.tur=='acildurum'||it.tur=='acil_egitim'){
+    return `<span class="bar" style="padding:0;gap:5px"><button type="button" class="p" data-aknav="ac" data-akyer="${esc(it.yer||'')}" style="padding:4px 10px;font-size:.78rem">👥 Yerleşke Ekiplerini Aç</button>${it.yer?`<button type="button" data-acxly="${esc(it.yer)}" style="padding:4px 10px;font-size:.78rem">↓ Excel Taslak</button>`:''}</span>`;
+  }
+  if(it.tur=='ac_iybelge'||it.isIyWarn){
+    return `<span class="bar" style="padding:0;gap:5px"><button type="button" class="p" data-aknav="ac_iy" style="padding:4px 10px;font-size:.78rem">🩺 İlkyardımcıları Gör / Ata</button></span>`;
+  }
+  if(it.tur=='temsilci_eksik'||it.tur=='temsilci'){
+    return `<span class="bar" style="padding:0;gap:5px"><button type="button" class="p" data-aknav="tm" style="padding:4px 10px;font-size:.78rem">🗳 Çalışan Temsilcisi Ekranı</button></span>`;
+  }
+  if(it.tur=='egitim_eksik'||it.tur=='egitim'){
+    return `<span class="bar" style="padding:0;gap:5px"><button type="button" class="p" data-aknav="eg_toplu" data-akyer="${esc(it.yer||'')}" style="padding:4px 10px;font-size:.78rem">🎓 Toplu Eğitim Gir</button><button type="button" data-aknav="eg_list" data-akyer="${esc(it.yer||'')}" style="padding:4px 10px;font-size:.78rem">📋 Eğitim Listesi</button></span>`;
+  }
+  if(it.tur=='yasal_eksik'||it.tur=='yasal'){
+    return `<span class="bar" style="padding:0;gap:5px">${it.srcId?`<button type="button" class="p" data-yeren="${esc(it.srcId)}" style="padding:4px 10px;font-size:.78rem">✓ Tarih / Yenile</button>`:''}<button type="button" data-aknav="yasal" data-yegrup="${esc(it.yeGrup||'plan')}" style="padding:4px 10px;font-size:.78rem">📑 Yasal Evraklar</button></span>`;
+  }
+  return '';
 }
 function renderAkCard(it,prog){
   const ev=it._ev,pr=akPriority(it,prog),open=akOpenSet.has(it.id),pct=ev.totN?Math.round(ev.doneN/ev.totN*100):0;
   const yerTxt=it.yer?lab(it.yer):((it.yers||[]).length?it.yers.map(lab).join(', '):(akIsOfis(it)?'Genel / Ofis':''));
   const cls=ev.tamam?'ak-done':('ak-p'+pr.p);
-  const stepsHtml=open?`<div class="aksteps">${ev.steps.map(st=>{
+  const qAct=akQuickActionHtml(it);
+  const stepsHtml=open?`<div class="aksteps">${qAct?`<div class="bar" style="justify-content:flex-end;padding:0 0 4px">${qAct}</div>`:''}${ev.steps.map(st=>{
     if(st.kind=='check')return `<label class="akstep${st.done?' dn':''}" style="cursor:pointer"><input type="checkbox" data-akchk="${esc(it.id)}" data-akst="${esc(st.key)}" ${st.done?'checked':''}><span style="flex:1">${esc(st.label)}</span></label>`;
     const chips=st.files.length?`<div class="yefiles">${st.files.map((f,fi)=>`<span class="chip" style="margin:0;padding:4px 9px;font-size:.78rem"><a href="#" data-akprv="${esc(it.id)}" data-akpst="${esc(st.key)}" data-akpi="${fi}" style="color:inherit;text-decoration:none" title="Önizle">👁 ${esc(f.ad||'Dosya '+(fi+1))}</a><button type="button" data-akrpl="${esc(it.id)}" data-akrst="${esc(st.key)}" data-akri="${fi}" title="Dosyayı değiştir">↻</button><button type="button" data-akfrm="${esc(it.id)}" data-akfst="${esc(st.key)}" data-akfi="${fi}" title="Drive'dan ve listeden sil">×</button></span>`).join('')}</div>`:'';
     const skipTag=st.skipInfo?`<div style="margin-top:4px"><span class="pill g" style="font-size:.73rem;padding:2px 8px">⏭ ${esc(st.skipInfo.not||'Atla işaretlendi')}</span>${st.skipInfo.tarih?` <small>(${fmtD(st.skipInfo.tarih)})</small>`:''}</div>`:'';
@@ -1992,6 +2163,25 @@ $('#skipf').onsubmit=async e=>{
 };
 function handleAkEvent(e){
   const d=e.target.dataset||{};
+  if(d.acxly){exportSiteAcilTaslak(d.acxly);return true}
+  if(d.aknav){
+    const nav=d.aknav,yId=d.akyer||'';
+    if(nav=='ac'){
+      if(yId&&Y[yId]){goTab('y');det(yId);dk='a';renderD()}
+      else{aclTab='ekipler';renderAcList();$('#aclg').showModal()}
+    }else if(nav=='ac_iy'){
+      aclTab='iy_var';renderAcList();$('#aclg').showModal();
+    }else if(nav=='tm'){
+      goTab('p');setPMode('tm');scrollTo({top:0,behavior:'smooth'});
+    }else if(nav=='eg_toplu'){
+      egOpen({yer:yId});
+    }else if(nav=='eg_list'){
+      goTab('p');setPMode('eg','uyari');if(yId){$('#pegy').value=yId;renderPEg()}scrollTo({top:0,behavior:'smooth'});
+    }else if(nav=='yasal'){
+      yeTab=d.yegrup=='risk'?'risk':'plan';renderYeList();$('#yelg').showModal();
+    }
+    return true;
+  }
   if(d.akchk){
     const id=d.akchk,stKey=d.akst,all=buildAllAkisItems(),it=all.find(x=>x.id==id);if(!it)return;
     const adim={...(it.adimlar||{}),[stKey]:e.target.checked};
@@ -4803,14 +4993,14 @@ function akKodOf(x){
   if(x.tur=='saha'||x.tur=='dof')return '021';
   if(x.tur=='kurul')return '008';
   if(x.tur=='defter')return '004';
-  if(x.tur=='egitim')return '012';
-  if(x.tur=='temsilci')return '014';
-  if(x.tur=='acildurum'||x.tur=='acil_egitim')return '006';
-  if(x.tur=='mesleki')return '019';
+  if(x.tur=='egitim'||x.tur=='egitim_eksik')return '012';
+  if(x.tur=='temsilci'||x.tur=='temsilci_eksik')return '014';
+  if(x.tur=='acildurum'||x.tur=='acil_egitim'||x.tur=='ac_atama')return '006';
+  if(x.tur=='mesleki'||x.tur=='ac_iybelge')return '019';
   if(x.tur=='ekipman')return x.isOrtam?'017':'016';
   if(x.tur=='tatbikat')return '007';
   if(x.tur=='kaza')return '010';
-  if(x.tur=='yasal')return yeKodOf(x.srcId,YE[x.srcId]||{ad:x.ad,grup:x.isRisk?'risk':'plan'});
+  if(x.tur=='yasal'||x.tur=='yasal_eksik')return yeKodOf(x.srcId,YE[x.srcId]||{ad:x.ad,grup:x.isRisk?'risk':'plan'});
   return '';
 }
 async function purgeUrlEverywhere(url){
