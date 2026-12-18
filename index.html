@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>v70</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>v71</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -303,6 +303,9 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 #aredg,#skipg{width:min(580px,95vw)}
 #bsrg,#sphg{width:min(980px,97vw);padding:0 16px 16px}
 #islg{width:min(860px,96vw)}#isg{width:min(580px,95vw)}
+.kg-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--oks);color:var(--ok);border:1px solid #15803d44;cursor:pointer}
+.kg-pill:hover{filter:brightness(.95);border-color:var(--ok)}
+.kai-card{background:var(--sf);border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:12px;padding:11px 13px;margin:0 0 8px;display:grid;gap:6px;box-shadow:var(--sh)}
 .bitem.is-row{flex-wrap:wrap;gap:8px 12px}
 .bitem.is-row .zact{margin-left:auto}
 @media(max-width:640px){.bitem.is-row .zact{width:100%;justify-content:flex-end;padding-top:6px;border-top:1px solid var(--ln)}}
@@ -1040,7 +1043,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} f
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {cfg} from "./config.js";
 const app=initializeApp(cfg),auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-let uid,Y={},P={},PR={},PR_ST={},ZIY={},IS={},EV={},SB={},BU={},DF={},ET_DOC={},KR_DOC={},UY_DOC=null,TATIL_DOC=null,KZ={},RK={},EQ={},AC={},TB={},YE={},TM={},MB={},AK={},AR={},SF={},shown=[];const sel=new Set(),$=s=>document.querySelector(s)||(console.warn('Eksik öğe: '+s),stub());
+let uid,Y={},P={},PR={},PR_ST={},ZIY={},IS={},EV={},SB={},BU={},DF={},ET_DOC={},KR_DOC={},UY_DOC=null,TATIL_DOC=null,KZ={},RK={},EQ={},AC={},TB={},YE={},TM={},MB={},AK={},AR={},SF={},KG={},shown=[];const sel=new Set(),$=s=>document.querySelector(s)||(console.warn('Eksik öğe: '+s),stub());
 function stub(){return new Proxy(function(){},{get:(t,k)=>k=='style'?{}:k=='classList'?{toggle(){},add(){},remove(){}}:stub(),set:()=>true,apply:()=>stub()})}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s??'').trim().toLocaleLowerCase('tr'),slug=s=>norm(s).replace(/[^\p{L}\p{N}]+/gu,'-');
@@ -1440,6 +1443,7 @@ onSnapshot(collection(db,'users',uid,'meslekibelgeler'),s=>{MB={};s.forEach(d=>M
 onSnapshot(collection(db,'users',uid,'akislar'),s=>{AK={};s.forEach(d=>AK[d.id]=d.data());renderE();renderB()});
 onSnapshot(collection(db,'users',uid,'arsiv'),s=>{AR={};s.forEach(d=>AR[d.id]=d.data());renderE();renderB()});
 onSnapshot(collection(db,'users',uid,'sahafoto'),s=>{SF={};s.forEach(d=>SF[d.id]=d.data());if($('#sphg').open)sphRenderHist()});
+onSnapshot(collection(db,'users',uid,'kurulGecmisi'),s=>{KG={};s.forEach(d=>KG[d.id]=d.data());if(dkMode=='kur')renderDK()});
 setTimeout(()=>{renderQ();checkKzTpl();if(navigator.onLine)qFlush()},2500)});
 const iso=d=>d.toLocaleDateString('sv'),addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)},mon=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)},nextMondayIso=s=>{const d=new Date(s+'T12:00');const diff=(8-d.getDay())%7||7;d.setDate(d.getDate()+diff);return iso(d)},monthPenultimateMon=ym=>{const [y,m]=ym.split('-').map(Number);return addD(mon(iso(new Date(y,m,0,12,0))),-7)};
 const GN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'],AYLAR_TR=['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],fd=s=>s.slice(8)+'.'+s.slice(5,7),lab=i=>i=='__o'?'Dökümantasyon':i=='__i'?'İzin / Diğer':i=='__t'?'Resmî Tatil':(Y[i]?.ad||Y[i]?.kisa||i);
@@ -5034,12 +5038,31 @@ function renderDK(){const el=$('#dkbody');if(!el||!uid)return;if(eMode=='def'||e
 }
 const openItems=[...Object.entries(BU).filter(([,x])=>isAcik(x)).map(([id,x])=>({src:'Saha',id,yer:x.yer,txt:x.tespit||'',oneri:x.oneri||'',tags:x.etiketler||[]})),...Object.entries(DF).filter(([,x])=>x.durum!='giderildi'&&!(x.bulguId&&BU[x.bulguId]?.durum=='giderildi')).map(([id,x])=>({src:'Defter',id,yer:x.yer,txt:x.tespit||'',oneri:x.oneri||'',tags:x.etiketler||[]}))];
 const ymKurNow=(kurState?.yeniTarih||iso(new Date())).slice(0,7),kdDoneNow=JSON.parse(localStorage.kurDone||'{}')[ymKurNow]||{};
-let kh=`<div class="box"><div class="bt">Önceki aylık kurul tutanağı (.docx)</div><div class="bar"><label class="b p">Tutanak yükle (.docx)<input type="file" id="kurf" accept=".docx" hidden></label><button type="button" id="kurup_imz">↑ İmzalı Tutanak Yükle (Drive)</button>${getUyCfg().kur?'<button type="button" id="kurup_ust">↑ Üst Yazı Yükle (Drive)</button>':''}</div>${kurState?`<small>Yüklü: <b>${esc(kurState.fileName)}</b> (${esc(kurState.eskiNo)} · ${esc(kurState.eskiTarih)})</small>`:'<small>Önceki ayın .docx tutanağını seçin.</small>'}${kdDoneNow.tarama||kdDoneNow.ust?`<div class="yefiles">${kdDoneNow.tarama?`<a href="${esc(kdDoneNow.tarama)}" target="_blank">📄 İmzalı Kurul Tutanağı (${esc(ymKurNow)})</a>`:''}${kdDoneNow.ust?`<a href="${esc(kdDoneNow.ust)}" target="_blank">📄 Kurul Üst Yazısı (${esc(ymKurNow)})</a>`:''}</div>`:''}</div>`;
-if(kurState&&openItems.length)kh+=`<div class="box"><div class="bt">Açık maddelerden yeni karara ekle</div>`+openItems.slice(0,8).map((m,i)=>`<div class="row"><div><span class="pill w">${m.src}</span> ${m.yer?`<small>${esc(lab(m.yer))} · </small>`:''}${esc(m.txt.slice(0,130))}</div><button class="p" data-ktok="${i}">Karara ekle</button></div>`).join('')+'</div>';
+const kgEntries=Object.entries(KG).sort((a,b)=>a[0].localeCompare(b[0]));
+const kgShortLbl=ym=>{const p=String(ym||'').split('-');return p.length==2?`${+p[1]}/${p[0].slice(2)}`:ym};
+const kgBadges=kgEntries.length?`<div class="bar" style="padding:4px 0 0;gap:5px">${kgEntries.map(([ym,x])=>`<button type="button" class="kg-pill" data-kgview="${esc(ym)}" title="${esc(x.dosyaAd||ym)} (${(x.kararlar||[]).length} karar) — incelemek için tıklayın">🟢 ${esc(kgShortLbl(ym))}</button>`).join('')}</div>`:'<small>Henüz hafızada eski kurul tutanağı yok. 2025 dosyalarını yükleyip 2026\'yı Drive\'dan okutabilirsin.</small>';
+let kh=`<div class="box"><div class="bt">Önceki aylık kurul tutanağı (.docx)</div><div class="bar"><label class="b p">Tutanak yükle (.docx)<input type="file" id="kurf" accept=".docx" hidden></label><button type="button" id="kurup_imz">↑ İmzalı Tutanak Yükle (Drive)</button>${getUyCfg().kur?'<button type="button" id="kurup_ust">↑ Üst Yazı Yükle (Drive)</button>':''}</div>${kurState?`<small>Yüklü: <b>${esc(kurState.fileName)}</b> (${esc(kurState.eskiNo)} · ${esc(kurState.eskiTarih)})</small>`:'<small>Önceki ayın .docx tutanağını seçin.</small>'}${kdDoneNow.tarama||kdDoneNow.ust?`<div class="yefiles">${kdDoneNow.tarama?`<a href="${esc(kdDoneNow.tarama)}" target="_blank">📄 İmzalı Kurul Tutanağı (${esc(ymKurNow)})</a>`:''}${kdDoneNow.ust?`<a href="${esc(kdDoneNow.ust)}" target="_blank">📄 Kurul Üst Yazısı (${esc(ymKurNow)})</a>`:''}</div>`:''}</div>
+<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="bt" style="margin:0">📚 AI Kurul Hafızası (${kgEntries.length} dönem)</div><span class="bar" style="padding:0;gap:6px"><label class="b" style="padding:6px 10px;font-size:.8rem">↑ Eski Tutanakları Yükle (.docx)<input type="file" id="kgf" accept=".docx" multiple hidden></label><button type="button" id="kgdrv" style="padding:6px 10px;font-size:.8rem">↻ Drive'dan (008) Oku</button></span></div>${kgBadges}</div>`;
+if(kurState){
+  const kaiCards=kurAiOneriler.length?`<div style="margin-top:8px">${kurAiOneriler.map((o,i)=>`<div class="kai-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><span class="pill" style="font-size:.72rem;padding:2px 8px">${esc(o.kategori||'Öneri')}</span> <b style="margin-left:4px">${esc(o.konu)}</b></div><span class="bar" style="padding:0;gap:4px;flex:none"><button type="button" class="p" data-kaiadd="${i}" style="padding:5px 10px;font-size:.8rem">＋ Karara Ekle</button><button type="button" data-kairm="${i}" style="padding:5px 8px;font-size:.78rem" title="Öneriyi gizle">×</button></span></div><div style="font-size:.87rem;line-height:1.45"><b>Gerekçe:</b> ${esc(o.gerekce)}</div><div style="font-size:.87rem;line-height:1.45"><b>Alınan Karar:</b> ${esc(o.karar)}</div><small>Termin: <b>${esc(o.termin||'İvedilikle')}</b> · Sorumlu: <b>${esc(o.sorumlu||'Üst İşveren')}</b></small></div>`).join('')}</div>`:'<small style="display:block;margin-top:4px">AI; açık uygunsuzluklar, yaklaşan yasal/eğitim/ekipman süreleri, mevsimsel ve faaliyet riskleri, son kazalar ve kurul hafızasındaki geçmiş kararları inceleyip yeni kurul maddeleri önerir.</small>';
+  kh+=`<div class="box" style="background:var(--as);border-color:var(--ac)"><div class="bt">✨ AI Kurul Kararı Önerileri</div><div class="bar" style="padding:0;gap:6px"><input id="kai_focus" value="${esc(kurAiFocus)}" placeholder="Odak notu (isteğe bağlı: örn. kış tedbirleri, mezbahalar, elektrik…)" style="flex:1;min-width:200px"><button type="button" class="p" id="kai_go">${kurAiOneriler.length?'↻ Yeni Öneriler Getir':'✨ AI ile Karar Önerileri Oluştur'}</button></div>${kaiCards}</div>`;
+  if(openItems.length)kh+=`<details class="box" style="padding:9px 13px"><summary style="cursor:pointer;font-weight:700;font-size:.86rem;color:var(--mu)">Açık saha / defter maddelerinden tek tek seç (${openItems.length})</summary><div style="margin-top:8px">`+openItems.slice(0,12).map((m,i)=>`<div class="row"><div><span class="pill w">${m.src}</span> ${m.yer?`<small>${esc(lab(m.yer))} · </small>`:''}${esc(m.txt.slice(0,130))}</div><button class="p" data-ktok="${i}">Karara ekle</button></div>`).join('')+'</div></details>';
+}
 if(kurState){const dtVal=kurState.yeniTarih||iso(new Date()),dObj=new Date(dtVal+'T12:00'),donVal=kurState.yeniDonem||`${dObj.getFullYear()}-${String(dObj.getMonth()+1).padStart(2,'0')}`,tStr=kurState.yeniTarihStr||`${String(dObj.getDate()).padStart(2,'0')}.${String(dObj.getMonth()+1).padStart(2,'0')}.${dObj.getFullYear()}`,ayAd=AYLAR_TR[dObj.getMonth()+1]||'',fileOut=`Veterinerlik ${donVal} ${ayAd} İSG Kurul Tutanağı.docx`.replace(/\s+/g,' '),degismeyen=kurState.devreden.some(d=>(d.durum||'').trim()=='Uygulama sonucu bekleniyor.');kh+=`<div class="box"><div class="bt">Yeni kurul bilgileri</div><div class="bar"><label>Tarih <input type="date" id="kdt" value="${esc(dtVal)}"></label><label>Toplantı No <input id="kdon" value="${esc(donVal)}"></label><label>Belge Tarihi <input id="ktstr" value="${esc(tStr)}"></label></div></div><div class="bt">Devreden kararlar (Gündem 2)</div>`+kurState.devreden.map((dk,i)=>`<div class="box" data-dkb="${i}"><div class="bt">Karar 2 (${esc(donVal)}/002)</div><input data-dkf="konu" value="${esc(dk.konu)}" style="width:100%;margin-bottom:6px"><div class="kv"><textarea data-dkf="gerekce" rows="2">${esc(dk.gerekce)}</textarea><textarea data-dkf="karar" rows="2">${esc(dk.karar)}</textarea></div><div class="dkwarn"><b style="color:#dc2626">⚠ Mevcut durumu kontrol edin:</b></div><div class="bar"><input data-dkf="durum" value="${esc(dk.durum)}" style="flex:1"><input data-dkf="termin" value="${esc(dk.termin)}" style="width:120px"><input data-dkf="sorumlu" value="${esc(dk.sorumlu)}" style="flex:1"></div></div>`).join('')+(degismeyen?'<div class="dkwarn"><b style="color:#dc2626">Mevcut durumu değiştirmeyecek misin? Geçen ayki kararın durumu hâlâ "Uygulama sonucu bekleniyor." olarak kalmış.</b></div>':'')+`<div class="bt">Yeni kararlar (Gündem 3+)</div>`+kurState.yeniKararlar.map((yk,i)=>`<div class="box" data-ykb="${i}"><div class="bar" style="justify-content:space-between"><b>Karar ${3+i} (${esc(donVal)}/${String(3+i).padStart(3,'0')})</b><span class="bar" style="padding:0;gap:5px"><button type="button" data-ykai="all" data-yki="${i}" style="padding:4px 9px;font-size:.78rem" title="Konuyu düzeltip gerekçe ve kararı AI ile oluştur">✨ AI Tümünü Doldur</button><button type="button" data-ykdel="${i}" style="padding:4px 9px;font-size:.78rem">Sil</button></span></div><div class="bar" style="padding:0 0 6px;gap:6px"><input data-ykf="konu" value="${esc(yk.konu)}" placeholder="Karar konusu" style="flex:1;min-width:180px"><button type="button" data-ykai="konu" data-yki="${i}" style="padding:6px 10px;font-size:.78rem;white-space:nowrap" title="Sadece konuyu AI ile düzenle">✨ AI</button></div><div class="kv"><div style="display:grid;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Gerekçe</b></small><button type="button" data-ykai="gerekce" data-yki="${i}" style="padding:3px 8px;font-size:.74rem" title="Sadece gerekçeyi AI ile düzenle">✨ AI</button></div><textarea data-ykf="gerekce" rows="3">${esc(yk.gerekce)}</textarea></div><div style="display:grid;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Alınan Karar / Uygulama</b></small><button type="button" data-ykai="karar" data-yki="${i}" style="padding:3px 8px;font-size:.74rem" title="Sadece alınan kararı AI ile düzenle">✨ AI</button></div><textarea data-ykf="karar" rows="3">${esc(yk.karar)}</textarea></div></div><div class="bar"><input data-ykf="durum" value="${esc(yk.durum)}" style="flex:1"><input data-ykf="termin" value="${esc(yk.termin)}" style="width:120px"><input data-ykf="sorumlu" value="${esc(yk.sorumlu)}" style="flex:1"></div></div>`).join('')+`<form class="box" id="ykaddf"><div class="bt">Yeni karar ekle</div><div class="bar" style="padding:0;gap:6px"><input id="yk_k" placeholder="Yeni karar konusu (kısa not yazıp AI ile Doldur'a basabilirsin)" style="flex:1;min-width:200px" required><button type="button" class="p" data-yknewai="all" style="padding:8px 11px;font-size:.82rem;white-space:nowrap" title="Konuyu düzeltir, gerekçe ve kararı otomatik yazar">✨ AI ile Doldur</button><button type="button" data-yknewai="konu" style="padding:8px 10px;font-size:.8rem;white-space:nowrap" title="Sadece konuyu AI ile düzenle">✨ Konu</button></div><div class="kv"><div style="display:grid;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Gerekçe</b></small><button type="button" data-yknewai="gerekce" style="padding:3px 8px;font-size:.74rem" title="Gerekçeyi AI ile düzenle / yaz">✨ AI</button></div><textarea id="yk_g" rows="3" placeholder="Gerekçe"></textarea></div><div style="display:grid;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Alınan Karar / Uygulama</b></small><button type="button" data-yknewai="karar" style="padding:3px 8px;font-size:.74rem" title="Alınan kararı AI ile düzenle / yaz">✨ AI</button></div><textarea id="yk_a" rows="3" placeholder="Alınan Karar / Uygulama"></textarea></div></div><div class="bar"><input id="yk_d" value="Uygulama sonucu bekleniyor." style="flex:1"><input id="yk_t" value="İvedilikle" style="width:120px"><input id="yk_s" value="Üst İşveren" style="flex:1"><button class="p">+ Karar Ekle</button></div></form><div class="bar"><button class="p" id="kgen">Yeni Tutanağı İndir (${esc(fileOut)})</button></div>`}
 el.innerHTML=kh;
 $('#kurup_imz').onclick=()=>{const dt0=kurState?.yeniTarih||iso(new Date()),ym0=dt0.slice(0,7);triggerDrvUpload(drvPath('008',dt0),'Kurul_Imzali_'+ym0,rec=>{const kd=JSON.parse(localStorage.kurDone||'{}');kd[ym0]={...(kd[ym0]||{}),tarama:rec.url};localStorage.kurDone=JSON.stringify(kd);renderDK();renderE()})};
 const ku=$('#kurup_ust');if(ku)ku.onclick=()=>{const dt0=kurState?.yeniTarih||iso(new Date()),ym0=dt0.slice(0,7);triggerDrvUpload(drvPath('008',dt0),'Kurul_UstYazi_'+ym0,rec=>{const kd=JSON.parse(localStorage.kurDone||'{}');kd[ym0]={...(kd[ym0]||{}),ust:rec.url};localStorage.kurDone=JSON.stringify(kd);renderDK();renderE()})};
+$('#kgf').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(files.length)await kgImportLocalFiles(files)};
+$('#kgdrv').onclick=()=>kgSyncFromDrive();
+el.querySelectorAll('[data-kgview]').forEach(btn=>btn.onclick=()=>kgOpenDetail(btn.dataset.kgview));
+if($('#kai_focus'))$('#kai_focus').oninput=e=>{kurAiFocus=e.target.value};
+if($('#kai_go'))$('#kai_go').onclick=()=>runKurAiSuggest($('#kai_go'));
+el.querySelectorAll('[data-kaiadd]').forEach(btn=>btn.onclick=()=>{
+  const idx=+btn.dataset.kaiadd,o=kurAiOneriler[idx];if(!o||!kurState)return;
+  kurState.yeniKararlar.push({konu:o.konu||'',gerekce:o.gerekce||'',karar:o.karar||'',durum:'Uygulama sonucu bekleniyor.',termin:o.termin||'İvedilikle',sorumlu:o.sorumlu||'Üst İşveren'});
+  kurAiOneriler.splice(idx,1);renderDK();tst('Öneri yeni kararlara eklendi ✓');
+});
+el.querySelectorAll('[data-kairm]').forEach(btn=>btn.onclick=()=>{kurAiOneriler.splice(+btn.dataset.kairm,1);renderDK()});
 $('#kurf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{up('Tutanak okunuyor…',null);kurState=await parseKurulFile(f);kurState.yeniTarih=kurState.nextDate;const dObj=new Date(kurState.nextDate+'T12:00');kurState.yeniDonem=`${dObj.getFullYear()}-${String(dObj.getMonth()+1).padStart(2,'0')}`;kurState.yeniTarihStr=`${String(dObj.getDate()).padStart(2,'0')}.${String(dObj.getMonth()+1).padStart(2,'0')}.${dObj.getFullYear()}`;$('#up').hidden=true;renderDK();tst('Tutanak okundu ✓')}catch(err){up('✗ Okunamadı: '+esc(err.message),null,'er')}};
 if(kurState){$('#kdt').onchange=e=>{kurState.yeniTarih=e.target.value;const dObj=new Date(kurState.yeniTarih+'T12:00');if(!isNaN(dObj)){kurState.yeniDonem=`${dObj.getFullYear()}-${String(dObj.getMonth()+1).padStart(2,'0')}`;kurState.yeniTarihStr=`${String(dObj.getDate()).padStart(2,'0')}.${String(dObj.getMonth()+1).padStart(2,'0')}.${dObj.getFullYear()}`;renderDK()}};$('#kdon').oninput=e=>kurState.yeniDonem=e.target.value;$('#ktstr').oninput=e=>kurState.yeniTarihStr=e.target.value;el.querySelectorAll('[data-dkb]').forEach(box=>box.oninput=ev=>{if(ev.target.dataset.dkf)kurState.devreden[+box.dataset.dkb][ev.target.dataset.dkf]=ev.target.value});el.querySelectorAll('[data-ykb]').forEach(box=>box.oninput=ev=>{if(ev.target.dataset.ykf)kurState.yeniKararlar[+box.dataset.ykb][ev.target.dataset.ykf]=ev.target.value});
 const runKurAi=async(btn,mode,getVals,applyVals)=>{
@@ -5047,7 +5070,7 @@ const runKurAi=async(btn,mode,getVals,applyVals)=>{
   if(!v.konu&&!(mode=='gerekce'&&v.gerekce)&&!(mode=='karar'&&v.karar))return alert('Önce en azından karar konusunu yazın.');
   const origTxt=btn.textContent;btn.disabled=true;btn.textContent='⏳ AI…';
   try{
-    const sys='Sen Türkiye 6331 sayılı İş Sağlığı ve Güvenliği Kanunu ve ilgili yönetmeliklere hakim kıdemli bir İSG Uzmanısın. Kamu kurumu İSG Kurul Toplantı Tutanağı için resmi, net, uygulanabilir ve özlü Türkçe metinler hazırlarsın.';
+    const sys='Sen Türkiye 6331 sayılı İş Sağlığı ve Güvenliği Kanunu ve ilgili yönetmeliklere hakim kıdemli bir İSG Uzmanısın. Kamu kurumu İSG Kurul Toplantı Tutanağı için resmi, net, uygulanabilir ve özlü Türkçe metinler hazırlarsın. GEREKÇE alanı mutlaka 2-3 net ve kısa cümleden oluşmalı, gereksiz uzun paragraflar yazılmamalıdır.';
     if(mode=='all'){
       const res=await aiCall(sys+' Verilen karar konusunu (ve varsa taslak gerekçe/karar notlarını) resmi İSG Kurul Tutanağı diline uygun şekilde düzenle. Konuyu netleştir, yasal/teknik bir Gerekçe yaz ve somut bir Alınan Karar / Uygulama cümlesi oluştur. SADECE JSON döndür: {"konu":"...","gerekce":"...","karar":"..."}',[{text:`Konu: ${v.konu}\nMevcut Gerekçe: ${v.gerekce||'-'}\nMevcut Karar: ${v.karar||'-'}`}]);
       applyVals({konu:res.konu||v.konu,gerekce:res.gerekce||v.gerekce,karar:res.karar||v.karar});
@@ -6436,6 +6459,197 @@ $('#sph_clr').onclick=()=>{if(sphBusy)return;sphClearUrls();sphQueue=[];sphRende
 $('#sph_go').onclick=()=>sphRunUpload(false);
 $('#sph_retry').onclick=()=>sphRunUpload(true);
 $('#sph_hist').onclick=async e=>{const p=e.target.dataset?.sphcp;if(p){try{await navigator.clipboard.writeText(p)}catch{}tst('Klasör yolu kopyalandı ✓')}};
+
+// === AI Kurul Hafızası (Firestore kurulGecmisi + Drive 008 Okuyucu) & Akıllı AI Kurul Kararı Önerici ===
+let kurAiOneriler=[],kurAiFocus='';
+function inferYmFromTextOrName(name,eskiTarih='',eskiNo=''){
+  const m1=String(eskiTarih||'').match(/(\d{2})\.(\d{2})\.(20\d{2})/);
+  if(m1)return `${m1[3]}-${m1[2]}`;
+  const m2=String(eskiNo||'').match(/(20\d{2})[-./](\d{1,2})/);
+  if(m2)return `${m2[1]}-${String(+m2[2]).padStart(2,'0')}`;
+  const fn=String(name||'');
+  const m3=fn.match(/(20\d{2})[-_.\s](\d{1,2})(?!\d)/);
+  if(m3&&+m3[2]>=1&&+m3[2]<=12)return `${m3[1]}-${String(+m3[2]).padStart(2,'0')}`;
+  const m4=fn.match(/(?:^|[^\d])(\d{1,2})[-_.](20\d{2})(?:[^\d]|$)/);
+  if(m4&&+m4[1]>=1&&+m4[1]<=12)return `${m4[2]}-${String(+m4[1]).padStart(2,'0')}`;
+  const sa=trAscii(fn);
+  const ym4=sa.match(/(20\d{2})/);
+  const moHit=sa.match(/\b(ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)\b/);
+  if(ym4&&moHit)return `${ym4[1]}-${String(TR_AY_MAP[moHit[1]]).padStart(2,'0')}`;
+  const d0=findDate(fn);
+  if(d0)return d0.slice(0,7);
+  return '';
+}
+async function extractKurulMemoryFromBuffer(buf,fileName){
+  await yZip();
+  const zip=await window.JSZip.loadAsync(buf);
+  const docFile=zip.file('word/document.xml');
+  if(!docFile)throw new Error('Geçerli .docx içeriği bulunamadı');
+  const xmlStr=await docFile.async('string');
+  const xmlDoc=new DOMParser().parseFromString(xmlStr,'application/xml');
+  const body=xmlDoc.getElementsByTagNameNS(W_NS,'body')[0];
+  const tbls=body?chBy(body,'tbl'):[];
+  let eskiNo='',eskiTarih='',kararlar=[];
+  if(tbls.length>=4){
+    try{
+      const t0Tcs=chBy(chBy(tbls[0],'tr')[0],'tc');
+      eskiNo=tcText(t0Tcs[1]).trim();
+      eskiTarih=tcText(t0Tcs[3]).trim();
+    }catch{}
+    const t3Trs=chBy(tbls[3],'tr');
+    for(let b=0;b<Math.floor(t3Trs.length/7);b++){
+      const base=b*7,tcOf=(r,c)=>chBy(t3Trs[base+r],'tc')[c];
+      const konu=tcText(tcOf(2,1)).replace(/^Gündem\s*\d+\.\s*/i,'').trim();
+      const gerekce=tcText(tcOf(2,2)).trim();
+      const karar=tcText(tcOf(4,1)).trim();
+      const durum=tcText(tcOf(6,1)).trim();
+      if(konu||karar)kararlar.push({konu:konu.slice(0,220),gerekce:gerekce.slice(0,450),karar:karar.slice(0,500),durum:durum.slice(0,140)});
+    }
+  }
+  if(!kararlar.length){
+    const plain=xmlStr.replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,' ').replace(/[ \t]+/g,' ').trim();
+    const lines=plain.split('\n').map(s=>s.trim()).filter(s=>s.length>18).slice(0,12);
+    if(lines.length)kararlar=[{konu:fileName.replace(/\.docx$/i,''),gerekce:'',karar:lines.join(' | ').slice(0,900),durum:''}];
+  }
+  const donem=inferYmFromTextOrName(fileName,eskiTarih,eskiNo);
+  if(!donem)throw new Error(`"${fileName}" dosyasından yıl/ay bilgisi okunamadı (dosya adına 2025-06 gibi dönem ekleyin).`);
+  const mD=eskiTarih.match(/(\d{2})\.(\d{2})\.(20\d{2})/);
+  const tarih=mD?`${mD[3]}-${mD[2]}-${mD[1]}`:(donem+'-01');
+  return {donem,tarih,dosyaAd:fileName,eskiNo,kararlar};
+}
+async function kgImportLocalFiles(files){
+  const valid=files.filter(f=>f&&/\.docx$/i.test(f.name||''));
+  if(!valid.length)return alert('Lütfen .docx formatında kurul tutanağı dosyaları seçin.');
+  up(`${valid.length} eski kurul tutanağı okunuyor…`,10);
+  let ok=0,errs=[];
+  for(let i=0;i<valid.length;i++){
+    const f=valid[i];
+    up(`Okunuyor (${i+1}/${valid.length}): ${esc(f.name)}`,Math.round((i+0.4)/valid.length*100));
+    try{
+      const rec=await extractKurulMemoryFromBuffer(await f.arrayBuffer(),f.name);
+      await setDoc(doc(db,'users',uid,'kurulGecmisi',rec.donem),{
+        ...rec,kaynak:'yukleme',driveId:'',guncelleme:new Date().toISOString()
+      },{merge:true});
+      ok++;
+    }catch(er){errs.push(`${f.name}: ${er.message}`)}
+  }
+  if(errs.length)up(`⚠ ${ok} tutanak hafızaya alındı, ${errs.length} dosya okunamadı:<br><small>${esc(errs.slice(0,3).join(' · '))}</small>`,100,'er');
+  else up(`✓ ${ok} eski kurul tutanağı AI hafızasına kaydedildi`,100,'ok');
+}
+function b64ToBytes(b64Str){
+  const bin=atob(b64Str),arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+  return arr;
+}
+async function kgSyncFromDrive(){
+  if(!gd().u||!gd().t)return alert('Önce Ayarlar bölümünden Google Drive bağlantısını girin.');
+  up('Drive 008-KURUL TOPLANTI TUTANAKLARI klasörü taranıyor…',15);
+  try{
+    const res=await post({scan:1});
+    if(!res||!Array.isArray(res.files))throw new Error('Drive taraması yapılamadı. Güncel Code.gs dağıtımını kontrol edin.');
+    const kurFiles=res.files.filter(f=>{
+      const p=String(f.path||''),ad=String(f.ad||'');
+      return (p.startsWith('008-')||p.includes('/008-'))&&/\.docx$/i.test(ad)&&!ad.startsWith('~$');
+    });
+    if(!kurFiles.length){up('Drive 008 klasöründe .docx kurul tutanağı bulunamadı.',100,'ok');return}
+    const existingIds=new Set(Object.values(KG).map(x=>x.driveId).filter(Boolean));
+    const todo=kurFiles.filter(f=>{
+      if(existingIds.has(f.id))return false;
+      const gYm=inferYmFromTextOrName(f.ad+' '+(f.path||''));
+      if(gYm&&KG[gYm]&&KG[gYm].kaynak=='drive')return false;
+      return true;
+    });
+    if(!todo.length){up(`✓ Drive 008 klasöründeki tüm .docx tutanaklar (${kurFiles.length} dosya) zaten hafızada`,100,'ok');return}
+    let ok=0,errs=[];
+    for(let i=0;i<todo.length;i++){
+      const f=todo[i];
+      up(`Drive'dan okunuyor (${i+1}/${todo.length}): ${esc(f.ad)}`,Math.round((i+0.4)/todo.length*100));
+      try{
+        const j=await post({get:f.id});
+        if(!j.veri)throw new Error('Dosya içeriği alınamadı');
+        const bytes=b64ToBytes(j.veri);
+        const rec=await extractKurulMemoryFromBuffer(bytes,f.ad);
+        await setDoc(doc(db,'users',uid,'kurulGecmisi',rec.donem),{
+          ...rec,kaynak:'drive',driveId:f.id,guncelleme:new Date().toISOString()
+        },{merge:true});
+        ok++;
+      }catch(er){errs.push(`${f.ad}: ${er.message}`)}
+    }
+    if(errs.length)up(`⚠ Drive'dan ${ok} tutanak hafızaya alındı, ${errs.length} dosya okunamadı:<br><small>${esc(errs.slice(0,3).join(' · '))}</small>`,100,'er');
+    else up(`✓ Drive'dan ${ok} kurul tutanağı okunup AI hafızasına eklendi`,100,'ok');
+  }catch(err){up('✗ Drive okuma hatası: '+esc(hm(err)),null,'er')}
+}
+function kgOpenDetail(ym){
+  const x=KG[ym];if(!x)return;
+  const p=ym.split('-'),lbl=`${AYLAR_TR[+p[1]]||p[1]} ${p[0]} (${+p[1]}/${p[0].slice(2)})`;
+  $('#knmt').textContent=`Kurul Hafızası — ${lbl}`;
+  const ks=x.kararlar||[];
+  $('#knmb').innerHTML=`<div class="bar" style="justify-content:space-between;margin-bottom:8px"><small>Dosya: <b>${esc(x.dosyaAd||'-')}</b> · Kaynak: ${x.kaynak=='drive'?'Google Drive (008)':'Manuel Yükleme'} · ${ks.length} karar</small><button type="button" id="kgdel_btn" style="color:#dc2626;border-color:#dc262666;padding:5px 10px;font-size:.8rem">Hafızadan Sil</button></div>`
+    +(ks.map((k,i)=>`<div class="box" style="margin:0 0 8px"><b>${i+1}. ${esc(k.konu||'(Konusuz)')}</b>${k.gerekce?`<div style="margin-top:4px;font-size:.86rem"><b>Gerekçe:</b> ${esc(k.gerekce)}</div>`:''}${k.karar?`<div style="margin-top:4px;font-size:.86rem"><b>Karar:</b> ${esc(k.karar)}</div>`:''}${k.durum?`<small style="display:block;margin-top:4px">Durum: ${esc(k.durum)}</small>`:''}</div>`).join('')||'<small>Karar metni yok.</small>');
+  $('#kgdel_btn').onclick=()=>{if(confirm(`${lbl} dönemi AI kurul hafızasından silinsin mi?`)){deleteDoc(doc(db,'users',uid,'kurulGecmisi',ym)).catch(err=>alert(err.message));$('#knm').close();tst('Hafızadan silindi')}};
+  $('#knm').showModal();
+}
+function buildKurAiContext(){
+  const dtVal=kurState?.yeniTarih||iso(new Date()),mo=+(dtVal.slice(5,7)||1),ayAd=AYLAR_TR[mo]||'';
+  const mevsim=mo==12||mo<=2?'Kış':mo<=5?'İlkbahar':mo<=8?'Yaz':'Sonbahar';
+  const ap=act();
+  // Yerleşkeler & faaliyetler (ad/TC yok)
+  const sites=Object.entries(Y).map(([id,y])=>({
+    ad:y.kisa||y.ad||id,daire:(y.daire||'').replace(' Dairesi Başkanlığı',''),faaliyet:y.faal||'',
+    calisan:ap.filter(p=>ys(p).includes(id)).length
+  }));
+  // Çalışan görev dağılımı (ad/TC yok)
+  const roleMap={};
+  ap.forEach(p=>{const g=(p.fiiliGorev||p.meslek||'Belirtilmemiş').trim();roleMap[g]=(roleMap[g]||0)+1});
+  const gorevler=Object.entries(roleMap).sort((a,b)=>b[1]-a[1]).slice(0,25).map(([g,n])=>`${g} (${n})`);
+  // Açık saha uygunsuzlukları
+  const acikSaha=Object.values(BU).filter(isAcik).slice(0,45).map(x=>`${x.yer?lab(x.yer):'Genel'}: ${(x.tespit||'').slice(0,130)}`);
+  // Eğitim, ekipman, tatbikat, yasal evrak, acil durum, temsilci, mesleki belge özetleri
+  const egSts=ap.map(p=>egStatus(p).code);
+  const egitimOzet={toplam:ap.length,suresiDolan:egSts.filter(c=>c=='doldu').length,yaklasan:egSts.filter(c=>c=='yak').length,egitimsiz:egSts.filter(c=>c=='yok').length,eksikEvrak:egSts.filter(c=>c=='eksik').length};
+  const ekipmanUyari=Object.values(EQ).map(x=>({x,st:eqDurum(x)})).filter(r=>r.st.warn).slice(0,20).map(r=>`${lab(r.x.yer)} - ${r.x.ad} (${r.st.lbl}${r.st.nx?', '+fmtD(r.st.nx):''})`);
+  const tatbikatUyari=Object.values(TB).map(x=>({x,st:tbDurum(x)})).filter(r=>r.st.warn).slice(0,12).map(r=>`${lab(r.x.yer)} - ${r.x.tur} (${r.st.lbl})`);
+  const yasalUyari=Object.values(YE).map(x=>({x,st:yeDurum(x)})).filter(r=>r.st.warn||r.st.code=='tarihsiz').map(r=>`${r.x.ad} (${r.st.lbl})`);
+  const iySt=getFirstAidStats();
+  const acUyari={degisiklik:Object.values(AC).filter(x=>acStatus(x)[0]=='w').length,belgesizIlkYardimUyesi:iySt.teamNoCertCount,atanmamisIlkyardimci:iySt.unassignedCount};
+  const tmOzet={mevcut:Object.values(TM).filter(x=>tmStatus(x)[0]=='ok').length,gereken:tmQuota(ap.length)};
+  const mbUyariCnt=Object.values(MB).filter(x=>(!P[x.tc]||(P[x.tc].durum!='cikis'&&P[x.tc].durum!='nakil'))&&mbStatus(x).warn).length;
+  // Son kazalar & ramak kalalar (ad/TC kesinlikle yok!)
+  const sonKazalar=Object.values(KZ).sort((a,b)=>(b.tarih||'').localeCompare(a.tarih||'')).slice(0,10).map(k=>`${fmtD(k.tarih)} · ${k.yer?lab(k.yer):'Genel'} · ${k.tur||''} · ${k.nedeni||''} · ${k.uzuv||''} · ${k.sebep||''}`);
+  const acikRamak=Object.values(RK).filter(r=>r.durum!='giderildi').slice(0,8).map(r=>`${r.yer?lab(r.yer):'Genel'}: ${(r.olay||'').slice(0,110)}`);
+  // Mevcut gündemdeki konular (tekrar etmesin)
+  const mevcutGundem=[...(kurState?.devreden||[]),...(kurState?.yeniKararlar||[])].map(x=>x.konu).filter(Boolean);
+  // Kurul Hafızası (kronolojik konular + son 2 dönemin üslup örneği)
+  const kgSorted=Object.entries(KG).sort((a,b)=>a[0].localeCompare(b[0]));
+  const gecmisKonular=kgSorted.map(([ym,x])=>`${ym}: ${(x.kararlar||[]).map(k=>k.konu).filter(Boolean).join(' | ')}`).slice(-18);
+  const uslubOrnek=kgSorted.slice(-2).flatMap(([ym,x])=>(x.kararlar||[]).slice(0,2).map(k=>({donem:ym,konu:k.konu,gerekce:k.gerekce,karar:k.karar})));
+  return {
+    kurum:KR().ad||'Belediye',tehlikeSinifi:KR().teh||'Çok tehlikeli',
+    toplantiTarihi:fmtD(dtVal),ay:ayAd,mevsim,
+    yerleskeler:sites,gorevDagilimi:gorevler,
+    acikSahaUygunsuzluklari:acikSaha,
+    egitimOzet,ekipmanUyari,tatbikatUyari,yasalUyari,acilDurumUyari:acUyari,calisanTemsilcisi:tmOzet,meslekiBelgeUyariSayisi:mbUyariCnt,
+    sonKazalar,acikRamakKalalar:acikRamak,
+    buAykiMevcutGundem:mevcutGundem,
+    gecmisKurulKararlari:gecmisKonular,
+    kurumUslupOrnekleri:uslubOrnek
+  };
+}
+async function runKurAiSuggest(btn){
+  const orig=btn.textContent;btn.disabled=true;btn.textContent='⏳ AI inceliyor…';
+  try{
+    const ctx=buildKurAiContext();
+    const focus=($('#kai_focus')?.value||'').trim();
+    const sys='Sen Türkiye 6331 sayılı İş Sağlığı ve Güvenliği Kanunu\'na hakim kıdemli bir İSG Uzmanısın. Verilen kurum durumunu (yerleşke faaliyetleri, çalışan görevleri, açık saha uygunsuzlukları, yaklaşan yasal/eğitim/ekipman/tatbikat süreleri, iş kazaları, mevsimsel riskler ve geçmiş kurul kararları hafızası) bütünsel olarak değerlendir ve bu ayın İSG Kurul Toplantısı için 6 adet yüksek kaliteli, somut ve uygulanabilir YENİ KURUL KARARI öner.\nKurallar:\n1) Asla çalışan adı veya kişisel veri yazma.\n2) "buAykiMevcutGundem" içindeki konuları tekrar önerme.\n3) "gecmisKurulKararlari"nda yakın zamanda alınmış konuları gereksiz tekrar etme; ancak kronikleşen veya mevsimsel olarak yeniden gündeme gelmesi gerekenleri gerekçelendirerek önerebilirsin. "kurumUslupOrnekleri"ndeki resmi üsluba uyum sağla.\n4) Birden fazla yerleşkede tekrarlayan benzer saha uygunsuzluklarını tek bir kapsamlı kurul maddesinde birleştir.\n5) GEREKÇE alanı mutlaka 2-3 net, özlü cümle olsun; uzun paragraflar yazma.\n6) Çeşitli kategorilerden öneri üret: "Saha / Kronik", "Yasal Süre", "Mevsimsel / Faaliyet", "Kaza / Önleyici", "Ekipman / Eğitim", "Acil Durum".\nSADECE JSON döndür: {"oneriler":[{"kategori":"...","konu":"...","gerekce":"...","karar":"...","termin":"İvedilikle","sorumlu":"Üst İşveren"}]}';
+    const res=await aiCall(sys,[{text:(focus?`Kullanıcının özel odak isteği: "${focus}"\n\n`:'')+'Kurum İSG Durum Özeti:\n'+JSON.stringify(ctx)}]);
+    const list=Array.isArray(res.oneriler)?res.oneriler.filter(o=>o&&(o.konu||o.karar)):[];
+    if(!list.length)return alert('AI öneri üretemedi, tekrar deneyin.');
+    kurAiOneriler=list;
+    renderDK();
+    tst(`${list.length} kurul kararı önerisi hazırlandı ✓`);
+  }catch(err){alert('AI öneri hatası: '+err.message)}
+  finally{btn.disabled=false;btn.textContent=orig}
+}
 
 pinit();
 navigator.serviceWorker?.register('sw.js');
