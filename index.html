@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İSG Takip v72</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
+<title>v73</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c2b4d">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f2f5fb;--sf:#fff;--fg:#14213d;--mu:#64748b;--ln:#e2e8f0;--ac:#2563eb;--as:#e8f0fe;--on:#fff;--wr:#b45f06;--ws:#fef3c7;--ok:#15803d;--oks:#e6f4ea;--sh:0 1px 3px #0f172a0d,0 6px 18px #0f172a0a;--rd:16px}
@@ -462,7 +462,28 @@ textarea{font:inherit;color:var(--fg);padding:10px 12px;border:1px solid var(--l
 <label class="chk"><input type="checkbox" id="uy_egt"> Eğitim Kayıtları</label>
 <label class="chk"><input type="checkbox" id="uy_rsk"> Risk Değerlendirmesi &amp; ADEP</label>
 </div><small>Seçili olan işlemlerde üst yazı dosyası yükleme kutusu görünür ve yüklenmezse Evrak yapılacaklar listesine düşer.</small></div>
-<form id="gf" class="box"><div class="bt">Yapay zeka (Gemini)</div><input id="gk" type="password" placeholder="Gemini API anahtarı"><input id="gm" placeholder="Model adı (boşsa gemini-2.5-flash)"><textarea id="gr" rows="7" placeholder="Kurallar"></textarea><div class="bar"><button class="p">Kaydet</button><button type="button" id="grs">Kuralları varsayılana döndür</button></div><small>Anahtar ve kurallar yalnızca bu cihazda saklanır.</small></form></section>
+<form id="gf" class="box"><div class="bt">Yapay zeka (Gemini)</div><input id="gk" type="password" placeholder="Gemini API anahtarı"><input id="gm" placeholder="Model adı (boşsa gemini-2.5-flash)"><textarea id="gr" rows="7" placeholder="Kurallar"></textarea><div class="bar"><button class="p">Kaydet</button><button type="button" id="grs">Kuralları varsayılana döndür</button></div><small>Anahtar ve kurallar yalnızca bu cihazda saklanır.</small></form>
+<form id="kuraif" class="box"><div class="bt">Kurul Kararı AI Ayarları (Kurul Tutanağı)</div>
+<div class="kzg2">
+  <label class="fld"><span>Gerekçe Maksimum Cümle Sayısı</span><input type="number" id="ka_mc" min="1" max="6" value="2"></label>
+  <label class="fld"><span>Tek Seferde Öneri Sayısı</span><input type="number" id="ka_cnt" min="1" max="12" value="6"></label>
+  <label class="fld"><span>Varsayılan Termin</span><input id="ka_ter" placeholder="İvedilikle"></label>
+  <label class="fld"><span>Varsayılan Sorumlu</span><input id="ka_sor" placeholder="Üst İşveren"></label>
+</div>
+<label class="fld"><span>Kurul Kararı Kuralları</span><textarea id="ka_rul" rows="10" placeholder="Kurul kararı AI kuralları"></textarea></label>
+<div class="bar"><button class="p">Kaydet</button><button type="button" id="ka_rs">Kuralları varsayılana döndür</button></div>
+<small>Bu ayarlar hem bu cihazda hem Firestore'da (<b>ayarlar/kurulAi</b>) saklanır; bilgisayar ve telefonda otomatik eşitlenir.</small></form>
+<form id="defaif" class="box"><div class="bt">Onaylı Defter AI Ayarları (Tespit ve Öneri Defteri)</div>
+<div class="bar" style="justify-content:space-between;padding:0">
+  <label class="chk"><input type="checkbox" id="da_m2inc" checked> Madde 1 çıktısının sonuna Standart 2. Maddeyi otomatik ekle</label>
+  <label class="fld" style="min-width:170px"><span>Madde 2 Öneri Sayısı</span><input type="number" id="da_m2cnt" min="1" max="8" value="3"></label>
+</div>
+<label class="fld"><span>Madde 1 Kuralları (Yüksek Risk &amp; Tekerrür)</span><textarea id="da_m1rul" rows="9" placeholder="Onaylı defter Madde 1 kuralları"></textarea></label>
+<label class="fld"><span>Standart 2. Madde Metni (Periyodik Sağlık Muayenesi)</span><textarea id="da_m2txt" rows="3" placeholder="Standart 2. madde metni"></textarea></label>
+<label class="fld"><span>Madde 2 AI Önerileri Kuralları</span><textarea id="da_m2rul" rows="3" placeholder="2. madde AI öneri kuralları"></textarea></label>
+<label class="fld"><span>Kısa Defter Taslağı Kuralları</span><textarea id="da_drfrul" rows="2" placeholder="Kısa tespit-öneri taslağı kuralları"></textarea></label>
+<div class="bar"><button class="p">Kaydet</button><button type="button" id="da_rs">Kuralları varsayılana döndür</button></div>
+<small>Bu ayarlar hem bu cihazda hem Firestore'da (<b>ayarlar/defterAi</b>) saklanır; bilgisayar ve telefonda otomatik eşitlenir.</small></form></section>
 <section id="t-y" hidden><div id="yd" hidden></div><div class="ph"><div><h2>Yerleşkeler</h2><p>Kartını açmak için bir yerleşkeye dokun</p></div><button class="p" id="yn">＋ Yerleşke ekle</button></div>
 <dialog id="yg"><div class="dlg-hd"><h2>Yerleşke bilgileri</h2><button type="button" class="dlg-x" data-cl="yg" title="Kapat" aria-label="Kapat">✕</button></div><form id="yf"><input id="f-ad" placeholder="Yerleşke adı (belediye tablosundaki gibi)" required><input id="f-kisa" placeholder="Raporlarda kullanılacak kısa ad">
 <select id="f-daire"><option value="">Daire başkanlığı seçin</option><option>Veteriner İşleri Dairesi Başkanlığı</option><option>Tarımsal Hizmetler Dairesi Başkanlığı</option></select>
@@ -1043,7 +1064,7 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} f
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {cfg} from "./config.js";
 const app=initializeApp(cfg),auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-let uid,Y={},P={},PR={},PR_ST={},ZIY={},IS={},EV={},SB={},BU={},DF={},ET_DOC={},KR_DOC={},UY_DOC=null,TATIL_DOC=null,KZ={},RK={},EQ={},AC={},TB={},YE={},TM={},MB={},AK={},AR={},SF={},KG={},shown=[];const sel=new Set(),$=s=>document.querySelector(s)||(console.warn('Eksik öğe: '+s),stub());
+let uid,Y={},P={},PR={},PR_ST={},ZIY={},IS={},EV={},SB={},BU={},DF={},ET_DOC={},KR_DOC={},UY_DOC=null,TATIL_DOC=null,KUR_AI_DOC=null,DEF_AI_DOC=null,KZ={},RK={},EQ={},AC={},TB={},YE={},TM={},MB={},AK={},AR={},SF={},KG={},shown=[];const sel=new Set(),$=s=>document.querySelector(s)||(console.warn('Eksik öğe: '+s),stub());
 function stub(){return new Proxy(function(){},{get:(t,k)=>k=='style'?{}:k=='classList'?{toggle(){},add(){},remove(){}}:stub(),set:()=>true,apply:()=>stub()})}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s??'').trim().toLocaleLowerCase('tr'),slug=s=>norm(s).replace(/[^\p{L}\p{N}]+/gu,'-');
@@ -1431,7 +1452,7 @@ onSnapshot(collection(db,'users',uid,'evraklar'),s=>{EV={};s.forEach(d=>EV[d.id]
 onSnapshot(collection(db,'users',uid,'sablonlar'),s=>{SB={};s.forEach(d=>SB[d.id]=d.data());if(!s.size&&!s.metadata.fromCache&&!localStorage.sbSeed){localStorage.sbSeed=1;seed()}fillS();renderE()});
 onSnapshot(collection(db,'users',uid,'bulgular'),s=>{BU={};s.forEach(d=>BU[d.id]=d.data());renderF();renderY();renderH();renderB();if(dkMode=='def')renderDK();if($('#srvg').open)renderSahaViewer()});
 onSnapshot(collection(db,'users',uid,'defter'),s=>{DF={};s.forEach(d=>DF[d.id]=d.data());if(dkMode=='def')renderDK();renderE();renderB()});
-onSnapshot(collection(db,'users',uid,'ayarlar'),s=>{s.forEach(d=>{if(d.id=='etiketler')ET_DOC=d.data();if(d.id=='kurum'){KR_DOC=d.data();$('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh}if(d.id=='ustyazi'){UY_DOC=d.data();localStorage.uyCfg=JSON.stringify({...UY_DEF,...UY_DOC});initUyUI();renderE();renderB()}if(d.id=='tatiller'){TATIL_DOC=d.data().items||{};localStorage.customHolidays=JSON.stringify(TATIL_DOC);renderH();renderB();renderTatList()}});zetRender();renderB();renderD();if($('#eglg').open)renderEgList();if(pMode=='eg')renderPEg();if($('#yelg').open)renderYeList()});
+onSnapshot(collection(db,'users',uid,'ayarlar'),s=>{s.forEach(d=>{if(d.id=='etiketler')ET_DOC=d.data();if(d.id=='kurum'){KR_DOC=d.data();$('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh}if(d.id=='ustyazi'){UY_DOC=d.data();localStorage.uyCfg=JSON.stringify({...UY_DEF,...UY_DOC});initUyUI();renderE();renderB()}if(d.id=='tatiller'){TATIL_DOC=d.data().items||{};localStorage.customHolidays=JSON.stringify(TATIL_DOC);renderH();renderB();renderTatList()}if(d.id=='kurulAi'){KUR_AI_DOC=d.data();localStorage.kurAiCfg=JSON.stringify({...KUR_AI_DEF,...KUR_AI_DOC});initAiRuleUI()}if(d.id=='defterAi'){DEF_AI_DOC=d.data();localStorage.defAiCfg=JSON.stringify({...DEF_AI_DEF,...DEF_AI_DOC});initAiRuleUI()}});zetRender();renderB();renderD();if($('#eglg').open)renderEgList();if(pMode=='eg')renderPEg();if($('#yelg').open)renderYeList()});
 onSnapshot(collection(db,'users',uid,'kazalar'),s=>{KZ={};s.forEach(d=>KZ[d.id]=d.data());renderK();renderD();renderE()});
 onSnapshot(collection(db,'users',uid,'ramakkala'),s=>{RK={};s.forEach(d=>RK[d.id]=d.data());renderK()});
 onSnapshot(collection(db,'users',uid,'ekipmanlar'),s=>{EQ={};s.forEach(d=>EQ[d.id]=d.data());renderD();renderB();renderE();if($('#eqlg').open)renderEqList()});
@@ -2614,6 +2635,117 @@ const getUyCfg=()=>{try{return {...UY_DEF,...JSON.parse(localStorage.uyCfg||'{}'
 function initUyUI(){const c=getUyCfg();$('#uy_kur').checked=!!c.kur;$('#uy_saha').checked=!!c.saha;$('#uy_def').checked=!!c.def;$('#uy_egt').checked=!!c.egt;$('#uy_rsk').checked=!!c.rsk}
 ['uy_kur','uy_saha','uy_def','uy_egt','uy_rsk'].forEach(id=>$('#'+id).onchange=()=>{const c={kur:$('#uy_kur').checked,saha:$('#uy_saha').checked,def:$('#uy_def').checked,egt:$('#uy_egt').checked,rsk:$('#uy_rsk').checked};UY_DOC=c;localStorage.uyCfg=JSON.stringify(c);if(uid)setDoc(doc(db,'users',uid,'ayarlar','ustyazi'),c,{merge:true}).catch(()=>{});renderE();renderB();if(dkMode=='kur')renderDK();if($('#yelg').open)renderYeList()});
 initUyUI();
+const KUR_AI_DEF={
+  maxCumle:2,
+  oneriSayisi:6,
+  termin:'İvedilikle',
+  sorumlu:'Üst İşveren',
+  kurallar:`Sen Türkiye 6331 sayılı İş Sağlığı ve Güvenliği Kanunu ve ilgili yönetmeliklere hakim kıdemli bir İSG Uzmanısın. İSG Kurul toplantıları için mevzuata uygun, uygulanabilir ve doğrudan resmi tutanağa işlenebilecek düz metin karar maddeleri hazırlarsın.
+
+ZORUNLU YAZIM VE İÇERİK KURALLARI:
+1) DÜZ METİN FORMATI: Markdown işaretleri (**, *, #, - madde imi), HTML veya kod bloğu kesinlikle kullanma. Sade resmi Türkçe düz metin yaz.
+2) KONU: Gündem maddesinin net, kısa ve resmi başlığı olsun.
+3) GEREKÇE: İlgili mevzuat dayanağını, yaklaşan yasal kontrol/eğitim tarihlerini veya önlenmek istenen iş kazası/meslek hastalığı riskini en fazla 2 net ve özlü cümleyle açıkla; uzun paragraflar yazma.
+4) ALINAN KARAR FORMATI (RESMİ TUTANAK DİLİ):
+   - Her aksiyon maddesini ayrı satırda edilgen resmi tutanak kipinde ("...yapılmasına,", "...sağlanmasına,", "...yasaklanmasına,", "...giderilmesine,", "...paylaşılmasına,") yaz ve satır sonlarını virgülle bağla.
+   - Uygunsuzlukların giderilmesi ve sonuç/rapor paylaşımı veya çalışanlara tebliğ maddesini de ekle.
+   - Son satırı mutlaka tek başına "oy birliğiyle karar verilmiştir." ifadesiyle bitir.
+   Örnek yapı:
+   "...kontrol ve bakımlarının yaptırılmasına,
+...gerekli KKD ve uyarı levhalarının temin edilmesine,
+...tespit edilen uygunsuzlukların giderilerek raporların İSG Birimi ile paylaşılmasına,
+oy birliğiyle karar verilmiştir."
+5) İSG ODAĞINI KORU: Hijyen, bakım, araç veya ekipman alımı/kullanımı gibi teknik konularda (ör. UV-C lamba, ısıtıcı, araç bakımı, kesimhane/barınak ekipmanları) yalnızca operasyonel faydayı değil, mutlaka çalışan sağlığı ve güvenliği tedbirlerini (sensör, kilit, uyarı levhası, periyodik kontrol, KKD, eğitim) karar metnine dahil et.
+6) MEVZUAT AYRIMI VE DOĞRULUĞU: İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği Ek-III kapsamındaki periyodik kontroller ile iş hijyeni / ortam ölçümlerini (gürültü, toz, aydınlatma, termal konfor vb.) kesinlikle birbirine karıştırma; doğru mevzuat atfını kullan.
+7) YEREL İKLİM VE OPERASYONEL GERÇEKLİK: Mersin'in sahil iklimi ile kırsal/yüksek rakım ilçeleri arasındaki farkları (ör. şehir içi yerine kırsal/yüksek rakım araç güvenliği), gece vardiyası, mezbaha, hayvan bakımevi, barınak ve tarımsal saha koşullarını dikkate al.
+8) KURUM/BİRİM ADLARINI KORU: Taslak veya bağlamda geçen özel kurum/birim adlarına (ör. Kültür A.Ş. İSG Birimi, Daire Başkanlıkları) dokunma. Asla çalışan adı veya TC gibi kişisel veri yazma.`
+};
+const DEF_AI_DEF={
+  m2Auto:true,
+  m2Sayisi:3,
+  m1Kurallar:`1. Düşük ve orta riskli bulguları (basit temizlik/dağınıklık, tek başına hayati risk taşımayan levha veya kaymaz bant eksiklikleri vb.) defter metnine ALMA.
+2. Yalnızca şu kategorilerdeki YÜKSEK/HAYATİ RİSKLİ bulgular ile TEKERRÜR eden (önceki tarihli bildirimlere rağmen giderilmeyen) maddeleri seç:
+   - Elektrik güvenliği (açık/kilitsiz/korozyonlu panolar, iç koruma kapağı eksikliği, kaçak akım rölesi ve topraklama eksikliği, ıslak zeminde uygunsuz priz veya seyyar kablo, yalıtkan paspas eksikliği)
+   - Düşme riskleri (korkuluksuz açık kuyu, araç muayene kanalı, yüksek platform veya yükleme alanı)
+   - Makine ve ekipman güvenliği (koruyucusuz döner aksam, zincir, dişli, rulman)
+   - Yangın güvenliği (yangın söndürme tüpü eksikliği veya periyodik kontrol/dolum süresi aşımı)
+   - Yapısal riskler (beton/sıva dökülmesi, taşıyıcı profil veya çatı mukavemet yetersizliği)
+   - Tekerrür bulguları (ilk bildirim tarihi belirtilerek)
+3. Kendi işveren vekilini suçlayıcı ifadelerden kaçın; teknik ve fiziki altyapı eksikliklerinin Asıl İşveren yetki ve görev alanında olduğunu vurgula.
+4. "fotoğraflı" veya "işveren vekilince onaylanarak" gibi kalabalık yaratan ifadeler KULLANMA. Cümleleri defter sayfasına sığacak kadar kısa ve somut tut.`,
+  m2Standart:'2. İlçelerdeki yerleşkelerde görevli çalışanların periyodik sağlık muayene ve tetkikleri gerçekleşmiş olup, izin/rapor vb. nedenlerle katılamayan personelin işlemlerinin tamamlanması ve kayıtların güncel tutulması önerilir.',
+  m2Kurallar:'Her öneri "2. " ile başlasın, 1-2 cümlelik net danışmanlık/öneri dilinde olsun ("... önerilir."). Mevcut döneme, mevsime, yerleşkelerin faaliyet alanlarına ve sistemdeki güncel eksik istatistiklerine dayalı, defter sayfasına sığacak kadar kısa ve resmî olsun.',
+  draftKurallar:'İşyeri Tespit-Öneri Defteri için kısa, resmî bir ifade taslağı yaz. Madde no veya periyot uydurma.'
+};
+const clampInt=(v,min,max,def)=>{const n=parseInt(v,10);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):def};
+const getKurAiCfg=()=>{
+  let ls={};try{ls=JSON.parse(localStorage.kurAiCfg||'{}')}catch{}
+  const m={...KUR_AI_DEF,...ls,...(KUR_AI_DOC||{})};
+  m.maxCumle=clampInt(m.maxCumle,1,6,KUR_AI_DEF.maxCumle);
+  m.oneriSayisi=clampInt(m.oneriSayisi,1,12,KUR_AI_DEF.oneriSayisi);
+  m.termin=String(m.termin||KUR_AI_DEF.termin).trim()||KUR_AI_DEF.termin;
+  m.sorumlu=String(m.sorumlu||KUR_AI_DEF.sorumlu).trim()||KUR_AI_DEF.sorumlu;
+  m.kurallar=String(m.kurallar||'').trim()||KUR_AI_DEF.kurallar;
+  return m;
+};
+const getDefAiCfg=()=>{
+  let ls={};try{ls=JSON.parse(localStorage.defAiCfg||'{}')}catch{}
+  const m={...DEF_AI_DEF,...ls,...(DEF_AI_DOC||{})};
+  m.m2Auto=m.m2Auto!==false;
+  m.m2Sayisi=clampInt(m.m2Sayisi,1,8,DEF_AI_DEF.m2Sayisi);
+  m.m1Kurallar=String(m.m1Kurallar||'').trim()||DEF_AI_DEF.m1Kurallar;
+  m.m2Standart=String(m.m2Standart??DEF_AI_DEF.m2Standart).trim();
+  m.m2Kurallar=String(m.m2Kurallar||'').trim()||DEF_AI_DEF.m2Kurallar;
+  m.draftKurallar=String(m.draftKurallar||'').trim()||DEF_AI_DEF.draftKurallar;
+  return m;
+};
+function initAiRuleUI(){
+  const kc=getKurAiCfg(),dc=getDefAiCfg();
+  $('#ka_mc').value=kc.maxCumle;$('#ka_cnt').value=kc.oneriSayisi;$('#ka_ter').value=kc.termin;$('#ka_sor').value=kc.sorumlu;$('#ka_rul').value=kc.kurallar;
+  $('#da_m2inc').checked=!!dc.m2Auto;$('#da_m2cnt').value=dc.m2Sayisi;$('#da_m1rul').value=dc.m1Kurallar;$('#da_m2txt').value=dc.m2Standart;$('#da_m2rul').value=dc.m2Kurallar;$('#da_drfrul').value=dc.draftKurallar;
+}
+function buildKurSysPrompt(cfg){
+  const c=cfg||getKurAiCfg();
+  return `${c.kurallar}\n\nAKTİF PARAMETRELER (ÖNCELİKLİ):\n- GEREKÇE alanı EN FAZLA ${c.maxCumle} cümleden oluşmalıdır (${c.maxCumle} cümleyi kesinlikle geçme).\n- Varsayılan termin: "${c.termin}", varsayılan sorumlu: "${c.sorumlu}".`;
+}
+$('#kuraif').onsubmit=e=>{
+  e.preventDefault();
+  const c={
+    maxCumle:clampInt($('#ka_mc').value,1,6,KUR_AI_DEF.maxCumle),
+    oneriSayisi:clampInt($('#ka_cnt').value,1,12,KUR_AI_DEF.oneriSayisi),
+    termin:$('#ka_ter').value.trim()||KUR_AI_DEF.termin,
+    sorumlu:$('#ka_sor').value.trim()||KUR_AI_DEF.sorumlu,
+    kurallar:$('#ka_rul').value.trim()||KUR_AI_DEF.kurallar
+  };
+  KUR_AI_DOC=c;localStorage.kurAiCfg=JSON.stringify(c);
+  if(uid)setDoc(doc(db,'users',uid,'ayarlar','kurulAi'),c,{merge:true}).catch(err=>alert(err.message));
+  initAiRuleUI();if(dkMode=='kur')renderDK();
+  tst('Kurul Kararı AI ayarları kaydedildi ✓');
+};
+$('#ka_rs').onclick=()=>{
+  $('#ka_mc').value=KUR_AI_DEF.maxCumle;$('#ka_cnt').value=KUR_AI_DEF.oneriSayisi;$('#ka_ter').value=KUR_AI_DEF.termin;$('#ka_sor').value=KUR_AI_DEF.sorumlu;$('#ka_rul').value=KUR_AI_DEF.kurallar;
+  tst('Varsayılan kurul kuralları yüklendi (Kaydet\'e basın)');
+};
+$('#defaif').onsubmit=e=>{
+  e.preventDefault();
+  const c={
+    m2Auto:$('#da_m2inc').checked,
+    m2Sayisi:clampInt($('#da_m2cnt').value,1,8,DEF_AI_DEF.m2Sayisi),
+    m1Kurallar:$('#da_m1rul').value.trim()||DEF_AI_DEF.m1Kurallar,
+    m2Standart:$('#da_m2txt').value.trim(),
+    m2Kurallar:$('#da_m2rul').value.trim()||DEF_AI_DEF.m2Kurallar,
+    draftKurallar:$('#da_drfrul').value.trim()||DEF_AI_DEF.draftKurallar
+  };
+  DEF_AI_DOC=c;localStorage.defAiCfg=JSON.stringify(c);
+  if(uid)setDoc(doc(db,'users',uid,'ayarlar','defterAi'),c,{merge:true}).catch(err=>alert(err.message));
+  initAiRuleUI();
+  tst('Onaylı Defter AI ayarları kaydedildi ✓');
+};
+$('#da_rs').onclick=()=>{
+  $('#da_m2inc').checked=DEF_AI_DEF.m2Auto;$('#da_m2cnt').value=DEF_AI_DEF.m2Sayisi;$('#da_m1rul').value=DEF_AI_DEF.m1Kurallar;$('#da_m2txt').value=DEF_AI_DEF.m2Standart;$('#da_m2rul').value=DEF_AI_DEF.m2Kurallar;$('#da_drfrul').value=DEF_AI_DEF.draftKurallar;
+  tst('Varsayılan defter kuralları yüklendi (Kaydet\'e basın)');
+};
+initAiRuleUI();
 $('#s-mk21').onclick=async()=>{const b=$('#s-mk21');b.disabled=true;up('Drive üzerinde 21 İSG klasörü kontrol ediliyor…',35);try{const j=await post({mkfolders:DRV_21});up(`✓ 21 İSG klasörü Drive'da hazır (${j.created||0} yeni oluşturuldu)`,100,'ok')}catch(e){up('✗ Klasör hatası: '+esc(hm(e)),null,'er')}b.disabled=false};
 function drvPath(code,dateStr=''){
   const base=DRV_21.find(x=>x.startsWith(code+'-'))||code;
@@ -2680,7 +2812,7 @@ ud(id,{dosyalar:l});up(`✓ ${n} dosya Drive'a yüklendi`,100,'ok');
 if(x.durum=='tarama')setTimeout(()=>{if(confirm('Yükleme tamam. Sonraki aşamaya geçilsin mi?'))ud(id,{durum:nx(x)})},100)}
 catch(e){if(l.length>k0)ud(id,{dosyalar:l});up(`✗ Yükleme başarısız: ${esc(hm(e))}${l.length>k0?`<br>${l.length-k0} dosya yüklendi, kalanları tekrar seçin.`:''}`,null,'er')}
 finally{yk=0;onbeforeunload=null}}
-$('#gs').onclick=()=>{document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.remove('on'));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!='t-s');$('#s-u').value=gd().u||'';$('#s-t').value=gd().t||'';$('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh;initUyUI()};$('#gs2').onclick=()=>$('#gs').click();
+$('#gs').onclick=()=>{document.querySelectorAll('nav button[data-t]').forEach(x=>x.classList.remove('on'));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!='t-s');$('#s-u').value=gd().u||'';$('#s-t').value=gd().t||'';$('#ka').value=KR().ad;$('#ks').value=KR().sc;$('#kt').value=KR().teh;initUyUI();initAiRuleUI()};$('#gs2').onclick=()=>$('#gs').click();
 $('#sf').onsubmit=e=>{e.preventDefault();localStorage.setItem('gsUrl',$('#s-u').value.trim());localStorage.setItem('gsTok',$('#s-t').value.trim());msg('Ayarlar bu cihaza kaydedildi.')};
 $('#s-test').onclick=async()=>{localStorage.setItem('gsUrl',$('#s-u').value.trim());localStorage.setItem('gsTok',$('#s-t').value.trim());try{await post({test:1});msg('Bağlantı tamam.')}catch(e){msg('<span class="wr">'+esc(hm(e))+'</span>')}};
 function reportDatesOf(id){
@@ -4949,32 +5081,29 @@ const odTripsOfMonth=ym=>{const m={};Object.entries(BU).forEach(([id,x])=>{if(!(
 async function aiPrepareOnayliDefter(){
   const trips=odTripsOfMonth(odAy).filter(tp=>odSelTrips.has(tp.key));
   if(!trips.length)return alert('En az bir saha raporu / gezisi seçin.');
+  const cfg=getDefAiCfg();
   const payload=trips.map(tp=>({yerleske:tp.yer?lab(tp.yer):'Genel',tarih:fmtD(tp.tarih),daire:Y[tp.yer]?.daire||odDaire,bulgular:tp.items.map(([,x])=>({tespit:x.tespit||'',oneri:x.oneri||'',ilkBildirim:x.onceki?fmtD(x.onceki):'',durum:x.durum||'acik'}))}));
   const ebysTxt=odEbys.trim()||'………………………..';
-  const sys=`Sen İSG Onaylı Defter (Tespit ve Öneri Defteri) hazırlama uzmanısın. Sana verilen aylık saha gözetim raporu bulgularını analiz et.
+  const sys=`Sen İSG Onaylı Defter (Tespit ve Öneri Defteri) hazırlama uzmanısın. Sana verilen aylık saha gözetim raporu bulgularını analiz et. Sorumlu birim: ${odDaire}.
 KURALLAR:
-1. Düşük ve orta riskli bulguları (basit temizlik/dağınıklık, tek başına hayati risk taşımayan levha veya kaymaz bant eksiklikleri vb.) defter metnine ALMA.
-2. Yalnızca şu kategorilerdeki YÜKSEK/HAYATİ RİSKLİ bulgular ile TEKERRÜR eden (önceki tarihli bildirimlere rağmen giderilmeyen) maddeleri seç:
-   - Elektrik güvenliği (açık/kilitsiz/korozyonlu panolar, iç koruma kapağı eksikliği, kaçak akım rölesi ve topraklama eksikliği, ıslak zeminde uygunsuz priz veya seyyar kablo, yalıtkan paspas eksikliği)
-   - Düşme riskleri (korkuluksuz açık kuyu, araç muayene kanalı, yüksek platform veya yükleme alanı)
-   - Makine ve ekipman güvenliği (koruyucusuz döner aksam, zincir, dişli, rulman)
-   - Yangın güvenliği (yangın söndürme tüpü eksikliği veya periyodik kontrol/dolum süresi aşımı)
-   - Yapısal riskler (beton/sıva dökülmesi, taşıyıcı profil veya çatı mukavemet yetersizliği)
-   - Tekerrür bulguları (ilk bildirim tarihi belirtilerek)
-3. Kendi işveren vekilini suçlayıcı ifadelerden kaçın; teknik ve fiziki altyapı eksikliklerinin Asıl İşveren (${odDaire}) yetki ve görev alanında olduğunu vurgula.
-4. "fotoğraflı" veya "işveren vekilince onaylanarak" gibi kalabalık yaratan ifadeler KULLANMA. Cümleleri defter sayfasına sığacak kadar kısa ve somut tut.
-5. Çıktıyı SADECE şu JSON formatında ver: {"metin":"1. ${ebysTxt} sayılı yazılarla ${odDaire}na iletilen İSG saha raporlarındaki hususların ilgili Daire Başkanlığınca ivedilikle giderilmesi sürecinin takip edilmesi, kalıcı onarımlar tamamlanıncaya kadar gerekli geçici önlemlerin alınması önerilir. Raporlardaki başlıca tespitler şunlardır:\\n\\n• [Yerleşke Adı] (GG.AA.YYYY): [Kısa somut yüksek riskli tespitler ve varsa ilk bildirim tarihli tekerrür].\\n\\nTespit edilmiştir. Tespit edilen uygunsuzlukların Asıl İşveren yetki/görev alanında bulunan teknik ve fiziki altyapı eksiklikleri olduğu, detayları ilgili saha raporlarında yer almak üzere işbu onaylı deftere işlenmiş olup gereği için Asıl İşverene (${odDaire}na) bildirilmiştir."}`;
+${cfg.m1Kurallar}
+
+Çıktıyı SADECE şu JSON formatında ver: {"metin":"1. ${ebysTxt} sayılı yazılarla ${odDaire}na iletilen İSG saha raporlarındaki hususların ilgili Daire Başkanlığınca ivedilikle giderilmesi sürecinin takip edilmesi, kalıcı onarımlar tamamlanıncaya kadar gerekli geçici önlemlerin alınması önerilir. Raporlardaki başlıca tespitler şunlardır:\\n\\n• [Yerleşke Adı] (GG.AA.YYYY): [Kısa somut yüksek riskli tespitler ve varsa ilk bildirim tarihli tekerrür].\\n\\nTespit edilmiştir. Tespit edilen uygunsuzlukların Asıl İşveren yetki/görev alanında bulunan teknik ve fiziki altyapı eksiklikleri olduğu, detayları ilgili saha raporlarında yer almak üzere işbu onaylı deftere işlenmiş olup gereği için Asıl İşverene (${odDaire}na) bildirilmiştir."}`;
   const r=await aiCall(sys,[{text:'Seçilen Saha Raporları: '+JSON.stringify(payload)}]);
-  return r.metin||'';
+  let out=String(r.metin||'').trim();
+  if(out&&cfg.m2Auto&&cfg.m2Standart&&!/(?:^|\n)\s*2\.\s/.test(out))out+='\n\n'+cfg.m2Standart;
+  return out;
 }
 async function aiSuggestDefterMadde2(){
+  const cfg=getDefAiCfg(),cnt=cfg.m2Sayisi;
   const ayNo=+odAy.slice(5,7),ayAd=AYLAR_TR[ayNo]||'',mevsim=[12,1,2].includes(ayNo)?'Kış (soğuk, yağış, don/kaygan zemin, kapalı alan havalandırma/ısıtma)':[3,4,5].includes(ayNo)?'İlkbahar (yağış, bakım-onarım, haşere/ilaçlama başlangıcı)':[6,7,8].includes(ayNo)?'Yaz (aşırı sıcak/termal konfor, haşere/zoonoz, yangın ve kuraklık riski)':'Sonbahar (yağış öncesi çatı/oluk/topraklama ve kış hazırlıkları)';
   const a=act(),egWr=a.filter(p=>egStatus(p).code!='ok').length,eqWr=Object.values(EQ).filter(x=>eqDurum(x).warn).length,tbEks=Object.keys(Y).filter(yid=>!Object.values(TB).some(x=>x.yer==yid)).length,mbWr=Object.values(MB).filter(x=>mbStatus(x).warn).length,faalList=[...new Set(Object.values(Y).map(y=>y.faal||y.ad).filter(Boolean))].slice(0,12);
   const ozet={donem:`${ayAd} ${odAy.slice(0,4)}`,mevsim,tehlikeSinifi:KR().teh,aktifCalisan:a.length,egitimEksikVeyaSureli:egWr,ekipmanKontrolUyarisi:eqWr,tatbikatYapilmayanYerleske:tbEks,meslekiBelgeEksigi:mbWr,yerleskeFaaliyetleri:faalList};
-  const sys=`Sen İSG Uzmanısın. Onaylı Defter'in 2. maddesi için mevcut döneme (${ayAd}), mevsime (${mevsim}), yerleşkelerin faaliyet alanlarına (veterinerlik, mezbaha, hayvan bakımevi, tarımsal hizmetler vb.) ve sistemdeki güncel eksik istatistiklerine bakarak deftere yazılmaya uygun 3 farklı, kısa, resmî 2. madde önerisi üret.
+  const exArr=JSON.stringify(Array.from({length:cnt},()=>'2. ...'));
+  const sys=`Sen İSG Uzmanısın. Onaylı Defter'in 2. maddesi için mevcut döneme (${ayAd}), mevsime (${mevsim}), yerleşkelerin faaliyet alanlarına (veterinerlik, mezbaha, hayvan bakımevi, tarımsal hizmetler vb.) ve sistemdeki güncel eksik istatistiklerine bakarak deftere yazılmaya uygun ${cnt} farklı, kısa, resmî 2. madde önerisi üret.
 KURALLAR:
-- Her öneri "2. " ile başlasın, 1-2 cümlelik net danışmanlık/öneri dilinde olsun ("... önerilir.").
-- SADECE JSON döndür: {"oneriler":["2. ...","2. ...","2. ..."]}`;
+${cfg.m2Kurallar}
+- SADECE JSON döndür: {"oneriler":${exArr}}`;
   const r=await aiCall(sys,[{text:'Mevcut Durum Özeti: '+JSON.stringify(ozet)}]);
   return Array.isArray(r.oneriler)?r.oneriler:[];
 }
@@ -4996,7 +5125,7 @@ async function downloadDefterDocx(titleText,bodyText,sayfaNo='',tarihStr=''){
   return {blob:bl,fileName:fn};
 }
 function defCandList(){const c=[];Object.entries(BU).forEach(([id,x])=>{if(!isAcik(x))return;const ilk=x.onceki||x.tarih,g=ago(ilk),same=Object.values(BU).filter(o=>isAcik(o)&&o.yer!=x.yer&&(o.etiketler||[]).some(t=>(x.etiketler||[]).includes(t))).length;if(x.onceki||(g!=null&&g>=30)||same>0){const rs=[];if(x.onceki)rs.push('Devreden ('+fd(x.onceki)+'.'+x.onceki.slice(0,4)+')');if(g!=null&&g>=30)rs.push(g+' gün açık');if(same>0)rs.push((same+1)+' yerleşkede ortak');c.push({id,yer:x.yer||'',tespit:x.tespit||'',oneri:x.oneri||'',etiketler:x.etiketler||[],reason:rs.join(' · ')})}});return c}
-const aiDefDraft=c=>aiCall('İşyeri Tespit-Öneri Defteri için kısa, resmî bir ifade taslağı yaz. Madde no veya periyot uydurma. SADECE JSON: {"tespit":"...","oneri":"..."}',[{text:`Yerleşke: ${c.yer?lab(c.yer):'Genel'}\nSebep: ${c.reason}\nTespit: ${c.tespit}\nÖneri: ${c.oneri}`}]);
+const aiDefDraft=c=>aiCall(`${getDefAiCfg().draftKurallar} SADECE JSON: {"tespit":"...","oneri":"..."}`,[{text:`Yerleşke: ${c.yer?lab(c.yer):'Genel'}\nSebep: ${c.reason}\nTespit: ${c.tespit}\nÖneri: ${c.oneri}`}]);
 function defFromFinding(id){const x=BU[id];if(!x)return;const did='df_'+id;setDoc(doc(db,'users',uid,'defter',did),{yer:x.yer||'',tarih:x.tarih||iso(new Date()),sayfa:DF[did]?.sayfa||'',tespit:x.tespit||'',oneri:x.oneri||'',etiketler:x.etiketler||[],durum:x.durum=='giderildi'?'giderildi':'acik',bulguId:id,olusturma:DF[did]?.olusturma||new Date().toISOString()},{merge:true}).catch(e=>alert(e.message));dkMode='def';goTab('dk');tst('Deftere aktarıldı ✓')}
 const W_NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const chBy=(el,ln)=>[...el.childNodes].filter(n=>n.nodeType==1&&n.localName==ln);
@@ -5049,7 +5178,7 @@ ${esc(o.karar)}</div><small>Termin: <b>${esc(o.termin||'İvedilikle')}</b> · So
   kh+=`<div class="box" style="background:var(--as);border-color:var(--ac)"><div class="bt">✨ AI Kurul Kararı Önerileri</div><div class="bar" style="padding:0;gap:6px"><input id="kai_focus" value="${esc(kurAiFocus)}" placeholder="Odak notu (isteğe bağlı: örn. kış tedbirleri, mezbahalar, elektrik…)" style="flex:1;min-width:200px"><button type="button" class="p" id="kai_go">${kurAiOneriler.length?'↻ Yeni Öneriler Getir':'✨ AI ile Karar Önerileri Oluştur'}</button></div>${kaiCards}</div>`;
   if(openItems.length)kh+=`<details class="box" style="padding:9px 13px"><summary style="cursor:pointer;font-weight:700;font-size:.86rem;color:var(--mu)">Açık saha / defter maddelerinden tek tek seç (${openItems.length})</summary><div style="margin-top:8px">`+openItems.slice(0,12).map((m,i)=>`<div class="row"><div><span class="pill w">${m.src}</span> ${m.yer?`<small>${esc(lab(m.yer))} · </small>`:''}${esc(m.txt.slice(0,130))}</div><button class="p" data-ktok="${i}">Karara ekle</button></div>`).join('')+'</div></details>';
 }
-if(kurState){const dtVal=kurState.yeniTarih||iso(new Date()),dObj=new Date(dtVal+'T12:00'),donVal=kurState.yeniDonem||`${dObj.getFullYear()}-${String(dObj.getMonth()+1).padStart(2,'0')}`,tStr=kurState.yeniTarihStr||`${String(dObj.getDate()).padStart(2,'0')}.${String(dObj.getMonth()+1).padStart(2,'0')}.${dObj.getFullYear()}`,ayAd=AYLAR_TR[dObj.getMonth()+1]||'',fileOut=`Veterinerlik ${donVal} ${ayAd} İSG Kurul Tutanağı.docx`.replace(/\s+/g,' '),degismeyen=kurState.devreden.some(d=>(d.durum||'').trim()=='Uygulama sonucu bekleniyor.');kh+=`<div class="box"><div class="bt">Yeni kurul bilgileri</div><div class="bar"><label>Tarih <input type="date" id="kdt" value="${esc(dtVal)}"></label><label>Toplantı No <input id="kdon" value="${esc(donVal)}"></label><label>Belge Tarihi <input id="ktstr" value="${esc(tStr)}"></label></div></div><div class="bt">Devreden kararlar (Gündem 2)</div>`+kurState.devreden.map((dk,i)=>`<div class="box" data-dkb="${i}"><div class="bt">Karar 2 (${esc(donVal)}/002)</div><input data-dkf="konu" value="${esc(dk.konu)}" style="width:100%;margin-bottom:6px"><div class="kv"><textarea data-dkf="gerekce" rows="2">${esc(dk.gerekce)}</textarea><textarea data-dkf="karar" rows="2">${esc(dk.karar)}</textarea></div><div class="dkwarn"><b style="color:#dc2626">⚠ Mevcut durumu kontrol edin:</b></div><div class="bar"><input data-dkf="durum" value="${esc(dk.durum)}" style="flex:1"><input data-dkf="termin" value="${esc(dk.termin)}" style="width:120px"><input data-dkf="sorumlu" value="${esc(dk.sorumlu)}" style="flex:1"></div></div>`).join('')+(degismeyen?'<div class="dkwarn"><b style="color:#dc2626">Mevcut durumu değiştirmeyecek misin? Geçen ayki kararın durumu hâlâ "Uygulama sonucu bekleniyor." olarak kalmış.</b></div>':'')+`<div class="bt">Yeni kararlar (Gündem 3+)</div>`+kurState.yeniKararlar.map((yk,i)=>`<div class="box" data-ykb="${i}"><div class="bar" style="justify-content:space-between"><b>Karar ${3+i} (${esc(donVal)}/${String(3+i).padStart(3,'0')})</b><span class="bar" style="padding:0;gap:5px"><button type="button" data-ykai="all" data-yki="${i}" style="padding:4px 9px;font-size:.78rem" title="Konuyu düzeltip gerekçe ve kararı AI ile oluştur">✨ AI Tümünü Doldur</button><button type="button" data-ykdel="${i}" style="padding:4px 9px;font-size:.78rem">Sil</button></span></div><div class="bar" style="padding:0 0 6px;gap:6px"><input data-ykf="konu" value="${esc(yk.konu)}" placeholder="Karar konusu" style="flex:1;min-width:180px"><button type="button" data-ykai="konu" data-yki="${i}" style="padding:6px 10px;font-size:.78rem;white-space:nowrap" title="Sadece konuyu AI ile düzenle">✨ AI</button></div><div class="kv"><div style="display:grid;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Gerekçe</b></small><button type="button" data-ykai="gerekce" data-yki="${i}" style="padding:3px 8px;font-size:.74rem" title="Sadece gerekçeyi AI ile düzenle">✨ AI</button></div><textarea data-ykf="gerekce" rows="3">${esc(yk.gerekce)}</textarea></div><div style="display:grid;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Alınan Karar / Uygulama</b></small><button type="button" data-ykai="karar" data-yki="${i}" style="padding:3px 8px;font-size:.74rem" title="Sadece alınan kararı AI ile düzenle">✨ AI</button></div><textarea data-ykf="karar" rows="4">${esc(yk.karar)}</textarea></div></div><div class="bar"><input data-ykf="durum" value="${esc(yk.durum)}" style="flex:1"><input data-ykf="termin" value="${esc(yk.termin)}" style="width:120px"><input data-ykf="sorumlu" value="${esc(yk.sorumlu)}" style="flex:1"></div></div>`).join('')+`<form class="box" id="ykaddf"><div class="bt">Yeni karar ekle</div><div class="bar" style="padding:0;gap:6px"><input id="yk_k" placeholder="Yeni karar konusu (kısa not yazıp AI ile Doldur'a basabilirsin)" style="flex:1;min-width:200px" required><button type="button" class="p" data-yknewai="all" style="padding:8px 11px;font-size:.82rem;white-space:nowrap" title="Konuyu düzeltir, gerekçe ve kararı otomatik yazar">✨ AI ile Doldur</button><button type="button" data-yknewai="konu" style="padding:8px 10px;font-size:.8rem;white-space:nowrap" title="Sadece konuyu AI ile düzenle">✨ Konu</button></div><div class="kv"><div style="display:grid;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Gerekçe</b></small><button type="button" data-yknewai="gerekce" style="padding:3px 8px;font-size:.74rem" title="Gerekçeyi AI ile düzenle / yaz">✨ AI</button></div><textarea id="yk_g" rows="3" placeholder="Gerekçe"></textarea></div><div style="display:grid;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Alınan Karar / Uygulama</b></small><button type="button" data-yknewai="karar" style="padding:3px 8px;font-size:.74rem" title="Alınan kararı AI ile düzenle / yaz">✨ AI</button></div><textarea id="yk_a" rows="4" placeholder="Alınan Karar / Uygulama"></textarea></div></div><div class="bar"><input id="yk_d" value="Uygulama sonucu bekleniyor." style="flex:1"><input id="yk_t" value="İvedilikle" style="width:120px"><input id="yk_s" value="Üst İşveren" style="flex:1"><button class="p">+ Karar Ekle</button></div></form><div class="bar"><button class="p" id="kgen">Yeni Tutanağı İndir (${esc(fileOut)})</button></div>`}
+if(kurState){const dtVal=kurState.yeniTarih||iso(new Date()),dObj=new Date(dtVal+'T12:00'),donVal=kurState.yeniDonem||`${dObj.getFullYear()}-${String(dObj.getMonth()+1).padStart(2,'0')}`,tStr=kurState.yeniTarihStr||`${String(dObj.getDate()).padStart(2,'0')}.${String(dObj.getMonth()+1).padStart(2,'0')}.${dObj.getFullYear()}`,ayAd=AYLAR_TR[dObj.getMonth()+1]||'',fileOut=`Veterinerlik ${donVal} ${ayAd} İSG Kurul Tutanağı.docx`.replace(/\s+/g,' '),degismeyen=kurState.devreden.some(d=>(d.durum||'').trim()=='Uygulama sonucu bekleniyor.');kh+=`<div class="box"><div class="bt">Yeni kurul bilgileri</div><div class="bar"><label>Tarih <input type="date" id="kdt" value="${esc(dtVal)}"></label><label>Toplantı No <input id="kdon" value="${esc(donVal)}"></label><label>Belge Tarihi <input id="ktstr" value="${esc(tStr)}"></label></div></div><div class="bt">Devreden kararlar (Gündem 2)</div>`+kurState.devreden.map((dk,i)=>`<div class="box" data-dkb="${i}"><div class="bt">Karar 2 (${esc(donVal)}/002)</div><input data-dkf="konu" value="${esc(dk.konu)}" style="width:100%;margin-bottom:6px"><div class="kv"><textarea data-dkf="gerekce" rows="2">${esc(dk.gerekce)}</textarea><textarea data-dkf="karar" rows="2">${esc(dk.karar)}</textarea></div><div class="dkwarn"><b style="color:#dc2626">⚠ Mevcut durumu kontrol edin:</b></div><div class="bar"><input data-dkf="durum" value="${esc(dk.durum)}" style="flex:1"><input data-dkf="termin" value="${esc(dk.termin)}" style="width:120px"><input data-dkf="sorumlu" value="${esc(dk.sorumlu)}" style="flex:1"></div></div>`).join('')+(degismeyen?'<div class="dkwarn"><b style="color:#dc2626">Mevcut durumu değiştirmeyecek misin? Geçen ayki kararın durumu hâlâ "Uygulama sonucu bekleniyor." olarak kalmış.</b></div>':'')+`<div class="bt">Yeni kararlar (Gündem 3+)</div>`+kurState.yeniKararlar.map((yk,i)=>`<div class="box" data-ykb="${i}"><div class="bar" style="justify-content:space-between"><b>Karar ${3+i} (${esc(donVal)}/${String(3+i).padStart(3,'0')})</b><span class="bar" style="padding:0;gap:5px"><button type="button" data-ykai="all" data-yki="${i}" style="padding:4px 9px;font-size:.78rem" title="Konuyu düzeltip gerekçe ve kararı AI ile oluştur">✨ AI Tümünü Doldur</button><button type="button" data-ykdel="${i}" style="padding:4px 9px;font-size:.78rem">Sil</button></span></div><div class="bar" style="padding:0 0 6px;gap:6px"><input data-ykf="konu" value="${esc(yk.konu)}" placeholder="Karar konusu" style="flex:1;min-width:180px"><button type="button" data-ykai="konu" data-yki="${i}" style="padding:6px 10px;font-size:.78rem;white-space:nowrap" title="Sadece konuyu AI ile düzenle">✨ AI</button></div><div class="kv"><div style="display:grid;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Gerekçe</b></small><button type="button" data-ykai="gerekce" data-yki="${i}" style="padding:3px 8px;font-size:.74rem" title="Sadece gerekçeyi AI ile düzenle">✨ AI</button></div><textarea data-ykf="gerekce" rows="3">${esc(yk.gerekce)}</textarea></div><div style="display:grid;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Alınan Karar / Uygulama</b></small><button type="button" data-ykai="karar" data-yki="${i}" style="padding:3px 8px;font-size:.74rem" title="Sadece alınan kararı AI ile düzenle">✨ AI</button></div><textarea data-ykf="karar" rows="4">${esc(yk.karar)}</textarea></div></div><div class="bar"><input data-ykf="durum" value="${esc(yk.durum)}" style="flex:1"><input data-ykf="termin" value="${esc(yk.termin)}" style="width:120px"><input data-ykf="sorumlu" value="${esc(yk.sorumlu)}" style="flex:1"></div></div>`).join('')+`<form class="box" id="ykaddf"><div class="bt">Yeni karar ekle</div><div class="bar" style="padding:0;gap:6px"><input id="yk_k" placeholder="Yeni karar konusu (kısa not yazıp AI ile Doldur'a basabilirsin)" style="flex:1;min-width:200px" required><button type="button" class="p" data-yknewai="all" style="padding:8px 11px;font-size:.82rem;white-space:nowrap" title="Konuyu düzeltir, gerekçe ve kararı otomatik yazar">✨ AI ile Doldur</button><button type="button" data-yknewai="konu" style="padding:8px 10px;font-size:.8rem;white-space:nowrap" title="Sadece konuyu AI ile düzenle">✨ Konu</button></div><div class="kv"><div style="display:grid;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Gerekçe</b></small><button type="button" data-yknewai="gerekce" style="padding:3px 8px;font-size:.74rem" title="Gerekçeyi AI ile düzenle / yaz">✨ AI</button></div><textarea id="yk_g" rows="3" placeholder="Gerekçe"></textarea></div><div style="display:grid;gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><small><b>Alınan Karar / Uygulama</b></small><button type="button" data-yknewai="karar" style="padding:3px 8px;font-size:.74rem" title="Alınan kararı AI ile düzenle / yaz">✨ AI</button></div><textarea id="yk_a" rows="4" placeholder="Alınan Karar / Uygulama"></textarea></div></div><div class="bar"><input id="yk_d" value="Uygulama sonucu bekleniyor." style="flex:1"><input id="yk_t" value="${esc(getKurAiCfg().termin)}" style="width:120px"><input id="yk_s" value="${esc(getKurAiCfg().sorumlu)}" style="flex:1"><button class="p">+ Karar Ekle</button></div></form><div class="bar"><button class="p" id="kgen">Yeni Tutanağı İndir (${esc(fileOut)})</button></div>`}
 el.innerHTML=kh;
 $('#kurup_imz').onclick=()=>{const dt0=kurState?.yeniTarih||iso(new Date()),ym0=dt0.slice(0,7);triggerDrvUpload(drvPath('008',dt0),'Kurul_Imzali_'+ym0,rec=>{const kd=JSON.parse(localStorage.kurDone||'{}');kd[ym0]={...(kd[ym0]||{}),tarama:rec.url};localStorage.kurDone=JSON.stringify(kd);renderDK();renderE()})};
 const ku=$('#kurup_ust');if(ku)ku.onclick=()=>{const dt0=kurState?.yeniTarih||iso(new Date()),ym0=dt0.slice(0,7);triggerDrvUpload(drvPath('008',dt0),'Kurul_UstYazi_'+ym0,rec=>{const kd=JSON.parse(localStorage.kurDone||'{}');kd[ym0]={...(kd[ym0]||{}),ust:rec.url};localStorage.kurDone=JSON.stringify(kd);renderDK();renderE()})};
@@ -5060,7 +5189,7 @@ if($('#kai_focus'))$('#kai_focus').oninput=e=>{kurAiFocus=e.target.value};
 if($('#kai_go'))$('#kai_go').onclick=()=>runKurAiSuggest($('#kai_go'));
 el.querySelectorAll('[data-kaiadd]').forEach(btn=>btn.onclick=()=>{
   const idx=+btn.dataset.kaiadd,o=kurAiOneriler[idx];if(!o||!kurState)return;
-  kurState.yeniKararlar.push({konu:o.konu||'',gerekce:o.gerekce||'',karar:o.karar||'',durum:'Uygulama sonucu bekleniyor.',termin:o.termin||'İvedilikle',sorumlu:o.sorumlu||'Üst İşveren'});
+  kurState.yeniKararlar.push({konu:o.konu||'',gerekce:o.gerekce||'',karar:o.karar||'',durum:'Uygulama sonucu bekleniyor.',termin:o.termin||getKurAiCfg().termin,sorumlu:o.sorumlu||getKurAiCfg().sorumlu});
   kurAiOneriler.splice(idx,1);renderDK();tst('Öneri yeni kararlara eklendi ✓');
 });
 el.querySelectorAll('[data-kairm]').forEach(btn=>btn.onclick=()=>{kurAiOneriler.splice(+btn.dataset.kairm,1);renderDK()});
@@ -5072,7 +5201,7 @@ const runKurAi=async(btn,mode,getVals,applyVals)=>{
   const origTxt=btn.textContent;btn.disabled=true;btn.textContent='⏳ AI…';
   try{
     const dtVal=kurState?.yeniTarih||iso(new Date()),mo=+(dtVal.slice(5,7)||1),ayAd=AYLAR_TR[mo]||'';
-    const sys=KUR_AI_SYS_BASE;
+    const cfg=getKurAiCfg(),sys=buildKurSysPrompt(cfg);
     const ctxTxt=`Toplantı Dönemi: ${ayAd} ${dtVal.slice(0,4)} (Mersin)\nKonu: ${v.konu||'-'}\nMevcut Gerekçe: ${v.gerekce||'-'}\nMevcut Alınan Karar / Uygulama: ${v.karar||'-'}`;
     if(mode=='all'){
       const res=await aiCall(sys+'\n\nGÖREV: Verilen karar konusunu (ve varsa taslak gerekçe/karar metnini) yukarıdaki kurallara göre resmi İSG Kurul Tutanağı diline uygun şekilde düzenle. Taslaktaki kurum/birim adlarına (örn. Kültür A.Ş. İSG Birimi, Daire Başkanlıkları) kesinlikle dokunma. SADECE JSON döndür: {"konu":"...","gerekce":"...","karar":"..."}',[{text:ctxTxt}]);
@@ -5083,7 +5212,7 @@ const runKurAi=async(btn,mode,getVals,applyVals)=>{
       const fieldHint=mode=='konu'
         ?'Net, kısa ve resmi bir gündem başlığı yaz (Markdown veya "Konu:" öneki ekleme).'
         :mode=='gerekce'
-        ?'İlgili mevzuat dayanağını, yaklaşan yasal kontrol tarihlerini veya önlenmek istenen iş kazası/meslek hastalığı riskini 2-3 net ve özlü cümlede yaz.'
+        ?`İlgili mevzuat dayanağını, yaklaşan yasal kontrol tarihlerini veya önlenmek istenen iş kazası/meslek hastalığı riskini EN FAZLA ${cfg.maxCumle} net ve özlü cümlede yaz.`
         :'Her aksiyon maddesini yeni satırda edilgen resmi tutanak kipinde ("...yapılmasına,", "...sağlanmasına,", "...yasaklanmasına,", "...paylaşılmasına,") virgülle bağla; son satırı mutlaka "oy birliğiyle karar verilmiştir." ile bitir. İSG tedbirlerini (KKD, sensör, kilit, uyarı levhası, periyodik kontrol, tebliğ/rapor paylaşımı) mutlaka ekle.';
       const res=await aiCall(sys+`\n\nGÖREV: Verilen kurul kararı bağlamına göre SADECE "${lbl}" alanını düzenle (boşsa bağlama göre oluştur). ${fieldHint} Taslaktaki kurum/birim adlarına dokunma. SADECE JSON döndür: {"metin":"..."}`,[{text:ctxTxt+`\nDüzenlenecek alan: ${lbl}`}]);
       if(res.metin)applyVals({[mode]:cleanKurPlain(res.metin)});
@@ -6643,46 +6772,30 @@ function buildKurAiContext(){
     kurumUslupOrnekleri:uslubOrnek
   };
 }
-const KUR_AI_SYS_BASE=`Sen Türkiye 6331 sayılı İş Sağlığı ve Güvenliği Kanunu ve ilgili yönetmeliklere hakim kıdemli bir İSG Uzmanısın. İSG Kurul toplantıları için mevzuata uygun, uygulanabilir ve doğrudan resmi tutanağa işlenebilecek düz metin karar maddeleri hazırlarsın.
-
-ZORUNLU YAZIM VE İÇERİK KURALLARI:
-1) DÜZ METİN FORMATI: Markdown işaretleri (**, *, #, - madde imi), HTML veya kod bloğu kesinlikle kullanma. Sade resmi Türkçe düz metin yaz.
-2) KONU: Gündem maddesinin net, kısa ve resmi başlığı olsun.
-3) GEREKÇE (2-3 CÜMLE): İlgili mevzuat dayanağını, yaklaşan yasal kontrol/eğitim tarihlerini veya önlenmek istenen iş kazası/meslek hastalığı riskini 2-3 net ve özlü cümleyle açıkla; uzun paragraflar yazma.
-4) ALINAN KARAR FORMATI (RESMİ TUTANAK DİLİ):
-   - Her aksiyon maddesini ayrı satırda (\\n ile ayırarak) edilgen resmi tutanak kipinde ("...yapılmasına,", "...sağlanmasına,", "...yasaklanmasına,", "...giderilmesine,", "...paylaşılmasına,") yaz ve satır sonlarını virgülle bağla.
-   - Uygunsuzlukların giderilmesi ve sonuç/rapor paylaşımı veya çalışanlara tebliğ maddesini de ekle.
-   - Son satırı mutlaka tek başına "oy birliğiyle karar verilmiştir." ifadesiyle bitir.
-   Örnek yapı:
-   "...kontrol ve bakımlarının yaptırılmasına,\\n...gerekli KKD ve uyarı levhalarının temin edilmesine,\\n...tespit edilen uygunsuzlukların giderilerek raporların İSG Birimi ile paylaşılmasına,\\noy birliğiyle karar verilmiştir."
-5) İSG ODAĞINI KORU: Hijyen, bakım, araç veya ekipman alımı/kullanımı gibi teknik konularda (ör. UV-C lamba, ısıtıcı, araç bakımı, kesimhane/barınak ekipmanları) yalnızca operasyonel faydayı değil, mutlaka çalışan sağlığı ve güvenliği tedbirlerini (sensör, kilit, uyarı levhası, periyodik kontrol, KKD, eğitim) karar metnine dahil et.
-6) MEVZUAT AYRIMI VE DOĞRULUĞU: İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği Ek-III kapsamındaki periyodik kontroller ile iş hijyeni / ortam ölçümlerini (gürültü, toz, aydınlatma, termal konfor vb.) kesinlikle birbirine karıştırma; doğru mevzuat atfını kullan.
-7) YEREL İKLİM VE OPERASYONEL GERÇEKLİK: Mersin'in sahil iklimi ile kırsal/yüksek rakım ilçeleri arasındaki farkları (ör. şehir içi yerine kırsal/yüksek rakım araç güvenliği), gece vardiyası, mezbaha, hayvan bakımevi, barınak ve tarımsal saha koşullarını dikkate al.
-8) KURUM/BİRİM ADLARINI KORU: Taslak veya bağlamda geçen özel kurum/birim adlarına (ör. Kültür A.Ş. İSG Birimi, Daire Başkanlıkları) dokunma. Asla çalışan adı veya TC gibi kişisel veri yazma.`;
-
 const cleanKurPlain=s=>String(s||'').replace(/\*\*/g,'').replace(/^\s*[-•*]\s+/gm,'').replace(/\r\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 
 async function runKurAiSuggest(btn){
   const orig=btn.textContent;btn.disabled=true;btn.textContent='⏳ AI inceliyor…';
   try{
+    const cfg=getKurAiCfg();
     const ctx=buildKurAiContext();
     const focus=($('#kai_focus')?.value||'').trim();
-    const sys=KUR_AI_SYS_BASE+`\n\nGÖREV: Verilen kurum İSG durum özetini (yerleşke faaliyetleri, çalışan görevleri, açık saha uygunsuzlukları, yaklaşan yasal/eğitim/ekipman/tatbikat süreleri, iş kazaları, mevsimsel riskler ve geçmiş kurul kararları hafızası) bütünsel olarak incele ve bu ayın İSG Kurul Toplantısı için 6 adet yüksek kaliteli, somut ve uygulanabilir YENİ KURUL KARARI öner.
+    const sys=buildKurSysPrompt(cfg)+`\n\nGÖREV: Verilen kurum İSG durum özetini (yerleşke faaliyetleri, çalışan görevleri, açık saha uygunsuzlukları, yaklaşan yasal/eğitim/ekipman/tatbikat süreleri, iş kazaları, mevsimsel riskler ve geçmiş kurul kararları hafızası) bütünsel olarak incele ve bu ayın İSG Kurul Toplantısı için ${cfg.oneriSayisi} adet yüksek kaliteli, somut ve uygulanabilir YENİ KURUL KARARI öner.
 EK ÖNERİ KURALLARI:
 - "buAykiMevcutGundem" içindeki konuları tekrar önerme.
 - "gecmisKurulKararlari"nda yakın zamanda alınmış konuları gereksiz tekrar etme; ancak kronikleşen veya mevsimsel olarak yeniden gündeme gelmesi gerekenleri gerekçelendirerek önerebilirsin. "kurumUslupOrnekleri"ndeki kurum üslubuna uyum sağla.
 - Birden fazla yerleşkede tekrarlayan benzer saha uygunsuzluklarını tek bir kapsamlı kurul maddesinde birleştir.
 - Çeşitli kategorilerden öneri üret: "Saha / Kronik", "Yasal Süre", "Mevsimsel / Faaliyet", "Kaza / Önleyici", "Ekipman / Eğitim", "Acil Durum".
-- "termin" alanı için net bir termin ("İvedilikle", "Sürekli" veya uygun tarih/süre) ve "sorumlu" alanı için ilgili birim/kişi ("Üst İşveren" veya uygun birim) belirt.
-SADECE JSON döndür: {"oneriler":[{"kategori":"...","konu":"...","gerekce":"...","karar":"...\\n...\\noy birliğiyle karar verilmiştir.","termin":"İvedilikle","sorumlu":"Üst İşveren"}]}`;
+- "termin" alanı için net bir termin (varsayılan "${cfg.termin}") ve "sorumlu" alanı için ilgili birim/kişi (varsayılan "${cfg.sorumlu}") belirt.
+SADECE JSON döndür: {"oneriler":[{"kategori":"...","konu":"...","gerekce":"...","karar":"...\\n...\\noy birliğiyle karar verilmiştir.","termin":"${cfg.termin}","sorumlu":"${cfg.sorumlu}"}]}`;
     const res=await aiCall(sys,[{text:(focus?`Kullanıcının özel odak isteği: "${focus}"\n\n`:'')+'Kurum İSG Durum Özeti:\n'+JSON.stringify(ctx)}]);
     const list=(Array.isArray(res.oneriler)?res.oneriler:[]).map(o=>({
       kategori:cleanKurPlain(o?.kategori)||'Öneri',
       konu:cleanKurPlain(o?.konu),
       gerekce:cleanKurPlain(o?.gerekce),
       karar:cleanKurPlain(o?.karar),
-      termin:cleanKurPlain(o?.termin)||'İvedilikle',
-      sorumlu:cleanKurPlain(o?.sorumlu)||'Üst İşveren'
+      termin:cleanKurPlain(o?.termin)||cfg.termin,
+      sorumlu:cleanKurPlain(o?.sorumlu)||cfg.sorumlu
     })).filter(o=>o.konu||o.karar);
     if(!list.length)return alert('AI öneri üretemedi, tekrar deneyin.');
     kurAiOneriler=list;
